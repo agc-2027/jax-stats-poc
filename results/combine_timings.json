@@ -1,0 +1,303 @@
+{
+  "_machine": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "processor": "arm"
+  },
+  "t2w_part1": {
+    "seconds": 4.512801124947146,
+    "status": "ok",
+    "command": [
+      "text2workspace.py",
+      "datacard_part1_with_norm.txt",
+      "-m"
+    ]
+  },
+  "bestfit_part1": {
+    "seconds": 0.4713650840567425,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "singles_part1": {
+    "seconds": 0.4419387500965968,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "scan_part1": {
+    "seconds": 0.5009072918910533,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "scan_part1_asimov": {
+    "seconds": 0.4491917920531705,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "t2w_part3": {
+    "seconds": 1.9160757909994572,
+    "status": "ok",
+    "command": [
+      "text2workspace.py",
+      "datacard_part3.txt",
+      "-m"
+    ]
+  },
+  "bestfit_part3": {
+    "seconds": 0.4787779999896884,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "scan_part3": {
+    "seconds": 0.8190947080729529,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "scan_part3_statonly": {
+    "seconds": 0.47669562499504536,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "scan_part3_freezetheory": {
+    "seconds": 0.6568898329278454,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "impacts_initial": {
+    "seconds": 3.0160987080307677,
+    "status": "ok",
+    "command": [
+      "combineTool.py",
+      "-M",
+      "Impacts"
+    ]
+  },
+  "impacts_fits": {
+    "seconds": 16.768664834089577,
+    "status": "ok",
+    "command": [
+      "combineTool.py",
+      "-M",
+      "Impacts"
+    ]
+  },
+  "impacts_collect": {
+    "seconds": 1.6807742500677705,
+    "status": "ok",
+    "command": [
+      "combineTool.py",
+      "-M",
+      "Impacts"
+    ]
+  },
+  "t2w_part4_exp": {
+    "seconds": 2.0407825829461217,
+    "status": "ok",
+    "command": [
+      "text2workspace.py",
+      "datacard_part4_exp.txt",
+      "-m"
+    ]
+  },
+  "t2w_part4_poly": {
+    "seconds": 2.0177309160353616,
+    "status": "ok",
+    "command": [
+      "text2workspace.py",
+      "datacard_part4_poly.txt",
+      "-m"
+    ]
+  },
+  "t2w_part4_pow": {
+    "seconds": 1.9649938329821452,
+    "status": "ok",
+    "command": [
+      "text2workspace.py",
+      "datacard_part4_pow.txt",
+      "-m"
+    ]
+  },
+  "generate_exp": {
+    "seconds": 0.7976047500269488,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "GenerateOnly"
+    ]
+  },
+  "bias_truth_exp_fit_poly": {
+    "seconds": 10.715873459004797,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "t2w_part5": {
+    "seconds": 1.9695492499740794,
+    "status": "ok",
+    "command": [
+      "text2workspace.py",
+      "datacard_part5.txt",
+      "-m"
+    ]
+  },
+  "scan_part5_envelope": {
+    "seconds": 0.5590005409903824,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "scan_part5_fix_exp": {
+    "seconds": 0.49716437503229827,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "scan_part5_idx0_nll": {
+    "seconds": 0.47685925010591745,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "scan_part5_idx1_nll": {
+    "seconds": 0.5069285000208765,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "scan_part5_idx2_nll": {
+    "seconds": 0.4926862500142306,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "scan_part5_envelope_nll": {
+    "seconds": 0.5457463749917224,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "bias_part5_envelope": {
+    "seconds": 6.31236441701185,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "combine_cards": {
+    "seconds": 0.02711733302567154,
+    "status": "ok",
+    "command": [
+      "combineCards.py",
+      "datacard_part6_Tag0.txt",
+      "datacard_part6_Tag1.txt"
+    ]
+  },
+  "t2w_part6": {
+    "seconds": 1.9918799169827253,
+    "status": "ok",
+    "command": [
+      "text2workspace.py",
+      "datacard_part6_combined.txt",
+      "-m"
+    ]
+  },
+  "bestfit_part6": {
+    "seconds": 0.5066764169605449,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "scan_part6_r_ggH": {
+    "seconds": 0.9806127920746803,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "scan_part6_r_VBF": {
+    "seconds": 1.0596049159066752,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "scan2d_part6": {
+    "seconds": 16.535968416021205,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "robusthesse_part6": {
+    "seconds": 0.5450950419763103,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  }
+}

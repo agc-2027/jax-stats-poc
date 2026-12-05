@@ -1,0 +1,35 @@
+bestfit_part1                  compile     0.15 s   steady       2.13 ms
+bestfit_part1_binned           compile     0.21 s   steady       0.12 ms
+singles_part1                  compile     0.34 s   steady      22.26 ms
+scan_part1                     compile     0.27 s   steady      23.00 ms
+bestfit_part3                  compile     0.42 s   steady       6.26 ms
+scan_part3                     compile     0.90 s   steady      63.05 ms
+scan_part3_statonly            compile     0.97 s   steady      32.77 ms
+impacts_part3                  compile     1.39 s   steady     605.86 ms
+toys_generate_1000             compile     0.76 s   steady      79.68 ms
+bias_fit_poly_1000_singles     compile     2.22 s   steady    3086.29 ms
+envelope_bestfit_part5@exact   compile     1.48 s   steady       3.42 ms
+scan_part5_envelope@exact      compile     1.28 s   steady      81.22 ms
+bias_part5_envelope_1000@exact compile     1.20 s   steady    1520.37 ms
+envelope_bestfit_part6@exact   compile     3.25 s   steady      39.66 ms
+scan_part6_r_ggH@exact         compile     2.52 s   steady     458.60 ms
+scan_part6_r_VBF@exact         compile     2.46 s   steady     457.88 ms
+scan2d_part6@exact             compile     4.33 s   steady   11141.97 ms
+hessian_part6@exact            compile     1.18 s   steady       0.36 ms
+wrote /Users/iason/repos/jax-stats/results/jax_timings_cpu.json
+envelope_bestfit_part5@combine compile     1.60 s   steady       1.73 ms
+scan_part5_envelope@combine    compile     2.61 s   steady     122.82 ms
+bias_part5_envelope_1000@combine compile     2.81 s   steady    2308.37 ms
+envelope_bestfit_part6@combine compile     3.64 s   steady       7.88 ms
+scan_part6_r_ggH@combine       compile     5.12 s   steady     354.14 ms
+scan_part6_r_VBF@combine       compile     5.15 s   steady     157.99 ms
+scan2d_part6@combine           compile    10.03 s   steady   11225.63 ms
+wrote /Users/iason/repos/jax-stats/results/jax_timings_cpu.json
+envelope_bestfit_part5@roofit  compile     1.10 s   steady       2.13 ms
+scan_part5_envelope@roofit     compile     2.05 s   steady     170.00 ms
+bias_part5_envelope_1000@roofit compile     1.53 s   steady    3051.81 ms
+envelope_bestfit_part6@roofit  compile     2.41 s   steady      10.48 ms
+scan_part6_r_ggH@roofit        compile     3.66 s   steady     684.92 ms
+scan_part6_r_VBF@roofit        compile     3.85 s   steady     611.99 ms
+scan2d_part6@roofit            compile     7.08 s   steady   24310.96 ms
+wrote /Users/iason/repos/jax-stats/results/jax_timings_cpu.json

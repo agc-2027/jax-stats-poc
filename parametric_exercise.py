@@ -1,0 +1,1575 @@
+# ---
+# jupyter:
+#   jupytext:
+#     formats: ipynb,py:percent
+#     text_representation:
+#       extension: .py
+#       format_name: percent
+#       format_version: '1.3'
+#       jupytext_version: 1.19.7
+#   kernelspec:
+#     display_name: Python 3 (ipykernel)
+#     language: python
+#     name: python3
+# ---
+
+# %% [markdown]
+# # Parametric fits and discrete profiling in JAX
+#
+# A proof of concept that reproduces CMS Combine's
+# [parametric-model exercise](https://cms-analysis.github.io/HiggsAnalysis-CombinedLimit/v11.1.0/tutorial2023/parametric_exercise/)
+# (H→γγ, parts 1–6: model building, fits, systematics, toys/bias studies,
+# **discrete profiling** and a multi-signal, two-category model) entirely in JAX,
+# with the `ever*` stack:
+#
+# | package | provides |
+# |---|---|
+# | [evermore](https://github.com/pfackeldey/evermore) | parameters (`Parameter`, `NormalParameter`), priors/constraints, lnN modifiers |
+# | [paramore](https://github.com/maxgalli/paramore) | parametric pdfs (`BasePDF`, `Gaussian`, `Exponential`, `SumPDF`) |
+# | [everwillow](https://github.com/MoAly98/everwillow) | fits (`ew.fit`, optimistix BFGS), parameter bounds (`MinuitTransform`), `State`, uncertainties |
+#
+# Everything the exercise needs that is **not** in those packages is implemented in
+# section 0 of this notebook, in a few hackable lines each:
+#
+# 1. pdfs: an analytic-integral `Exponential`, `Chebychev`, `PowerLaw`, and `MultiPdf` (RooMultiPdf) — as paramore `BasePDF`s;
+# 2. an extended, *weighted* NLL (unbinned events or bin centres + counts, exactly like RooFit/Combine);
+# 3. glue between evermore parameters and everwillow fits where **fixing parameters is data**
+#    (a mask), so one compiled fit serves fits, scans, stat-only scans, impacts and toys, and all of them `vmap`;
+# 4. profile-likelihood intervals (`singles`) and impacts, vectorised;
+# 5. discrete profiling in three interchangeable ways (exact envelope, RooFit's loop, Combine's loop), chosen
+#    with `DISCRETE_METHOD` in the first code cell; all of them jittable and vmappable.
+#
+# Every fit is a pure, jittable function; scans, toys, pdf-index envelopes and impacts are
+# `jax.vmap`s of that function. Native Combine v11.1 results (produced by
+# `benchmarks/bench_combine.py`) are overlaid wherever available, and the timing comparison
+# against Combine, combine-jax and pyhs3 is at the bottom.
+#
+# One change to a package was needed: everwillow's `fit` now gives the optimiser a flat parameter vector
+# (compile time was quadratic in the number of parameters); see the end of the notebook and `UPSTREAM.md`.
+# Run with `pixi run lab` (data: `pixi run fetch-data`).
+
+# %%
+import itertools
+import json
+import os
+import time
+from collections import namedtuple
+from pathlib import Path
+
+import jax
+import jax.numpy as jnp
+
+jax.config.update("jax_enable_x64", True)
+
+import evermore as evm  # noqa: E402
+import everwillow as ew  # noqa: E402
+import everwillow.statelib as sl  # noqa: E402
+import hist  # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+import mplhep as hep  # noqa: E402
+import numpy as np  # noqa: E402
+import optimistix as optx  # noqa: E402
+import paramore as pm  # noqa: E402
+import uproot  # noqa: E402
+from everwillow.parameters.transforms import MinuitTransform  # noqa: E402
+from everwillow.uncertainty import hessian_matrix  # noqa: E402
+from flax import nnx  # noqa: E402
+
+hep.style.use("CMS")
+plt.rcParams["figure.figsize"] = (8, 6)
+
+# How parts 5 and 6 profile the discrete background-function choice (DISCRETE_PROFILING.md):
+#   "exact"   - fit every combination of functions fully and take the minimum (the method's definition)
+#   "roofit"  - RooFit's RooMinimizer loop: change one index at a time, full fits, until nothing improves
+#   "combine" - Combine's CascadeMinimizer loop: one index at a time with POIs/nuisances frozen, then a full fit
+# Re-running the whole notebook reproduces every result with the chosen method (the environment variable
+# DISCRETE_METHOD overrides it, e.g. `DISCRETE_METHOD=combine pixi run execute`).
+DISCRETE_METHOD = os.environ.get("DISCRETE_METHOD", "exact")
+assert DISCRETE_METHOD in ("exact", "roofit", "combine"), DISCRETE_METHOD
+
+DATA = Path("data")
+REF = Path("results/combine_reference.json")
+combine_ref = json.loads(REF.read_text()) if REF.exists() else {}  # native Combine outputs (optional)
+print(jax.__version__, jax.devices(), f"discrete profiling: {DISCRETE_METHOD}")
+
+
+def timed(fn, *args, n=5):
+    """Run once to compile, then return (output, mean wall time in s) over `n` calls."""
+    jax.block_until_ready(fn(*args))
+    t0 = time.perf_counter()
+    for _ in range(n):
+        out = jax.block_until_ready(fn(*args))
+    return out, (time.perf_counter() - t0) / n
+
+
+# %% [markdown]
+# ## 0. Building blocks
+#
+# ### 0.1 Data
+#
+# The exercise's ROOT files are read with uproot. A dataset is a dict of weighted points
+# `{"x": ..., "w": ...}`: unbinned events (`w` = event weights) or a histogram (`x` = bin centres,
+# `w` = counts). RooFit and Combine evaluate a continuous pdf at the bin centres of a `RooDataHist`,
+# so one likelihood covers both cases.
+
+# %%
+LO, HI = 100.0, 180.0  # CMS_hgg_mass range
+SIDEBANDS = ((100.0, 115.0), (135.0, 180.0))
+NBINS = 320  # 0.25 GeV bins, as in the exercise's RooDataHist
+XS = {"ggH": 48.58, "VBF": 3.782}  # pb
+BR_GAMGAM = 2.7e-3
+LUMI = 138000.0  # pb^-1
+
+
+def load(fname, tree):
+    with uproot.open(DATA / fname) as f:
+        a = f[tree].arrays(["CMS_hgg_mass", "weight"], library="np")
+    # the branches are float32: cast, or weakly-typed parameter values would silently compute in float32
+    return {"x": jnp.asarray(a["CMS_hgg_mass"], dtype=float), "w": jnp.asarray(a["weight"], dtype=float)}
+
+
+def to_hist(data, nbins=NBINS):
+    h = hist.Hist.new.Reg(nbins, LO, HI, name="m").Weight()
+    return h.fill(np.asarray(data["x"]), weight=np.asarray(data["w"]))
+
+
+def binned(data, nbins=NBINS):
+    h = to_hist(data, nbins)
+    return {"x": jnp.asarray(h.axes[0].centers), "w": jnp.asarray(h.values())}
+
+
+def unit_mean_weights(data):
+    """Rescale event weights to unit mean. A weighted fit's minimum (and its SumW2 sandwich
+    covariance) is invariant under w -> c w, but MC weights of O(1e-8) make the NLL O(1e-3), which
+    defeats an absolute convergence tolerance."""
+    return {"x": data["x"], "w": data["w"] / jnp.mean(data["w"])}
+
+
+def in_sidebands(data):
+    x = np.asarray(data["x"])
+    keep = np.zeros_like(x, dtype=bool)
+    for a, b in SIDEBANDS:
+        keep |= (x >= a) & (x <= b)
+    return {k: v[keep] for k, v in data.items()}
+
+
+# %% [markdown]
+# ### 0.2 PDFs
+#
+# paramore pdfs are `nnx.Pytree`s holding parameter *values*; they are built inside the
+# likelihood from the current parameters, normalise themselves with `integrate()` and are
+# combined with `pm.SumPDF`. We add what the exercise needs:
+#
+# * `Exponential`: paramore's `Exponential` (`exp(-λx)`) with the **analytic** integral
+#   (paramore integrates numerically with `quadgk`). RooFit's `RooExponential(x, α)` is `λ = -α`.
+#   The `α → 0` limit is handled with the safe-`where` pattern, so gradients stay finite.
+# * `Chebychev`: `RooChebychev`, `1 + Σ cᵢ Tᵢ(x')` with `x'` the observable range mapped onto
+#   [-1, 1], analytic integral (`∫Tₙ = (Tₙ₊₁/(n+1) − Tₙ₋₁/(n−1))/2`).
+# * `PowerLaw`: the exercise's `RooGenericPdf("TMath::Power(@0,@1)")`. RooFit integrates it
+#   numerically; we use the closed form.
+# * `MultiPdf`: `RooMultiPdf`. The active pdf is chosen by an integer `index` that is **traced
+#   data**, not structure: changing it never recompiles, and `vmap` over it fits all alternatives
+#   at once. Its `penalty` is Combine's correction, `0.5 × (number of floating parameters)` of the
+#   active pdf, added to the NLL.
+
+# %%
+class Exponential(pm.Exponential):
+    """paramore's exp(-λx) with the analytic integral over [lower, upper]."""
+
+    def integrate(self, lower=None, upper=None):
+        lower = self.lower if lower is None else lower
+        upper = self.upper if upper is None else upper
+        c = -self.lambd
+        small = jnp.abs(c) < 1e-9
+        safe = jnp.where(small, 1.0, c)
+        return jnp.where(small, upper - lower, jnp.exp(c * lower) * jnp.expm1(c * (upper - lower)) / safe)
+
+
+class Chebychev(pm.BasePDF):
+    """RooChebychev: 1 + sum_i c_i T_i(x'), x' in [-1, 1] over the full observable range."""
+
+    def __init__(self, coefs, lower, upper):
+        self.coefs = jnp.asarray(coefs)
+        self.lower = jnp.asarray(lower)
+        self.upper = jnp.asarray(upper)
+
+    def _t(self, x):
+        return (2.0 * x - (self.lower + self.upper)) / (self.upper - self.lower)
+
+    def _chebyshev(self, t, n):
+        """T_0 ... T_n at t (recurrence T_{k+1} = 2t T_k - T_{k-1})."""
+        ts = [jnp.ones_like(t), t]
+        for _ in range(n - 1):
+            ts.append(2.0 * t * ts[-1] - ts[-2])
+        return ts
+
+    def unnormalized_prob(self, x):
+        ts = self._chebyshev(self._t(x), self.coefs.shape[0])
+        return 1.0 + sum(c * tk for c, tk in zip(self.coefs, ts[1:], strict=False))
+
+    def _primitive(self, t):
+        n = self.coefs.shape[0]
+        ts = self._chebyshev(t, n + 1)
+        prim = [t, 0.5 * t * t] + [0.5 * (ts[k + 1] / (k + 1) - ts[k - 1] / (k - 1)) for k in range(2, n + 1)]
+        return prim[0] + sum(c * p for c, p in zip(self.coefs, prim[1:], strict=True))
+
+    def integrate(self, lower=None, upper=None):
+        lower = self.lower if lower is None else lower
+        upper = self.upper if upper is None else upper
+        half_range = 0.5 * (self.upper - self.lower)
+        return half_range * (self._primitive(self._t(upper)) - self._primitive(self._t(lower)))
+
+
+class PowerLaw(pm.BasePDF):
+    """x^p, analytic integral (RooGenericPdf("TMath::Power(@0,@1)") in the exercise)."""
+
+    def __init__(self, p, lower, upper):
+        self.p = jnp.asarray(p)
+        self.lower = jnp.asarray(lower)
+        self.upper = jnp.asarray(upper)
+
+    def unnormalized_prob(self, x):
+        return jnp.power(x, self.p)
+
+    def integrate(self, lower=None, upper=None):
+        lower = self.lower if lower is None else lower
+        upper = self.upper if upper is None else upper
+        q = self.p + 1.0
+        small = jnp.abs(q) < 1e-9
+        safe = jnp.where(small, 1.0, q)
+        return jnp.where(small, jnp.log(upper / lower), (upper**safe - lower**safe) / safe)
+
+
+class MultiPdf(pm.BasePDF):
+    """RooMultiPdf: the pdf selected by a (traced) integer index, plus Combine's penalty."""
+
+    def __init__(self, pdfs, index, n_params, correction=0.5):
+        self.pdfs = nnx.data(list(pdfs))
+        self.index = jnp.asarray(index)
+        self.n_params = jnp.asarray(n_params, dtype=float)
+        self.correction = correction
+        self.lower, self.upper = pdfs[0].lower, pdfs[0].upper
+
+    def prob(self, x):
+        # every alternative is evaluated and the active one is gathered: no branches, no retrace
+        return jnp.stack([p.prob(x) for p in self.pdfs])[self.index]
+
+    @property
+    def penalty(self):
+        return self.correction * self.n_params[self.index]
+
+
+# %% [markdown]
+# ### 0.3 Likelihood
+#
+# The extended NLL of a `pm.SumPDF` with yields `νₖ`:
+# $$-\log L = \sum_k \nu_k - \sum_i w_i \log \sum_k \nu_k\, p_k(x_i) \;+\; \tfrac12\sum_j\theta_j^2 .$$
+# paramore's `create_extended_nll` counts events with `len(data)` (no weights) and adds `1e-8` inside
+# the log, so we write the weighted version (an upstream candidate). The Gaussian constraints come from
+# evermore's priors (`evm.loss.get_log_probs`), and datacard `lnN` columns are evermore modifiers whose
+# asymmetric interpolation is identical to Combine's `ProcessNormalization`.
+
+# %%
+def extended_nll(pdfs, yields, data):
+    """Weighted extended NLL; `data` are events or bin centres with counts as weights."""
+    model = pm.SumPDF(pdfs, yields, lower=LO, upper=HI)
+    nu = sum(yields)
+    # a negative density (e.g. a Chebychev polynomial during a line search) is outside the model's
+    # domain: clamp, which acts like RooFit's "maximum FCN" wall and lets the line search back off
+    return nu - jnp.sum(data["w"] * jnp.log(jnp.maximum(nu * model.prob(data["x"]), 1e-300)))
+
+
+def shape_nll(pdf, data, ranges=((LO, HI),)):
+    """Weighted (non-extended) NLL of a pdf normalised over `ranges` (e.g. the sidebands)."""
+    norm = sum(pdf.integrate(a, b) for a, b in ranges)
+    return -jnp.sum(data["w"] * jnp.log(pdf.unnormalized_prob(data["x"]) / norm))
+
+
+def constraint_nll(params):
+    """-log of all parameter priors (0.5 θ² per evm.NormalParameter)."""
+    return -evm.util.sum_over_leaves(evm.loss.get_log_probs(params))
+
+
+def lnN(params, kappas):
+    """Datacard lnN column -> composed evermore modifier; κ or (κ_down, κ_up) per nuisance."""
+    mods = [
+        params[n].scale_log_asymmetric(up=k[1], down=k[0]) if isinstance(k, tuple) else params[n].scale_log_symmetric(k)
+        for n, k in kappas.items()
+    ]
+    return evm.modifier.Compose(*mods)
+
+
+def scaled(modifier, value):
+    """Apply a modifier to a scalar yield."""
+    return modifier(jnp.atleast_1d(value))[0]
+
+
+# parameter shorthands (Combine's default ranges: lnN θ ∈ [-7, 7], param nuisances keep their workspace range)
+def free(value, lower, upper):
+    return evm.Parameter(value, lower=lower, upper=upper)
+
+
+def nuisance(lower=-7.0, upper=7.0):
+    return evm.NormalParameter(0.0, lower=lower, upper=upper)
+
+
+def const(value):
+    return evm.Parameter(value, frozen=True)
+
+
+# %% [markdown]
+# ### 0.4 Fitting: evermore parameters → everwillow
+#
+# `Likelihood` wraps an `nll(params, data)` written against a dict of evermore parameters.
+# It splits the dynamic parameters (`nnx.split`) into an everwillow `State`, derives
+# `MinuitTransform` bounds from the parameter metadata and fits with `ew.fit` (optimistix BFGS).
+#
+# **Fixing parameters is data.** everwillow's `fixed=` partitions the state, which makes the *set*
+# of fixed parameters part of the compiled program. Here a condition is a pair of `State`s
+# (`mask`, `value`): masked parameters are replaced by their value inside the NLL (their gradient
+# is zero, so the optimiser never moves them). Hence one compiled fit serves the global fit, POI
+# scans, stat-only scans (all nuisances frozen) and impacts (each nuisance in turn), and
+# `jax.vmap` works over the values *and* over which parameters are fixed.
+
+# %%
+Fit = namedtuple("Fit", ["values", "nll", "success", "state"])
+Fit.__doc__ = """A fit result: `values` (name -> fitted physical value), `nll`, `success` and the everwillow `state`
+(for warm starts). Namedtuples are pytrees, so fits can be returned from `jit` and stacked by `vmap`."""
+
+Condition = namedtuple("Condition", ["mask", "value"])
+Condition.__doc__ = """Which parameters are fixed (`mask`, a `State` of booleans) and to what (`value`, a `State`).
+Both are data (they may be traced), so the set of fixed parameters can change without recompiling."""
+
+
+class Likelihood:
+    """evermore parameters + an NLL -> jittable, vmappable everwillow fits."""
+
+    def __init__(self, nll, params, *, solver=None, max_steps=2000):
+        self.params = params
+        graphdef, dynamic, static = nnx.split(params, evm.filter.is_dynamic_parameter, ...)
+        self.init = sl.State.from_pytree(dynamic)
+        self.names = [k.removesuffix(".value") for k in self.init]
+        self.bounds = sl.State.from_pytree(
+            {(n, "value"): MinuitTransform(float(params[n].lower), float(params[n].upper))
+             for n in self.names if params[n].lower is not None}
+        )
+        self._free = sl.State.from_pytree(jax.tree.map(lambda _: False, dynamic))
+        self._zero = sl.State.from_pytree(jax.tree.map(jnp.zeros_like, dynamic))
+        self.solver = solver or optx.BFGS(rtol=1e-6, atol=1e-6)
+        self.max_steps = max_steps
+
+        def fn(values, obs):
+            data, cond = obs
+            values = jax.tree.map(jnp.where, cond.mask.to_pytree(), cond.value.to_pytree(), values)
+            return nll(nnx.merge(graphdef, values, static), data)
+
+        self.fn = fn
+        self.fit = jax.jit(self._fit)
+
+    # conditions -------------------------------------------------------------------------
+    def cond(self, cond=None, **fixed):
+        """Condition with parameters fixed to values (values may be traced, e.g. under vmap)."""
+        cond = Condition(self._free, self._zero) if cond is None else cond
+        keys = {f"{n}.value": v for n, v in fixed.items()}
+        return Condition(
+            sl.update(cond.mask, updates={k: True for k in keys}),
+            sl.update(cond.value, updates={k: jnp.asarray(v, dtype=float) for k, v in keys.items()}),
+        )
+
+    def fix_selected(self, cond, onehot, value):
+        """Condition with the parameter picked by `onehot` (booleans over `self.names`, may be traced) fixed to
+        `value`: which parameter is fixed is data too, so it can be vmapped (impacts)."""
+        cond = self.cond() if cond is None else cond
+        keys = [f"{n}.value" for n in self.names]
+        return Condition(
+            sl.update(cond.mask, updates={k: cond.mask[k] | onehot[i] for i, k in enumerate(keys)}),
+            sl.update(cond.value, updates={k: jnp.where(onehot[i], value, cond.value[k]) for i, k in enumerate(keys)}),
+        )
+
+    def freeze(self, names, fit, cond=None):
+        """Fix `names` at their values in `fit` (e.g. stat-only: nuisances at their best fit)."""
+        return self.cond(cond, **{n: fit.values[n] for n in names})
+
+    # fits -------------------------------------------------------------------------------
+    def _inside(self, state):
+        """Nudge values strictly inside their bounds: a fitted value can round onto a bound
+        (MinuitTransform maps the real line onto the *closed* interval), and everwillow refuses
+        to unwrap a boundary value when it is used to warm-start the next fit."""
+        updates = {}
+        for key, t in self.bounds.items():
+            eps = 1e-9 * (t.upper - t.lower)
+            updates[key] = jnp.clip(state[key], t.lower + eps, t.upper - eps)
+        return sl.update(state, updates=updates)
+
+    def _fit(self, data, cond=None, init=None):
+        cond = self.cond() if cond is None else cond
+        res = ew.fit(self.fn, self._inside(self.init if init is None else init), (data, cond), bounds=self.bounds,
+                     solver=self.solver, max_steps=self.max_steps, throw=False)
+        state = sl.State(
+            {k: jnp.where(cond.mask[k], cond.value[k], v) for k, v in res.params.items()},
+            treedefmeta=res.params.treedefmeta,
+        )
+        return Fit({n: state[f"{n}.value"] for n in self.names}, res.nll, res.success, state)
+
+    def scan(self, data, poi, values, cond=None, init=None):
+        """Profile-likelihood scan of `poi`: one vmapped batch of conditional fits."""
+        return jax.vmap(lambda v: self.fit(data, self.cond(cond, **{poi: v}), init))(values)
+
+    # uncertainties ----------------------------------------------------------------------
+    def hessian(self, data, fit, cond=None, exclude=()):
+        """AD Hessian of the NLL w.r.t. the free parameters (physical space), and their names."""
+        cond = self.cond() if cond is None else cond
+        fixed = [n for n in self.names if n in exclude or bool(cond.mask[f"{n}.value"])]
+        free = [n for n in self.names if n not in fixed]
+        h = hessian_matrix(self.fn, fit.state, (data, cond), fixed=sl.State.from_pytree({(n, "value"): ... for n in fixed}))
+        return free, h
+
+    def covariance(self, data, fit, cond=None, exclude=()):
+        free, h = self.hessian(data, fit, cond, exclude)
+        return free, jnp.linalg.inv(h)
+
+    def crossings(self, data, best, onehot, sigma, cond=None, iterations=5):
+        """Both crossings 2ΔNLL = 1 of the profile likelihood of the parameter picked by `onehot`, found together
+        (vmap over the two sides) by iterating the parabola through the minimum and the last point, starting at
+        ±`sigma`: one conditional fit per side and iteration. Returns (lower, upper, fits at the crossings)."""
+        x0 = jnp.sum(jnp.where(onehot, jnp.array([best.values[n] for n in self.names]), 0.0))
+        side = jnp.array([-1.0, 1.0])
+
+        def step(s, _):
+            x = x0 + side * s
+            fits = jax.vmap(lambda v: self.fit(data, self.fix_selected(cond, onehot, v), best.state))(x)
+            q = jnp.maximum(2.0 * (fits.nll - best.nll), 1e-12)
+            return jnp.abs(x - x0) / jnp.sqrt(q), fits
+
+        s, fits = jax.lax.scan(step, jnp.full(2, sigma), None, length=iterations)
+        return x0 - s[0], x0 + s[1], jax.tree.map(lambda a: a[-1], fits)
+
+    def sigmas(self, data, best, names, cond=None):
+        """Hessian (AD) uncertainties of `names` at the best fit."""
+        free, cov = self.covariance(data, best, cond)
+        return jnp.sqrt(jnp.array([cov[free.index(n), free.index(n)] for n in names]))
+
+    def onehot(self, name):
+        return jnp.array([n == name for n in self.names])
+
+    def singles(self, data, poi, best, cond=None, iterations=5):
+        """68% CL interval of `poi` from its profile likelihood (Combine's `--algo singles`)."""
+        sigma = self.sigmas(data, best, [poi], cond)[0]
+        lo, hi, _ = self.crossings(data, best, self.onehot(poi), sigma, cond, iterations)
+        return lo, hi
+
+    def impacts(self, data, best, poi, names, cond=None, iterations=5):
+        """Combine's impacts (`--robustFit 1`): for every parameter θ in `names`, its ±1σ profile crossings and the
+        value of `poi` in the fits with θ fixed there. One vmap over the parameters (which one is fixed is data).
+        Returns (θ at the crossings, poi there), each of shape (len(names), 2)."""
+
+        def one(onehot, sigma):
+            lo, hi, fits = self.crossings(data, best, onehot, sigma, cond, iterations)
+            return jnp.stack([lo, hi]), fits.values[poi]
+
+        onehots = jnp.stack([self.onehot(n) for n in names])
+        return jax.vmap(one)(onehots, self.sigmas(data, best, names, cond))
+
+
+def crossings(x, y, level=1.0):
+    """Interval where the (interpolated) curve y(x) is below `level` (for plots and breakdowns)."""
+    x, y = np.asarray(x), np.asarray(y)
+    i = int(np.argmin(y))
+    lo = np.interp(level, y[: i + 1][::-1], x[: i + 1][::-1])
+    hi = np.interp(level, y[i:], x[i:])
+    return lo, hi
+
+
+def grid(lo, hi, n):
+    """Combine's `--algo grid` points: bin centres of n bins in [lo, hi]."""
+    return lo + (jnp.arange(n) + 0.5) * (hi - lo) / n
+
+
+# %% [markdown]
+# ### 0.5 Discrete profiling
+#
+# K categories, each with a `MultiPdf` of Nₖ background functions; the data carry one index per category.
+# A *discrete-profiled fit* minimises the NLL (+ penalty) over the continuous parameters **and** the function
+# choice, at a given condition (e.g. a fixed POI); a scan is a `vmap` of it over the points. The three methods
+# (step by step in `DISCRETE_PROFILING.md`) share one signature and return the fit at the chosen functions, the
+# chosen indices and how many fits they needed. All of them are pure jittable functions
+# (`lax.while_loop` / `lax.scan` for the sweeps), so a scan or a toy study is a `vmap` over them.
+#
+# * `fit_discrete_exact`: every one of the ∏Nₖ combinations, full fit each (one `vmap`), minimum wins.
+# * `fit_discrete_roofit` (`RooMinimizer::fitFCN`): start from all indices 0; per pass, the "orthogonal"
+#   combinations around the current best (one index changed at a time, already-tried ones skipped), each a full
+#   fit starting where the previous one ended; repeat while a pass improves; final full fit at the best.
+# * `fit_discrete_combine` (`CascadeMinimizer`): full fit at the current indices; per pass, freeze the POIs and every
+#   non-envelope parameter, fit the orthogonal candidates (envelope shape parameters only, each from the
+#   pass's starting values), keep the lowest NLL + penalty, unfreeze and full fit at the winner; repeat until the
+#   NLL moves by less than 10⁻³ (at most 15 passes). Because every candidate restarts from the same values, the
+#   candidates of a pass are independent and are fitted in parallel (same result as Combine's loop over them).
+#   RooFit's candidates chain their starting points, so its loop stays sequential.
+#
+# Under `vmap` the sweeps' data-dependent shortcuts (skipping tried combinations, stopping early) do not save
+# compute: every lane runs as long as the slowest one.
+
+# %%
+DiscreteFit = namedtuple("DiscreteFit", ["fit", "index", "n_full", "n_partial"])
+DiscreteFit.__doc__ = """A discrete-profiled fit: the `Fit` at the chosen functions, the chosen `index` per category, and
+how many full fits and partial (POIs/nuisances frozen, Combine) candidate fits were run."""
+
+
+def combinations(sizes):
+    return jnp.array(list(itertools.product(*(range(n) for n in sizes))))
+
+
+def orthogonal_offsets(sizes):
+    """Offsets of the 1 + Σ(Nₖ−1) 'orthogonal' combinations: no change, then each index moved alone."""
+    rows = [np.zeros(len(sizes), dtype=int)]
+    for k, n in enumerate(sizes):
+        for j in range(1, n):
+            row = np.zeros(len(sizes), dtype=int)
+            row[k] = j
+            rows.append(row)
+    return jnp.array(rows)
+
+
+def _where(pred, a, b):
+    return jax.tree.map(lambda x, y: jnp.where(pred, x, y), a, b)
+
+
+def fit_discrete_exact(lik, data, sizes, envelope, cond=None, start=None):
+    combos = combinations(sizes)
+    init = None if start is None else start.fit.state
+    fits = jax.vmap(lambda c: lik.fit(data | {"index": c}, cond, init))(combos)
+    k = jnp.argmin(jnp.where(fits.success, fits.nll, jnp.inf))
+    return DiscreteFit(jax.tree.map(lambda a: a[k], fits), combos[k], jnp.int32(len(combos)), jnp.int32(0))
+
+
+def fit_discrete_roofit(lik, data, sizes, envelope, cond=None, start=None):
+    sizes_a, offsets = jnp.array(sizes), orthogonal_offsets(sizes)
+    weights = jnp.array([int(np.prod(sizes[k + 1:])) for k in range(len(sizes))])  # combination -> flat id
+    state0 = lik.init if start is None else start.fit.state
+
+    def one_pass(c):
+        def step(cc, cand):
+            def run(cc):
+                f = lik.fit(data | {"index": cand}, cond, cc["state"])  # starts where the previous fit ended
+                better = f.nll < cc["best_nll"]
+                return cc | {"state": f.state, "tried": cc["tried"].at[jnp.sum(cand * weights)].set(True),
+                             "best_index": jnp.where(better, cand, cc["best_index"]),
+                             "best_nll": jnp.where(better, f.nll, cc["best_nll"]),
+                             "improved": cc["improved"] | better, "n": cc["n"] + 1}
+
+            return jax.lax.cond(cc["tried"][jnp.sum(cand * weights)], lambda cc: cc, run, cc), None
+
+        cands = (c["best_index"] + offsets) % sizes_a
+        c, _ = jax.lax.scan(step, c | {"improved": jnp.array(False)}, cands)
+        return c
+
+    c = {"best_index": jnp.zeros(len(sizes), dtype=int), "best_nll": jnp.array(jnp.inf), "state": state0,
+         "tried": jnp.zeros(int(np.prod(sizes)), dtype=bool), "improved": jnp.array(True), "n": jnp.int32(0)}
+    c = jax.lax.while_loop(lambda c: c["improved"], one_pass, c)
+    final = lik.fit(data | {"index": c["best_index"]}, cond, c["state"])
+    return DiscreteFit(final, c["best_index"], c["n"] + 1, jnp.int32(0))
+
+
+def fit_discrete_combine(lik, data, sizes, envelope, cond=None, start=None, tol=1e-3, max_passes=15):
+    sizes_a, offsets = jnp.array(sizes), orthogonal_offsets(sizes)
+    others = [n for n in lik.names if n not in envelope]  # POIs, nuisances, normalisations
+    index0 = jnp.zeros(len(sizes), dtype=int) if start is None else start.index
+    full = lik.fit(data | {"index": index0}, cond, None if start is None else start.fit.state)
+
+    def one_pass(c):
+        frozen = lik.freeze(others, c["fit"], cond)
+        snapshot = c["fit"].state
+        cands = (c["index"] + offsets) % sizes_a
+        # every candidate restarts from the same snapshot, so the candidates are independent: fit them all at
+        # once (vmap), then replay Combine's in-order "strictly lower than the best so far" selection
+        fits = jax.vmap(lambda cand: lik.fit(data | {"index": cand}, frozen, snapshot))(cands)
+
+        def select(best, i):
+            better = fits.nll[i] < best["nll"]
+            return _where(better, {"nll": fits.nll[i], "index": cands[i], "state": jax.tree.map(lambda a: a[i], fits.state)},
+                          best), None
+
+        best, _ = jax.lax.scan(select, {"nll": c["fit"].nll, "index": c["index"], "state": snapshot},
+                               jnp.arange(len(cands)))
+        new = lik.fit(data | {"index": best["index"]}, cond, best["state"])  # unfreeze, full fit at the winner
+        return {"fit": new, "index": best["index"], "delta": jnp.abs(new.nll - c["fit"].nll),
+                "passes": c["passes"] + 1, "n_full": c["n_full"] + 1, "n_partial": c["n_partial"] + len(offsets)}
+
+    c = {"fit": full, "index": index0, "delta": jnp.array(jnp.inf), "passes": jnp.int32(0),
+         "n_full": jnp.int32(1), "n_partial": jnp.int32(0)}
+    c = jax.lax.while_loop(lambda c: (c["delta"] >= tol) & (c["passes"] < max_passes), one_pass, c)
+    return DiscreteFit(c["fit"], c["index"], c["n_full"], c["n_partial"])
+
+
+DISCRETE_FITS = {"exact": fit_discrete_exact, "roofit": fit_discrete_roofit, "combine": fit_discrete_combine}
+
+
+def fit_discrete(lik, data, sizes, envelope, cond=None, start=None, method=None):
+    """Profile the background-function choice with `method` (default: DISCRETE_METHOD)."""
+    return DISCRETE_FITS[method or DISCRETE_METHOD](lik, data, sizes, envelope, cond, start)
+
+
+# %% [markdown]
+# ### 0.6 Asimov data and toys
+#
+# A *model* here is a function `params -> (pdfs, yields)`; the expected counts of a binned dataset follow from it
+# (pdf at the bin centres × bin width × total yield, RooFit's `generateBinned` convention). Toys follow Combine's
+# default `-t N`: per toy the constrained nuisances are drawn from their priors, then every bin is Poisson
+# fluctuated. Generation is a `vmap` over PRNG keys.
+
+# %%
+def with_values(params, values):
+    """A copy of the parameter dict with some values replaced (for plotting/generation)."""
+    return {n: (p.replace(value=jnp.asarray(values[n])) if n in values else p) for n, p in params.items()}
+
+
+def asimov(model, params, nbins=NBINS):
+    """Expected counts at bin centres (Combine/RooFit generateBinned convention)."""
+    edges = jnp.linspace(LO, HI, nbins + 1)
+    x = 0.5 * (edges[1:] + edges[:-1])
+    pdfs, yields = model(params)
+    return {"x": x, "w": sum(yields) * (edges[1] - edges[0]) * pm.SumPDF(pdfs, yields, lower=LO, upper=HI).prob(x)}
+
+
+def generate_toys(key, model, params, n_toys, nbins=NBINS):
+    """Binned toys with nuisances randomised from their (unit normal) priors."""
+    constrained = [n for n, p in params.items() if isinstance(p, evm.NormalParameter)]
+
+    def one(key):
+        k1, k2 = jax.random.split(key)
+        theta = jax.random.normal(k1, (len(constrained),))
+        expected = asimov(model, with_values(params, dict(zip(constrained, theta, strict=True))), nbins)
+        return {"x": expected["x"], "w": jax.random.poisson(k2, expected["w"]).astype(float)}
+
+    return jax.vmap(one)(jax.random.split(key, n_toys))
+
+
+# %% [markdown]
+# ## Part 1: parametric model building
+#
+# ### Signal model
+# A Gaussian with mean $m_H + \delta$ fitted to the weighted ggH MC (unbinned). With weighted
+# events the minimum is that of the weighted NLL; `SumW2Error` uncertainties are the sandwich
+# $H^{-1}H_2H^{-1}$, with $H_2$ the Hessian of the $w^2$-weighted NLL. Both Hessians are exact AD.
+
+# %%
+mc = load("mc_part1.root", "ggH_Tag0")
+
+sig_params = {
+    "MH": const(125.0),
+    "dMH": free(0.0, -1.0, 1.0),
+    "sigma": free(2.0, 1.0, 5.0),
+}
+
+
+def signal_shape_nll(p, data):
+    pdf = pm.Gaussian(mu=p["MH"].get_value() + p["dMH"].get_value(), sigma=p["sigma"].get_value(), lower=LO, upper=HI)
+    return shape_nll(pdf, data)
+
+
+sig_lik = Likelihood(signal_shape_nll, sig_params)
+mc_fit = unit_mean_weights(mc)
+sig_fit, t = timed(sig_lik.fit, mc_fit)
+names, h = sig_lik.hessian(mc_fit, sig_fit)
+_, h2 = sig_lik.hessian({"x": mc_fit["x"], "w": mc_fit["w"] ** 2}, sig_fit)
+cov_w2 = jnp.linalg.inv(h) @ h2 @ jnp.linalg.inv(h)
+for i, n in enumerate(names):
+    print(f"{n:6s} = {sig_fit.values[n]:.6f} ± {jnp.sqrt(cov_w2[i, i]):.6f}  (SumW2Error)")
+print(f"fit: {t * 1e3:.1f} ms   [RooFit: dMH = 0.000849, sigma = 1.997054]")
+
+# %%
+h_mc = to_hist(mc, 160)
+xs = jnp.linspace(LO, HI, 801)
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
+hep.histplot(h_mc, ax=ax1, histtype="errorbar", color="k", label="ggH MC")
+width = (HI - LO) / 160
+for mh, c in [(125.0, "r"), (120.0, "C2"), (130.0, "C0")]:
+    pdf = pm.Gaussian(mu=mh + sig_fit.values["dMH"], sigma=sig_fit.values["sigma"], lower=LO, upper=HI)
+    for ax in (ax1, ax2) if mh == 125.0 else (ax2,):
+        ax.plot(xs, jnp.sum(mc["w"]) * width * pdf.prob(xs), color=c, label=f"model, $m_H$ = {mh:.0f} GeV")
+for ax in (ax1, ax2):
+    ax.set_xlabel(r"$m_{\gamma\gamma}$ [GeV]")
+    ax.set_xlim(110, 140)
+    ax.legend()
+ax1.set_ylabel("Events / 0.5 GeV")
+ax2.set_title("model is parametric in $m_H$", fontsize=16)
+plt.show()
+
+# %% [markdown]
+# Our σ is 8·10⁻⁵ below RooFit's 1.997054 (about 1% of its uncertainty), and evaluated in float64 our
+# minimum has the *lower* NLL. With weights of O(10⁻⁸) RooFit's NLL is O(10⁻³) and Minuit's EDM criterion stops
+# early; we rescale weights to unit mean (`unit_mean_weights`), which leaves the minimum and the sandwich
+# covariance unchanged.
+
+# %% [markdown]
+# ### Signal normalisation
+# $N = \sigma_{ggH}\,\mathcal{B}^{\gamma\gamma}\,\epsilon\,\mathcal{L}$ with the efficiency from the MC sum of weights.
+
+# %%
+eff_ggH = float(jnp.sum(mc["w"])) / (XS["ggH"] * BR_GAMGAM)
+N_ggH = XS["ggH"] * BR_GAMGAM * eff_ggH * LUMI
+print(f"efficiency = {eff_ggH:.2%},  N(ggH, Tag0) = {N_ggH:.2f} events")
+
+# %% [markdown]
+# ### Background model
+# A falling exponential fitted to the data **sidebands** only: the pdf is normalised over
+# [100, 115] ∪ [135, 180] and only sideband events enter the (shape) likelihood.
+
+# %%
+data_unbinned = load("data_part1.root", "data_Tag0")
+data_sb = in_sidebands(data_unbinned)
+
+bkg_sb_lik = Likelihood(
+    lambda p, d: shape_nll(Exponential(lambd=-p["alpha"].get_value(), lower=LO, upper=HI), d, SIDEBANDS),
+    {"alpha": free(-0.05, -0.2, 0.0)},
+)
+bkg_sb_fit = bkg_sb_lik.fit(data_sb)
+print(f"alpha = {bkg_sb_fit.values['alpha']:.6f}   [RooFit: -0.050597]")
+
+# %%
+h_data = to_hist(data_unbinned, 80)
+blind = (h_data.axes[0].centers > 115) & (h_data.axes[0].centers < 135)
+fig, ax = plt.subplots()
+ax.errorbar(h_data.axes[0].centers[~blind], h_data.values()[~blind], yerr=np.sqrt(h_data.values()[~blind]),
+            fmt="ko", label="data (sidebands)")
+exp_sb = Exponential(lambd=-bkg_sb_fit.values["alpha"], lower=LO, upper=HI)
+n_sb = len(data_sb["x"]) / sum(exp_sb.integrate(a, b) for a, b in SIDEBANDS)
+ax.plot(xs, n_sb * 1.0 * exp_sb.unnormalized_prob(xs), "r", label="exponential (sideband fit)")
+ax.set(xlabel=r"$m_{\gamma\gamma}$ [GeV]", ylabel="Events / GeV")
+ax.legend()
+plt.show()
+
+# %% [markdown]
+# ## Part 2: simple fits
+#
+# The S+B model: Gaussian signal with yield $r\cdot N_{ggH}$, exponential background with a
+# freely floating normalisation. This is exactly `datacard_part1_with_norm.txt`; note how short
+# the "datacard" is when written as Python.
+
+# %%
+params_p2 = {
+    "r": free(1.0, 0.0, 20.0),
+    "alpha": free(float(bkg_sb_fit.values["alpha"]), -0.2, 0.0),
+    "bkg_norm": free(float(len(data_unbinned["x"])), 0.0, 3.0 * len(data_unbinned["x"])),
+}
+SIG = {"dMH": float(sig_fit.values["dMH"]), "sigma": float(sig_fit.values["sigma"])}
+
+
+def model_p2(p):
+    sig = pm.Gaussian(mu=125.0 + SIG["dMH"], sigma=SIG["sigma"], lower=LO, upper=HI)
+    bkg = Exponential(lambd=-p["alpha"].get_value(), lower=LO, upper=HI)
+    return [sig, bkg], [p["r"].get_value() * N_ggH, p["bkg_norm"].get_value()]
+
+
+lik_p2 = Likelihood(lambda p, d: extended_nll(*model_p2(p), d), params_p2)
+best_p2, t = timed(lik_p2.fit, data_unbinned)
+print(f"r = {best_p2.values['r']:.4f}  ({t * 1e3:.1f} ms)   [Combine: {combine_ref.get('bestfit_part1', {}).get('r', ['-'])[0]}]")
+
+# %% [markdown]
+# ### Confidence intervals and likelihood scans
+# `singles` solves 2ΔNLL(r) = 1 on both sides simultaneously; `scan` is one vmapped batch of
+# conditional fits (Combine's `--algo grid --points 20`).
+
+# %%
+singles_p2 = jax.jit(lambda d, b: lik_p2.singles(d, "r", b))
+(lo, hi), t = timed(singles_p2, data_unbinned, best_p2)
+ref = combine_ref.get("singles_part1", {}).get("r", [np.nan] * 3)
+print(f"r = {best_p2.values['r']:.4f} -{best_p2.values['r'] - lo:.4f} +{hi - best_p2.values['r']:.4f}  ({t * 1e3:.1f} ms)")
+print(f"       Combine singles: [{ref[1]:.4f}, {ref[2]:.4f}],  JAX: [{lo:.4f}, {hi:.4f}]")
+
+r_grid = grid(1.0, 2.0, 20)
+scan_p2 = jax.jit(lambda d, rs, b: lik_p2.scan(d, "r", rs, init=b.state))
+fits, t = timed(scan_p2, data_unbinned, r_grid, best_p2)
+dnll_p2 = 2 * (fits.nll - best_p2.nll)
+print(f"20-point scan: {t * 1e3:.1f} ms, all converged: {bool(fits.success.all())}")
+
+
+def plot_scans(curves, poi="r", ref_keys=(), ax=None, ylim=8):
+    ax = ax or plt.subplots()[1]
+    for (x, y, label), color in zip(curves, ["k", "C3", "C0", "C2"], strict=False):
+        ax.plot(x, y, color=color, label=f"{label}  [{crossings(x, y)[0]:.3f}, {crossings(x, y)[1]:.3f}]")
+    for key, color in zip(ref_keys, ["k", "C3", "C0", "C2"], strict=False):
+        if key in combine_ref:
+            r = combine_ref[key]
+            ax.plot(np.array(r[poi])[1:], 2 * np.array(r["deltaNLL"])[1:], "o", mfc="none", color=color, ms=8)
+    ax.plot([], [], "ko", mfc="none", label="native Combine")
+    ax.axhline(1, color="gray", ls="--")
+    ax.axhline(4, color="gray", ls=":")
+    ax.set(xlabel=poi, ylabel=r"$-2\Delta\ln L$", ylim=(0, ylim))
+    ax.legend(fontsize=14)
+    return ax
+
+
+plot_scans([(r_grid, dnll_p2, "unbinned, observed")], ref_keys=["scan_part1"])
+plt.show()
+print("max |Δ(2ΔNLL)| vs Combine:",
+      np.max(np.abs(np.array(dnll_p2) - 2 * np.array(combine_ref["scan_part1"]["deltaNLL"][1:]))) if combine_ref else "-")
+
+# %% [markdown]
+# ### Prefit and postfit S+B model
+
+# %%
+def plot_sb(model, params_list, data, labels, nb=80, ax=None):
+    ax = ax or plt.subplots()[1]
+    h = to_hist(data, nb)
+    hep.histplot(h, ax=ax, histtype="errorbar", color="k", label="data")
+    for (p, label), c in zip(zip(params_list, labels, strict=True), ["C3", "C0", "C2"], strict=False):
+        pdfs, yields = model(p)
+        sb = pm.SumPDF(pdfs, yields, lower=LO, upper=HI)
+        ax.plot(xs, sum(yields) * (HI - LO) / nb * sb.prob(xs), color=c, label=label)
+    ax.set(xlabel=r"$m_{\gamma\gamma}$ [GeV]", ylabel=f"Events / {(HI - LO) / nb:g} GeV")
+    ax.legend()
+    return ax
+
+
+plot_sb(model_p2, [params_p2, with_values(params_p2, best_p2.values)], data_unbinned,
+        ["prefit S+B (r = 1.00)", f"postfit S+B (r = {best_p2.values['r']:.2f})"])
+plt.show()
+
+# %% [markdown]
+# ### Extensions: binned fit and expected (Asimov) scan
+# Binning the data in 320 bins (0.25 GeV) gives the same result as the unbinned fit: the NLL is
+# the same function evaluated at bin centres with counts as weights. The Asimov dataset is the
+# expected bin content at $r=1$ (no statistical fluctuations). Combine generates its own Asimov
+# binning for unbinned models, so the expected curve agrees with Combine's only up to binning effects.
+
+# %%
+data_binned = binned(data_unbinned)
+best_binned = lik_p2.fit(data_binned)
+print(f"binned (320 bins): r = {best_binned.values['r']:.4f}   unbinned: r = {best_p2.values['r']:.4f}")
+
+
+data_asimov = asimov(model_p2, with_values(params_p2, best_p2.values | {"r": 1.0}), nbins=1600)
+best_asimov = lik_p2.fit(data_asimov)
+r_grid_asimov = grid(0.5, 1.5, 20)
+fits = scan_p2(data_asimov, r_grid_asimov, best_asimov)
+plot_scans([(r_grid_asimov, 2 * (fits.nll - best_asimov.nll), "expected (Asimov, r = 1)")], ref_keys=["scan_part1_asimov"])
+plt.show()
+
+# %% [markdown]
+# ## Part 3: systematic uncertainties
+#
+# ### Yield and shape variations from the systematic-varied MC
+# JEC and photon ID change only the yield (sum-of-weights ratios). The scale and smearing
+# uncertainties change the Gaussian's mean and width: we fit the signal model to the nominal and the
+# four scale/smear-varied samples **in one vmapped fit** (the samples have equal size, so they stack).
+
+# %%
+mc3 = {k: load("mc_part3.root", "ggH_Tag0" + (f"_{k}01Sigma" if k != "nominal" else "")) for k in
+       ["nominal", "JECUp", "JECDown", "photonIDUp", "photonIDDown", "scaleUp", "scaleDown", "smearUp", "smearDown"]}
+for s in ("JEC", "photonID"):
+    up, down = (float(jnp.sum(mc3[f"{s}{d}"]["w"]) / jnp.sum(mc3["nominal"]["w"])) for d in ("Up", "Down"))
+    print(f"yield variation {s}: {down:.3f}/{up:.3f}")
+
+variations = ["nominal", "scaleUp", "scaleDown", "smearUp", "smearDown"]
+stacked = jax.tree.map(lambda *a: jnp.stack(a), *[unit_mean_weights(mc3[k]) for k in variations])
+def gaussian_nll(p, d):
+    return shape_nll(pm.Gaussian(mu=p["mean"].get_value(), sigma=p["sigma"].get_value(), lower=LO, upper=HI), d)
+
+
+gauss_lik = Likelihood(gaussian_nll, {"mean": free(125.0, 124.0, 126.0), "sigma": free(2.0, 1.5, 2.5)})
+var_fits, t = timed(jax.jit(jax.vmap(gauss_lik.fit)), stacked)
+for i, k in enumerate(variations):
+    print(f"{k:10s}: mean = {var_fits.values['mean'][i]:.3f}, sigma = {var_fits.values['sigma'][i]:.3f}")
+print(f"5 fits in one vmap: {t * 1e3:.1f} ms")
+
+# %% [markdown]
+# ### The full model of `datacard_part3.txt`
+# The scale (smearing) nuisance shifts the mean (width) by 0.3% (4.5%) per σ; the `lnN` lines are
+# evermore modifiers on the signal yield. The table below *is* the datacard's systematics block.
+
+# %%
+LNN_P3 = {  # name: κ or (κ_down, κ_up) for ggH in Tag0
+    "lumi_13TeV": 1.016, "CMS_hgg_trigger": 1.002, "CMS_hgg_presel": 1.007, "CMS_hgg_phoIdMva": 1.05,
+    "CMS_scale_j": (0.951, 1.056), "CMS_res_j": 1.01,
+    "BR_hgg": (0.980, 1.021), "QCDscale_ggH": 1.039, "pdf_Higgs_ggH": 1.019, "alphaS_ggH": 1.026,
+    "UnderlyingEvent": (0.989, 1.011), "PartonShower": (0.971, 1.029),
+}
+THEORY = ["BR_hgg", "QCDscale_ggH", "pdf_Higgs_ggH", "alphaS_ggH", "UnderlyingEvent", "PartonShower"]
+SHAPE_NUISANCES = ["nuisance_scale", "nuisance_smear"]
+
+params_p3 = params_p2 | {n: nuisance() for n in LNN_P3} | {n: nuisance(-5.0, 5.0) for n in SHAPE_NUISANCES}
+
+
+def signal_pdf(p, dMH, sigma, scale=0.003, smear=0.045):
+    mean = (125.0 + dMH) * (1.0 + scale * p["nuisance_scale"].get_value())
+    width = sigma * (1.0 + smear * p["nuisance_smear"].get_value())
+    return pm.Gaussian(mu=mean, sigma=width, lower=LO, upper=HI)
+
+
+def model_p3(p):
+    sig = signal_pdf(p, SIG["dMH"], SIG["sigma"])
+    bkg = Exponential(lambd=-p["alpha"].get_value(), lower=LO, upper=HI)
+    n_sig = scaled(lnN(p, LNN_P3), p["r"].get_value() * N_ggH)
+    return [sig, bkg], [n_sig, p["bkg_norm"].get_value()]
+
+
+lik_p3 = Likelihood(lambda p, d: extended_nll(*model_p3(p), d) + constraint_nll(p), params_p3)
+best_p3, t = timed(lik_p3.fit, data_unbinned)
+print(f"r = {best_p3.values['r']:.4f}  ({t * 1e3:.1f} ms)   [Combine: {combine_ref.get('bestfit_part3', {}).get('r', ['-'])[0]}]")
+for n in ["CMS_scale_j", "CMS_hgg_phoIdMva", "nuisance_scale", "nuisance_smear"]:
+    print(f"  {n:18s} = {best_p3.values[n]:+.4f}   [Combine: {combine_ref.get('bestfit_part3', {}).get(n, ['-'])[0]}]")
+
+# %% [markdown]
+# **Comparison with Combine.** The lnN pulls are exactly 0: with `r` free, any pure normalisation
+# nuisance is absorbed by `r` and its constraint pulls it back to 0 (Combine's ~10⁻³ values are its
+# Minuit tolerance). Evaluating our NLL at Combine's full best-fit snapshot gives a value 7.5·10⁻⁵ *above*
+# our minimum, so the small differences (r = 1.5604 vs 1.5585, `nuisance_smear` 0.125 vs 0.130) are
+# Combine's convergence tolerance on a flat direction, not a model difference.
+
+# %% [markdown]
+# ### Uncertainty breakdown
+# A stat-only scan must freeze the nuisances **at their best-fit values** (the pulls move the
+# minimum). With conditions-as-data, all three scans below run on the *same* compiled function;
+# only the mask changes.
+
+# %%
+NUISANCES_P3 = list(LNN_P3) + SHAPE_NUISANCES
+r_grid3 = grid(0.5, 2.5, 20)
+scan_p3 = jax.jit(lambda d, rs, cond, b: lik_p3.scan(d, "r", rs, cond, init=b.state))
+conds = {
+    "total": lik_p3.cond(),
+    "freeze theory": lik_p3.freeze(THEORY, best_p3),
+    "stat-only": lik_p3.freeze(NUISANCES_P3, best_p3),
+}
+scans_p3 = {}
+for label, cond in conds.items():
+    fits, t = timed(scan_p3, data_unbinned, r_grid3, cond, best_p3)
+    scans_p3[label] = 2 * (fits.nll - best_p3.nll)  # frozen nuisances sit at their best fit -> same minimum
+    print(f"{label:14s}: 20-point scan {t * 1e3:.1f} ms")
+
+ref_keys_p3 = ["scan_with_syst", "scan_with_syst_freezeTheory", "scan_with_syst_statonly_correct"]
+plot_scans([(r_grid3, scans_p3[k], k) for k in conds], ref_keys=ref_keys_p3)
+plt.show()
+for k, rk in zip(conds, ref_keys_p3, strict=True):
+    if rk in combine_ref:
+        diff = np.abs(np.asarray(scans_p3[k]) - 2 * np.asarray(combine_ref[rk]["deltaNLL"][1:]))
+        print(f"{k:14s}: max |Δ(2ΔNLL)| vs Combine = {diff.max():.4f}")
+
+(lt, ht), (lth, hth), (ls, hs) = (crossings(r_grid3, scans_p3[k]) for k in conds)
+r0 = best_p3.values["r"]
+th = (np.sqrt((ht - r0) ** 2 - (hth - r0) ** 2), np.sqrt((r0 - lt) ** 2 - (r0 - lth) ** 2))
+ex = (np.sqrt((hth - r0) ** 2 - (hs - r0) ** 2), np.sqrt((r0 - lth) ** 2 - (r0 - ls) ** 2))
+print(f"r = {r0:.3f} +{hs - r0:.3f}/-{r0 - ls:.3f} (stat) +{ex[0]:.3f}/-{ex[1]:.3f} (exp) +{th[0]:.3f}/-{th[1]:.3f} (theory)")
+
+# %% [markdown]
+# ### Impacts
+# Combine's impact of nuisance θ: find θ's own ±1σ profile-likelihood crossings, fix θ there and
+# refit; Δr is the impact. `Likelihood.impacts` finds θ's crossings with the same iteration as `singles`,
+# and its final conditional fits already contain r at the crossings. Which parameter is fixed is data
+# (`fix_selected`), so one `vmap` over the parameters does all of them (16 × 2 sides × 5 iterations).
+
+# %%
+impact_names = [n for n in lik_p3.names if n != "r"]
+impacts = jax.jit(lambda d, b: lik_p3.impacts(d, b, "r", impact_names))
+(theta, r_at), t = timed(impacts, data_unbinned, best_p3, n=2)
+print(f"impacts of {len(impact_names)} parameters: {t * 1e3:.0f} ms")
+
+ref_imp = {p["name"]: p for p in combine_ref.get("impacts_part3", {}).get("params", [])}
+ref_imp["bkg_norm"] = ref_imp.get("shapeBkg_bkg_mass_Tag0__norm")  # Combine's name for the background yield
+order = np.argsort(-np.abs(np.asarray(r_at[:, 1] - r_at[:, 0])))
+fig, ax = plt.subplots(figsize=(9, 9))
+y = np.arange(len(order))[::-1]
+for k, i in enumerate(order):
+    n = impact_names[i]
+    ax.barh(y[k], r_at[i, 1] - r0, color="C3", alpha=0.6, label=r"$+1\sigma$" if k == 0 else None)
+    ax.barh(y[k], r_at[i, 0] - r0, color="C0", alpha=0.6, label=r"$-1\sigma$" if k == 0 else None)
+    if ref_imp.get(n):
+        rr = ref_imp[n]["r"]
+        ax.plot([rr[2] - rr[1], rr[0] - rr[1]], [y[k], y[k]], "k|", ms=12, label="native Combine" if k == 0 else None)
+ax.set_yticks(y, [impact_names[i] for i in order], fontsize=12)
+ax.set_xlabel(r"$\Delta r$")
+ax.legend(fontsize=13)
+plt.show()
+
+# %% [markdown]
+# The ranking and sizes match `combineTool.py -M Impacts --robustFit 1` (black markers), which runs one
+# Combine process per nuisance (≈ 22 s in total, vs well under a second here). For the unconstrained
+# `alpha` Combine's crossing search returned a zero-width interval (θ̂ ± σ all at −0.0504), so it shows
+# no impact; the profile-likelihood crossing gives ±0.03.
+
+# %% [markdown]
+# ## Part 4: toy generation and bias studies
+#
+# ### Background function choices
+# Three functional forms fitted to the data sidebands: exponential, 4th-order Chebychev polynomial
+# and power law. From here on the data are binned (320 bins, as in the exercise's `RooDataHist`).
+
+# %%
+BKG = {  # name: (parameter names, ranges, starting values, pdf builder)
+    "exp": (["alpha"], [(-0.2, 0.0)], [-0.05], lambda v: Exponential(lambd=-v[0], lower=LO, upper=HI)),
+    "poly": ([f"poly_{i}" for i in range(1, 5)], [(-4.0, 4.0)] * 4, [0.01] * 4,
+             lambda v: Chebychev(jnp.stack(v), lower=LO, upper=HI)),
+    "pow": (["pow_1"], [(-10.0, -0.0001)], [-3.0], lambda v: PowerLaw(v[0], lower=LO, upper=HI)),
+}
+
+
+def bkg_pdf(p, kind, suffix=""):
+    names, _, _, build = BKG[kind]
+    return build([p[n + suffix].get_value() for n in names])
+
+
+def bkg_params(kind, values=None, suffix=""):
+    names, ranges, start, _ = BKG[kind]
+    values = values or {}
+    return {n + suffix: free(float(values.get(n + suffix, v0)), lo, hi) for n, (lo, hi), v0 in zip(names, ranges, start, strict=True)}
+
+
+def sideband_fit(kind, data, suffix=""):
+    lik = Likelihood(lambda p, d: shape_nll(bkg_pdf(p, kind, suffix), d, SIDEBANDS), bkg_params(kind, suffix=suffix))
+    return lik.fit(data).values
+
+
+sb_values = {k: sideband_fit(k, data_sb) for k in BKG}
+for k, v in sb_values.items():
+    print(f"{k:4s}: " + ", ".join(f"{n} = {float(x):+.6f}" for n, x in v.items()))
+print("[RooFit: alpha = -0.050597, poly = (-1.399081, 0.613448, -0.182107, 0.032716), pow = -6.491257]")
+
+fig, ax = plt.subplots()
+ax.errorbar(h_data.axes[0].centers[~blind], h_data.values()[~blind], yerr=np.sqrt(h_data.values()[~blind]), fmt="ko", label="data")
+for (k, v), label in zip(sb_values.items(), ["Exponential", "Chebychev (4th order)", "Power law"], strict=True):
+    pdf = bkg_pdf({n: const(x) for n, x in v.items()}, k)
+    norm = len(data_sb["x"]) / sum(pdf.integrate(a, b) for a, b in SIDEBANDS)
+    ax.plot(xs, norm * pdf.unnormalized_prob(xs), label=label)
+ax.set(xlabel=r"$m_{\gamma\gamma}$ [GeV]", ylabel="Events / GeV")
+ax.legend()
+plt.show()
+
+# %% [markdown]
+# ### One likelihood per background function (`datacard_part4_{exp,poly,pow}.txt`)
+# The signal model and systematics are those of part 3 (part 4's cards use `CMS_scale_j 0.956/1.077`);
+# the background has a free normalisation. Prefit values are the sideband fits, with the normalisation at
+# the number of data events, exactly as in the exercise's workspaces.
+
+# %%
+LNN_P4 = LNN_P3 | {"CMS_scale_j": (0.956, 1.077)}
+n_data = float(len(data_unbinned["x"]))
+
+
+def signal_and_nuisances(lnn_table):
+    return {n: nuisance() for n in lnn_table} | {n: nuisance(-5.0, 5.0) for n in SHAPE_NUISANCES}
+
+
+def make_model(bkg, lnn_table):
+    """S+B model of a single category with background `bkg(p) -> pdf` and norm `bkg_norm`."""
+
+    def model(p):
+        sig = signal_pdf(p, SIG["dMH"], SIG["sigma"])
+        n_sig = scaled(lnN(p, lnn_table), p["r"].get_value() * N_ggH)
+        return [sig, bkg(p)], [n_sig, p["bkg_norm"].get_value()]
+
+    return model
+
+
+models_p4, liks_p4 = {}, {}
+for k in BKG:
+    params = ({"r": free(1.0, 0.0, 20.0), "bkg_norm": free(n_data, 0.0, 3 * n_data)} | bkg_params(k, sb_values[k])
+              | signal_and_nuisances(LNN_P4))
+    models_p4[k] = make_model(lambda p, k=k: bkg_pdf(p, k), LNN_P4)
+    liks_p4[k] = Likelihood(lambda p, d, m=models_p4[k]: extended_nll(*m(p), d) + constraint_nll(p), params)
+
+for k, lik in liks_p4.items():
+    print(f"bkg = {k:4s}: r = {lik.fit(data_binned).values['r']:.4f}")
+
+# %% [markdown]
+# ### Toys
+# Toys as Combine's default `-t N` (`generate_toys`, section 0.6). Fitting them is a `vmap` of the fit, and
+# `singles` gives the asymmetric uncertainty of each toy for the pull $(r_{truth} - r_{fit})/\sigma_{fit}$.
+
+# %%
+N_TOYS = 1000
+truth = "exp"
+toys = generate_toys(jax.random.key(123456), models_p4[truth], liks_p4[truth].params, N_TOYS)
+print(f"{N_TOYS} toys: mean total count = {float(toys['w'].sum(axis=1).mean()):.1f}")
+
+
+def bias_fit(lik):
+    """vmapped over toys: best fit + singles interval for r."""
+
+    def one(toy):
+        best = lik.fit(toy, lik.cond(), lik.init)
+        lo, hi = lik.singles(toy, "r", best, iterations=4)
+        return best.values["r"], lo, hi, best.success
+
+    return jax.jit(jax.vmap(one))
+
+
+pulls = {}
+for k, lik in liks_p4.items():
+    (r_fit, lo, hi, ok), t = timed(bias_fit(lik), toys, n=1)
+    sigma = jnp.where(1.0 - r_fit > 0, hi - r_fit, r_fit - lo)
+    pulls[k] = np.asarray(((1.0 - r_fit) / sigma)[ok])
+    print(f"truth {truth}, fit {k:4s}: {N_TOYS} toys × (fit + singles) in {t:.2f} s; "
+          f"pull mean = {pulls[k].mean():+.3f} ± {pulls[k].std() / np.sqrt(len(pulls[k])):.3f}, width = {pulls[k].std():.3f}")
+
+
+def combine_pulls(key):
+    """Pulls from Combine's `--algo singles` toy fits (3 rows per toy: best fit, -1σ, +1σ)."""
+    r = np.asarray(combine_ref[key]["r"]).reshape(-1, 3)
+    diff = 1.0 - r[:, 0]
+    sigma = np.where(diff > 0, np.abs(r[:, 2] - r[:, 0]), np.abs(r[:, 1] - r[:, 0]))
+    return (diff / sigma)[sigma > 0]
+
+
+fig, ax = plt.subplots()
+bins = np.linspace(-4, 4, 41)
+for k, c in zip(pulls, ["C0", "C3", "C2"], strict=True):
+    ax.hist(pulls[k], bins, histtype="step", color=c, lw=2, label=f"fit {k}: μ = {pulls[k].mean():+.2f}, σ = {pulls[k].std():.2f}")
+if "bias_truth_exp_fit_poly" in combine_ref:
+    cp = combine_pulls("bias_truth_exp_fit_poly")
+    ax.hist(cp, bins, histtype="step", color="k", ls="--", label=f"Combine, fit poly: μ = {cp.mean():+.2f}, σ = {cp.std():.2f}")
+ax.set(xlabel=r"pull $(r_{truth}-r_{fit})/\sigma_{fit}$", ylabel="toys", title=f"truth: {truth}")
+ax.legend(fontsize=13)
+plt.show()
+
+# %% [markdown]
+# The exponential and the Chebychev polynomial show no significant bias for exponential truth (|μ| < 0.14),
+# the power law badly fails (μ ≈ −1.9, i.e. it should be rejected, e.g. with a goodness-of-fit test, before
+# a bias study). Combine's own `truth exp, fit poly` study (dashed, different toys) agrees within its
+# statistical precision. Each line here is **one** vmapped program: 1000 toys × (fit + both crossings).
+
+# %% [markdown]
+# ## Part 5: discrete profiling
+#
+# `MultiPdf` holds the three background functions; its index is a traced integer in the data, so the
+# likelihood is compiled **once** for all choices, and the profiling method of section 0.5 selected by
+# `DISCRETE_METHOD` chooses the function: at a point of a scan the envelope is
+# $\min_k \left[\mathrm{NLL}_k + \tfrac12 n_{par,k}\right]$ (exactly for `"exact"`, by a sweep for the other two).
+
+# %%
+LNN_P5 = LNN_P3
+N_PARAMS = [len(BKG[k][0]) for k in BKG]  # floating parameters per alternative -> penalty 0.5 × n
+params_p5 = ({"r": free(1.0, 0.0, 20.0), "bkg_norm": free(n_data, 0.0, 3 * n_data)}
+             | {n: x for k in BKG for n, x in bkg_params(k, sb_values[k]).items()} | signal_and_nuisances(LNN_P5))
+
+
+def model_p5(p, index):
+    multipdf = MultiPdf([bkg_pdf(p, k) for k in BKG], index, N_PARAMS)
+    return make_model(lambda _: multipdf, LNN_P5)(p), multipdf.penalty
+
+
+def nll_p5(p, d):
+    (pdfs, yields), penalty = model_p5(p, d["index"][0])
+    return extended_nll(pdfs, yields, d) + penalty + constraint_nll(p)
+
+
+lik_p5 = Likelihood(nll_p5, params_p5)
+SIZES5 = (len(BKG),)  # one category with 3 functions
+ENVELOPE5 = [n for k in BKG for n in BKG[k][0]]  # the MultiPdf's shape parameters (not its normalisation)
+
+
+@jax.jit
+def fit_discrete_p5(data, cond=None, start=None):
+    return fit_discrete(lik_p5, data, SIZES5, ENVELOPE5, cond, start)
+
+
+best5, t = timed(fit_discrete_p5, data_binned)
+best_p5 = best5.fit
+print(f"{DISCRETE_METHOD} discrete profiling, best fit ({t * 1e3:.1f} ms, {int(best5.n_full)} full + "
+      f"{int(best5.n_partial)} partial fits): function = {list(BKG)[int(best5.index[0])]}, r = {best_p5.values['r']:.4f}")
+
+# %%
+r_grid5 = grid(0.5, 2.5, 20)
+
+
+@jax.jit
+def envelope_scan5(data, rs, start):
+    """Discrete-profiled scan of r with DISCRETE_METHOD: one vmap over the points."""
+    return jax.vmap(lambda v: fit_discrete_p5(data, lik_p5.cond(r=v), start))(rs)
+
+
+@jax.jit
+def function_scans5(data, rs, start):
+    """The same scan with the function fixed to each alternative (Combine's --freezeParameters pdfindex)."""
+    return jax.vmap(lambda i: lik_p5.scan(data | {"index": jnp.array([i])}, "r", rs, init=start.fit.state))(
+        jnp.arange(len(BKG)))
+
+
+env_fits, t = timed(envelope_scan5, data_binned, r_grid5, best5)
+env = 2 * (env_fits.fit.nll - best_p5.nll)
+chosen = env_fits.index[:, 0]
+curves = 2 * (function_scans5(data_binned, r_grid5, best5).nll - best_p5.nll)  # (function, point)
+print(f"discrete-profiled scan ({DISCRETE_METHOD}): 20 points in {t * 1e3:.1f} ms, "
+      f"{int(env_fits.n_full.sum())} full + {int(env_fits.n_partial.sum())} partial fits")
+print("chosen function per point:", [list(BKG)[int(i)] for i in chosen])
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
+plot_scans([(r_grid5, env, f"pdf choice floating ({DISCRETE_METHOD})"), (r_grid5, curves[0], "pdf fixed to exponential")],
+           ref_keys=["scan_part5_envelope", "scan_part5_fix_exp"], ax=ax1, ylim=35)
+for i, (k, c) in enumerate(zip(BKG, ["tab:blue", "tab:orange", "tab:red"], strict=True)):
+    ax2.plot(r_grid5, curves[i], color=c, lw=2, label=f"{k} (+ penalty {0.5 * N_PARAMS[i]:g})")
+ax2.plot(r_grid5, env, "k--", lw=2, label=f"envelope ({DISCRETE_METHOD})")
+ax2.set(xlabel="r", ylabel=r"$-2\Delta\ln L$", ylim=(-1, 60))
+ax2.legend(fontsize=14)
+plt.show()
+
+# %% [markdown]
+# **Comparison with native Combine at the low-r edge.** At r = 0.55 and 0.65 the polynomial (with its larger
+# penalty) gives a lower NLL than the exponential (right panel), so the envelope should switch function there, as
+# the exercise's own `part5_r_vs_pdfindex.png` shows. Native Combine v11.1 keeps the exponential at every point
+# (open circles), ~1.9 higher in −2ΔlnL at r = 0.55. This is not a modelling difference:
+# * Combine's scans with the index *frozen* to each function (`benchmarks/bench_combine.py`) agree with the
+#   per-function curves here to 10⁻³, and their minima agree to 0.01;
+# * all three methods here, including the JAX version of Combine's own algorithm, and combine-jax (another port
+#   of it) find the switch.
+#
+# Freezing the POI and nuisances in Combine's candidate fits is *not* the reason: the frozen polynomial fit
+# already beats the exponential. Native Combine's verbose log shows ROOT's `RooMinimizer` discrete loop running
+# nested inside Combine's, comparing the functions without refitting them (the polynomial reported ≈ 3 above the
+# exponential). The exact cause is still open; see `DISCRETE_PROFILING.md`.
+
+# %% [markdown]
+# ### Bias study with the envelope
+# Fitting toys "with the index floating" is the standard bias study for discrete profiling: every toy is fitted
+# with the profiling method and the chosen function is recorded. For 1000 toys this is a single `vmap` of
+# `fit_discrete_p5` over the toys (starting, as Combine's `--setParameters pdfindex_Tag0=0`, from the exponential).
+
+# %%
+toys5 = generate_toys(jax.random.key(1), lambda p: model_p5(p, 0)[0], params_p5, N_TOYS)
+toy_envelope = jax.jit(jax.vmap(lambda toy: fit_discrete_p5(toy)))
+toy_fits, t = timed(toy_envelope, toys5, n=1)
+r_env, toy_index = toy_fits.fit.values["r"], toy_fits.index[:, 0]
+print(f"{N_TOYS} toys ({DISCRETE_METHOD}) in {t:.2f} s: {int(toy_fits.n_full.sum())} full + "
+      f"{int(toy_fits.n_partial.sum())} partial fits")
+print("JAX     function chosen (exp, poly, pow):", np.bincount(np.asarray(toy_index), minlength=3) / N_TOYS,
+      f" <r> = {float(r_env.mean()):.3f}")
+if "bias_part5_envelope" in combine_ref:
+    ci = np.asarray(combine_ref["bias_part5_envelope"]["pdfindex_Tag0"]).astype(int)
+    print("Combine function chosen (exp, poly, pow):", np.bincount(ci, minlength=3) / len(ci),
+          f" <r> = {np.mean(combine_ref['bias_part5_envelope']['r']):.3f}")
+
+# %% [markdown]
+# On exponential-truth toys the profiled fit picks the 4-parameter polynomial in about a third of the toys: it
+# must beat the exponential by more than its extra penalty of 1.5 in NLL (3 in −2ΔlnL), which with three extra
+# parameters happens with probability ≈ P(χ²₃ > 3) ≈ 0.39. Native Combine (different toys) keeps the starting
+# function in 97% of them, consistent with the behaviour above. The fitted ⟨r⟩ is unbiased either way.
+
+# %% [markdown]
+# ## Part 6: multi-signal model, two categories
+#
+# ### Signal models
+# Gaussians for ggH and VBF in Tag0 and Tag1 (the VBF-enriched category). The nominal shapes and the
+# scale/smear variations need 4 × 5 = 20 fits to MC samples of equal size: **one vmapped fit**.
+
+# %%
+PROCS, CATS = ["ggH", "VBF"], ["Tag0", "Tag1"]
+KEYS = [f"{p}_{c}" for p in PROCS for c in CATS]
+VARS6 = ["", "_scaleUp01Sigma", "_scaleDown01Sigma", "_smearUp01Sigma", "_smearDown01Sigma"]
+mc6 = {k + v: load("mc_part6.root", k + v) for k in KEYS for v in VARS6}
+stacked6 = jax.tree.map(lambda *a: jnp.stack(a), *[unit_mean_weights(mc6[k + v]) for k in KEYS for v in VARS6])
+# same Gaussian as in part 3, with the ranges of construct_models_part6.py (σ up to 3: Tag1 ggH is wider)
+gauss_lik6 = Likelihood(gaussian_nll, {"mean": free(125.0, 124.0, 126.0), "sigma": free(2.0, 1.0, 3.0)})
+fits6, t = timed(jax.jit(jax.vmap(gauss_lik6.fit)), stacked6)
+mean6 = np.asarray(fits6.values["mean"]).reshape(len(KEYS), len(VARS6))
+sigma6 = np.asarray(fits6.values["sigma"]).reshape(len(KEYS), len(VARS6))
+print(f"20 Gaussian fits in one vmap: {t * 1e3:.1f} ms")
+
+# the signal model itself has mean (MH + dMH)(1 + scale·η) and width σ(1 + smear·χ), dMH and σ fitted per proc×cat
+sig_shape_lik = Likelihood(signal_shape_nll, sig_params | {"dMH": free(0.0, -2.0, 2.0)})
+nominal = jax.tree.map(lambda *a: jnp.stack(a), *[unit_mean_weights(mc6[k]) for k in KEYS])
+shape6 = jax.jit(jax.vmap(sig_shape_lik.fit))(nominal).values
+SIG6 = {}
+for i, k in enumerate(KEYS):
+    proc = k.split("_")[0]
+    SIG6[k] = {
+        "dMH": float(shape6["dMH"][i]), "sigma": float(shape6["sigma"][i]),
+        "scale": round(0.5 * (abs(mean6[i, 1] / mean6[i, 0] - 1) + abs(mean6[i, 2] / mean6[i, 0] - 1)), 4),
+        "smear": round(0.5 * (abs(sigma6[i, 3] / sigma6[i, 0] - 1) + abs(sigma6[i, 4] / sigma6[i, 0] - 1)), 4),
+        "N": float(jnp.sum(mc6[k]["w"])) * LUMI,  # σ·B·ε·L with ε = Σw/(σ·B)
+    }
+    print(f"{k}: dMH = {SIG6[k]['dMH']:+.6f}, sigma = {SIG6[k]['sigma']:.6f}, scale = {SIG6[k]['scale']:.4f}, "
+          f"smear = {SIG6[k]['smear']:.4f}, N = {SIG6[k]['N']:.2f}")
+
+# %% [markdown]
+# The scale/smear sizes agree with the exercise's `construct_models_part6.py`. For ggH in Tag1 our width
+# (2.493) differs from RooFit's (2.466): at RooFit's values the NLL is 6.1 units *higher*. With MC weights of
+# O(10⁻⁸) that difference is ~10⁻⁷ in RooFit's own NLL units, far below Minuit's stopping threshold (the
+# same effect as in part 1, here much larger). The Combine reference model therefore uses a slightly
+# different signal width in Tag1: it explains the small differences below (`r_VBF` = 0.550 here vs 0.548;
+# with RooFit's signal shapes substituted this notebook gives r_ggH = 1.4830, r_VBF = 0.5473 and a
+# correlation of −0.196, against Combine's 1.4822, 0.5477 and −0.199 from finite differences).
+
+# %% [markdown]
+# ### The combined model (`combineCards.py` + `multiSignalModel`)
+# Two POIs, `r_ggH` and `r_VBF`, scale their process in both categories; each category has its own
+# `MultiPdf` background (own index, own parameters and norm). The data carry one index per category.
+
+# %%
+LNN_P6 = {  # (category, process) -> {nuisance: κ or (κ_down, κ_up)}
+    ("Tag0", "ggH"): {"lumi_13TeV": 1.016, "CMS_hgg_trigger": 1.002, "CMS_hgg_presel": 1.007, "CMS_hgg_phoIdMva": 1.05,
+                      "CMS_scale_j": (0.951, 1.056), "CMS_res_j": 1.01, "BR_hgg": (0.980, 1.021), "QCDscale_ggH": 1.039,
+                      "pdf_Higgs_ggH": 1.019, "alphaS_ggH": 1.026, "UnderlyingEvent": (0.989, 1.011),
+                      "PartonShower": (0.971, 1.029)},
+    ("Tag0", "VBF"): {"lumi_13TeV": 1.016, "CMS_hgg_trigger": 1.022, "CMS_hgg_presel": 1.006, "CMS_hgg_phoIdMva": 1.05,
+                      "CMS_scale_j": (0.851, 1.144), "CMS_res_j": 1.03, "BR_hgg": (0.980, 1.021),
+                      "QCDscale_qqH": (0.997, 1.004), "pdf_Higgs_qqH": 1.021, "alphaS_qqH": 1.005,
+                      "UnderlyingEvent": (0.995, 1.008), "PartonShower": (0.955, 1.034)},
+    ("Tag1", "ggH"): {"lumi_13TeV": 1.016, "CMS_hgg_trigger": 1.002, "CMS_hgg_presel": 1.007, "CMS_hgg_phoIdMva": 1.05,
+                      "CMS_scale_j": (0.951, 1.048), "CMS_res_j": 1.01, "BR_hgg": (0.980, 1.021), "QCDscale_ggH": 1.039,
+                      "pdf_Higgs_ggH": 1.019, "alphaS_ggH": 1.026, "UnderlyingEvent": (0.99, 1.01),
+                      "PartonShower": (0.963, 1.032)},
+    ("Tag1", "VBF"): {"lumi_13TeV": 1.016, "CMS_hgg_trigger": 1.022, "CMS_hgg_presel": 1.006, "CMS_hgg_phoIdMva": 1.05,
+                      "CMS_scale_j": (0.842, 1.158), "CMS_res_j": 1.03, "BR_hgg": (0.980, 1.021),
+                      "QCDscale_qqH": (0.997, 1.004), "pdf_Higgs_qqH": 1.021, "alphaS_qqH": 1.005,
+                      "UnderlyingEvent": (0.98, 1.02), "PartonShower": (0.918, 1.086)},
+}
+data6 = {c: binned(load("data_part6.root", f"data_{c}")) for c in CATS}
+data6_sb = {c: in_sidebands(load("data_part6.root", f"data_{c}")) for c in CATS}
+sb6 = {c: {k: sideband_fit(k, data6_sb[c], suffix=f"_{c}") for k in BKG} for c in CATS}
+
+params_p6 = {"r_ggH": free(1.0, 0.0, 2.0), "r_VBF": free(1.0, 0.0, 3.0)}
+for c in CATS:
+    n_c = float(data6[c]["w"].sum())
+    params_p6[f"bkg_norm_{c}"] = free(n_c, 0.0, 3 * n_c)
+    for k in BKG:
+        params_p6 |= bkg_params(k, sb6[c][k], suffix=f"_{c}")
+params_p6 |= {n: nuisance() for table in LNN_P6.values() for n in table} | {n: nuisance(-5.0, 5.0) for n in SHAPE_NUISANCES}
+
+
+def model_p6(p, c, index):
+    pdfs, yields = [], []
+    for proc in PROCS:
+        s = SIG6[f"{proc}_{c}"]
+        pdfs.append(signal_pdf(p, s["dMH"], s["sigma"], s["scale"], s["smear"]))
+        yields.append(scaled(lnN(p, LNN_P6[(c, proc)]), p[f"r_{proc}"].get_value() * s["N"]))
+    multipdf = MultiPdf([bkg_pdf(p, k, f"_{c}") for k in BKG], index, N_PARAMS)
+    return pdfs + [multipdf], yields + [p[f"bkg_norm_{c}"].get_value()], multipdf.penalty
+
+
+def nll_p6(p, d):
+    total = constraint_nll(p)
+    for i, c in enumerate(CATS):
+        pdfs, yields, penalty = model_p6(p, c, d["index"][i])
+        total += extended_nll(pdfs, yields, d[c]) + penalty
+    return total
+
+
+lik_p6 = Likelihood(nll_p6, params_p6)
+SIZES6 = (len(BKG),) * len(CATS)  # 3 functions in each of the 2 categories -> 9 combinations
+ENVELOPE6 = [n + f"_{c}" for c in CATS for k in BKG for n in BKG[k][0]]
+
+
+@jax.jit
+def fit_discrete_p6(data, cond=None, start=None):
+    return fit_discrete(lik_p6, data, SIZES6, ENVELOPE6, cond, start)
+
+
+best6, t = timed(fit_discrete_p6, data6)
+best_p6 = best6.fit
+ref6 = combine_ref.get("bestfit_part6", {})
+print(f"{DISCRETE_METHOD} discrete profiling ({t * 1e3:.0f} ms, {int(best6.n_full)} full + {int(best6.n_partial)} partial "
+      f"fits): functions = {[list(BKG)[int(i)] for i in best6.index]}, "
+      f"r_ggH = {best_p6.values['r_ggH']:.4f}, r_VBF = {best_p6.values['r_VBF']:.4f}")
+print(f"   [Combine: indices = {ref6.get('pdfindex_Tag0', ['-'])[0]}, {ref6.get('pdfindex_Tag1', ['-'])[0]}, "
+      f"r_ggH = {ref6.get('r_ggH', ['-'])[0]}, r_VBF = {ref6.get('r_VBF', ['-'])[0]}]")
+
+# %% [markdown]
+# ### The three discrete-profiling methods side by side
+# Same data and model, each method from its own starting point (RooFit's loop always starts from all indices 0).
+# With 2 categories × 3 functions the exact envelope needs 9 full fits; the sweeps visit the 1 + 2 + 2 = 5
+# "orthogonal" combinations per pass, RooFit with full fits, Combine with partial ones plus a full fit per pass.
+
+# %%
+for m in DISCRETE_FITS:
+    res, t = timed(jax.jit(lambda d, m=m: fit_discrete(lik_p6, d, SIZES6, ENVELOPE6, method=m)), data6)
+    print(f"{m:8s}: functions = {[list(BKG)[int(i)] for i in res.index]}, NLL − selected = "
+          f"{float(res.fit.nll - best_p6.nll):+.1e}, {int(res.n_full)} full + {int(res.n_partial)} partial fits, "
+          f"{t * 1e3:.0f} ms")
+
+# %% [markdown]
+# ### Profiled 1D scans, 2D scan and correlation
+# A 1D scan profiles the other POI, all nuisances and the background functions (with `DISCRETE_METHOD`):
+# one vmap over the 20 points. The 2D scan uses Combine's 29 × 29 grid (`--points 800`), batched with `lax.map`.
+
+# %%
+@jax.jit
+def scan6(data, points, start):
+    """−2ΔlnL over `points` (dict poi -> values), discrete-profiled with DISCRETE_METHOD."""
+    fits = jax.vmap(lambda pt: fit_discrete_p6(data, lik_p6.cond(**pt), start))(points)
+    return 2 * (fits.fit.nll - start.fit.nll), fits
+
+
+scans_p6 = {}
+for poi, (lo, hi) in [("r_ggH", (0.0, 2.0)), ("r_VBF", (0.0, 3.0))]:
+    pts = grid(lo, hi, 20)
+    (dnll, fits), t = timed(scan6, data6, {poi: pts}, best6, n=1)
+    scans_p6[poi] = (pts, dnll)
+    print(f"{poi}: 20 points in {t:.2f} s ({int(fits.n_full.sum())} full + {int(fits.n_partial.sum())} partial fits)")
+
+fig, axes = plt.subplots(1, 2, figsize=(16, 6))
+for ax, poi in zip(axes, scans_p6, strict=True):
+    plot_scans([(*scans_p6[poi], f"profiled ({DISCRETE_METHOD})")], poi=poi, ref_keys=[f"scan_part6_{poi}"], ax=ax, ylim=10)
+plt.show()
+
+# %%
+n2 = 29
+gx, gy = grid(0.5, 2.5, n2), grid(-1.0, 2.0, n2)
+mx, my = jnp.meshgrid(gx, gy, indexing="ij")
+points2d = {"r_ggH": mx.ravel(), "r_VBF": my.ravel()}
+
+
+@jax.jit
+def scan2d(data, start):
+    def point(pt):
+        res = fit_discrete_p6(data, lik_p6.cond(**pt), start)
+        return 2 * (res.fit.nll - start.fit.nll), res.n_full, res.n_partial
+
+    return jax.lax.map(point, points2d, batch_size=128)
+
+
+(dnll2d, n_full2d, n_partial2d), t = timed(scan2d, data6, best6, n=1)
+print(f"2D scan ({DISCRETE_METHOD}): {n2 * n2} points, {int(n_full2d.sum())} full + {int(n_partial2d.sum())} partial "
+      f"fits in {t:.1f} s")
+
+fig, ax = plt.subplots(figsize=(9, 8))
+z = np.asarray(dnll2d).reshape(n2, n2)
+pc = ax.pcolormesh(np.asarray(gx), np.asarray(gy), z.T, vmax=20, cmap="viridis_r", shading="nearest")
+ax.contour(np.asarray(gx), np.asarray(gy), z.T, levels=[2.30, 5.99], colors="w", linewidths=5, linestyles=["-", "--"])
+if "scan2d_part6" in combine_ref:
+    r = combine_ref["scan2d_part6"]
+    zc = 2 * np.asarray(r["deltaNLL"][1:]).reshape(n2, n2)
+    ax.contour(np.asarray(gx), np.asarray(gy), zc.T, levels=[2.30, 5.99], colors="r", linewidths=1.5, linestyles=["-", "--"])
+    ax.plot([], [], "r", label="native Combine")
+ax.plot(best_p6.values["r_ggH"], best_p6.values["r_VBF"], "w+", ms=15, mew=3, label="best fit")
+ax.plot(1, 1, "rD", label="SM")
+ax.plot([], [], "w", lw=5, label=f"JAX ({DISCRETE_METHOD}): 68% / 95% CL")
+fig.colorbar(pc, label=r"$-2\Delta\ln L$")
+ax.set(xlabel=r"$r_{ggH}$", ylabel=r"$r_{VBF}$")
+ax.legend(fontsize=13, loc="upper right")
+plt.show()
+
+# %%
+# covariance at the best fit, with the selected functions; parameters of the inactive alternatives
+# do not enter the likelihood (zero rows in the Hessian) and are left out
+inactive = []
+for c, index in zip(CATS, best6.index, strict=True):
+    for i, (names, *_) in enumerate(BKG.values()):
+        if i != int(index):
+            inactive += [n + f"_{c}" for n in names]
+names6, cov6 = lik_p6.covariance(data6 | {"index": best6.index}, best_p6, exclude=inactive)
+i, j = names6.index("r_ggH"), names6.index("r_VBF")
+corr = cov6[i, j] / jnp.sqrt(cov6[i, i] * cov6[j, j])
+ref_corr = combine_ref.get("correlation_part6")
+ref_c = ref_corr["values"][ref_corr["labels"].index("r_ggH")][ref_corr["labels"].index("r_VBF")] if ref_corr else "-"
+print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]")
+
+# %% [markdown]
+# ## Scaling to many devices
+#
+# Every batched workload above (toys, envelope toys, scans) is a `vmap` over a leading batch axis, so
+# multi-device execution only needs that axis to be distributed. `benchmarks/bench_sharding.py` does it in
+# two ways, with no change to the model code: SPMD (`jax.jit` with the batch axis sharded over a device
+# mesh) and per-device dispatch (one jitted call per device on its chunk, run concurrently by JAX's
+# asynchronous dispatch). (`jax.shard_map` does not work yet: inside it, lineax rejects BFGS's operator
+# because its input/output structures differ by the manual-mesh sharding annotation.)
+#
+# On this laptop the "devices" are host CPU devices forced with `--xla_force_host_platform_device_count`
+# (Apple M4 Max, 14 cores). Wall time in seconds:
+#
+# | devices | 1000 toys, fit + singles (SPMD) | 1000 envelope toys (SPMD) | 2D scan, 7569 fits (per-device) |
+# |---|---|---|---|
+# | 1 | 3.24 | 1.91 | 12.4 |
+# | 2 | 2.16 | 1.09 | 11.3 |
+# | 4 | 2.14 | 1.62 | 15.0 |
+# | 8 | 1.90 | 1.32 | 14.3 |
+#
+# Gains on one CPU are modest because XLA:CPU already spreads a single large vmapped batch over the cores
+# (a one-device run uses ~4 cores), and the forced host devices share one thread pool. A vmapped
+# `while_loop` also runs until its slowest lane converges, so the 2D scan (lanes far from the best fit
+# converge slowly) is better served by independent per-device loops than by SPMD, where every iteration
+# synchronises across shards. Real multi-device scaling needs real devices: the same script runs unchanged on
+# a multi-GPU node (`pixi run -e cuda python benchmarks/bench_sharding.py`); that measurement is still to do.
+
+# %% [markdown]
+# ## Performance
+#
+# All measurements on the same machine (Apple M4 Max, CPU only, float64), with
+# `benchmarks/bench_combine.py` (native **Combine v11.1**, conda-forge, ROOT 6.40),
+# `benchmarks/bench_combine_jax.py` (**combine-jax** on the workspaces imported from the same Combine
+# datacards, driven through its Python API with its CLI's fit options), and `benchmarks/bench_jax.py`
+# (**this notebook**). Combine numbers are the wall time of the tutorial's command, of which ≈ 0.2 s is
+# process start-up. JAX numbers are the steady-state wall time of the compiled call, with the one-off
+# compilation in parentheses.
+#
+# | task (exercise part) | native Combine | combine-jax | this notebook |
+# |---|---|---|---|
+# | best fit, unbinned 10k events (2) | 0.47 s | 6.0 ms (1.7 s) | **2.1 ms** (0.14 s) |
+# | same, 320 bins (2) | – | – | **0.12 ms** (0.20 s) |
+# | 68% interval, `--algo singles` (2) | 0.44 s | – | **22 ms** (0.33 s) |
+# | 20-point scan (2) | 0.50 s | 90 ms (1.5 s) | **23 ms** (0.28 s) |
+# | best fit with 14 nuisances (3) | 0.48 s | 11 ms (2.6 s) | **6.3 ms** (0.45 s) |
+# | 20-point scan with systematics (3) | 0.82 s | 171 ms (2.7 s) | **62 ms** (0.89 s) |
+# | stat-only scan, frozen at best fit (3) | 0.48 s | – | **31 ms** (0.93 s) |
+# | impacts of 16 parameters (3) | 21.5 s | – | **0.60 s** (1.4 s) |
+# | generate 1000 toys (4) | 0.80 s | – | **79 ms** (0.73 s) |
+# | fit 1000 toys + singles (4) | 10.7 s | – | **3.1 s** (2.1 s) |
+# | discrete-profiled best fit (5) | – | 5.2 ms (15 s) | **3.4 ms** (1.5 s) |
+# | discrete-profiled 20-point scan (5) | 0.56 s | 133 ms (16 s) | **81 ms** (1.3 s) |
+# | 1000 toys, discrete profiling (5) | 6.3 s | – | **1.5 s** (1.2 s) |
+# | best fit, 2 categories × 3 pdfs (6) | 0.51 s | – | **40 ms** (3.3 s) |
+# | profiled 1D scans r_ggH / r_VBF (6) | 0.98 / 1.06 s | – | **0.46 / 0.46 s** (2.5 s) |
+# | 2D scan, 29 × 29 points (6) | 16.5 s | – | **11–12 s** (4.3 s) |
+# | covariance (`--robustHesse` / AD Hessian) (6) | 0.55 s | – | **0.5 ms** (1.3 s) |
+#
+# The discrete-profiled rows above use `DISCRETE_METHOD = "exact"`. The same tasks with the three methods
+# (steady-state time; full + partial fits run):
+#
+# | task | exact | roofit | combine | native Combine |
+# |---|---|---|---|---|
+# | best fit (5) | 3.4 ms (3) | 2.1 ms (4) | 1.7 ms (2 + 3) | – |
+# | 20-point scan (5) | 81 ms (60) | 170 ms (80) | 123 ms (42 + 66) | 0.56 s |
+# | 1000 toys (5) | 1.5 s (3000) | 3.1 s (4000) | 2.3 s (2320 + 3960) | 6.3 s |
+# | best fit (6) | 40 ms (9) | 10 ms (6) | 7.9 ms (2 + 5) | 0.51 s |
+# | 1D scans r_ggH / r_VBF (6) | 0.46 / 0.46 s (180 / 180) | 0.68 / 0.61 s (132 / 120) | 0.35 / 0.16 s (46 + 130 / 40 + 100) | 0.98 / 1.06 s |
+# | 2D scan (6) | 11.1 s (7569) | 24.3 s (5417) | 11.2 s (1882 + 5205) | 16.5 s |
+#
+# A single discrete-profiled fit is cheapest with Combine's loop (fewest and smallest fits). Batched over scan
+# points or toys on a CPU the exact envelope keeps up or wins although it does 1.4–4× more full fits: its fits
+# for one point all run at once, while the sweeps run several stages one after the other (Combine: candidates,
+# then a full fit, then a confirming pass; RooFit: every candidate after the previous one), and a batched stage
+# lasts as long as its slowest lane. All three choose the same functions and give the same likelihood values.
+#
+# combine-jax compiles one whole fit (optimiser included) per scan configuration and calls it once per point;
+# it covers best fits and scans of imported workspaces (its toys, impacts and multi-category discrete
+# profiling were not exercised here). Its discrete-profiled results agree with ours (part 5).
+#
+# **pyhs3** on the HS3 export of the part-2 likelihood (`benchmarks/export_hs3.py`; the Combine workspaces
+# themselves cannot be exported, see `UPSTREAM.md`). Every backend reproduces r = 1.5472.
+#
+# | pyhs3 backend | compile, cold / warm cache | value + gradient | MIGRAD fit (iminuit) | 20-point scan |
+# |---|---|---|---|---|
+# | PyTensor C (CVM) | 26 s / 1.0 s | 283 µs | 12.7 ms | 112 ms |
+# | PyTensor C (fused) | 6.0 s / 0.1 s | 270 µs | 13.2 ms | 116 ms |
+# | numba | 5.7 s / 0.9 s | 124 µs | 5.9 ms | 53 ms |
+# | JAX | 0.5 s / 0.4 s | 166 µs | 8.2 ms | 72 ms |
+# | `pyhs3.jaxify` + optimistix BFGS + `vmap` (this notebook's approach) | 0.2 s | – | 6.2 ms | 30 ms |
+# | *this notebook* | 0.14 s | – | *2.1 ms* | *23 ms* |
+#
+# **Reading the numbers.**
+# * The model is tiny (≤ 33 parameters, 10k events or 640 bins) and Combine is fast: a fit is a few ms in
+#   either implementation, and a Combine command is dominated by process start-up and I/O.
+# * The gains are in *batched* work, because a batch is one compiled program instead of a loop over fits or
+#   processes: impacts 36×, toy fits 3.5×, discrete-profiled toys 4×, single-category scans 7–22×. The part-6
+#   scans gain least (1D 2×, 2D 1.5×): 33 parameters and up to 9 fits per point, and on a CPU a batch of fits runs little faster than the fits one by
+#   one (one fit: 1.8 ms; 7569 one by one ≈ 13.4 s; batched 11 s), since every batch waits for its slowest fit.
+# * One-off compilation costs 0.1–5 s per program. It is paid once per model and set of shapes (data,
+#   parameter values and fixed parameters are all runtime arguments), and could be cached on disk.
+# * The numerics agree with Combine to better than 10⁻³ in −2ΔlnL wherever the problem is well posed; where
+#   they differ, our minimum is lower (part 3) or Combine's discrete search stops early (part 5).
+
+# %% [markdown]
+# ## What this notebook added to the `ever*` stack
+#
+# | piece | where it would live |
+# |---|---|
+# | analytic `Exponential.integrate`, `Chebychev`, `PowerLaw`, `MultiPdf` (traced index + penalty) | paramore |
+# | weighted / binned extended NLL (`extended_nll`, `shape_nll`) | paramore (`create_extended_nll`) |
+# | conditions as data (mask + values) for vmappable conditional fits | everwillow |
+# | `singles` (both profile crossings at once), vectorised impacts | everwillow (`uncertainty`) |
+# | discrete profiling: `fit_discrete_exact` (vmap), `fit_discrete_roofit` and `fit_discrete_combine` sweeps | everwillow / paramore |
+# | toy generation with nuisances drawn from their priors | evermore (`sample`) / everwillow (`toys`) |
+#
+# **Changed in a package:** everwillow's `fit` now hands optimistix the free parameters as one flat vector.
+# Before, BFGS carried an n×n pytree of pytrees (n² scalar leaves) and compilation time grew
+# quadratically: a 20-parameter fit compiled in 12 s instead of 0.5 s, and the vmapped toy study of part 4
+# (fit + singles) was still compiling after 30 minutes (2 s now). Details, test changes and further candidates are in `UPSTREAM.md`.

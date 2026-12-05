@@ -1,0 +1,93 @@
+[workspace]
+name = "jax-stats-poc"
+description = "Proof of concept: CMS Combine's parametric H->gg exercise (incl. discrete profiling) in JAX with evermore/paramore/everwillow"
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "linux-64"]
+
+# ---------------------------------------------------------------------------
+# default environment: the JAX analysis stack (no ROOT)
+# ---------------------------------------------------------------------------
+[dependencies]
+python = "3.13.*"
+numpy = "*"
+scipy = "*"
+pandas = "*"
+pyarrow = "*"
+matplotlib = "*"
+# scikit-hep
+uproot = "*"
+hist = "*"
+mplhep = "*"
+iminuit = "*"
+# notebooks
+jupyterlab = "*"
+ipykernel = "*"
+ipywidgets = "*"
+jupytext = "*"
+nbconvert = "*"
+tqdm = "*"
+pytest = "*"
+
+[pypi-dependencies]
+jax = ">=0.10.2"
+flax = ">=0.12.10"
+equinox = "*"
+optimistix = "*"
+jaxtyping = "*"
+# the ever* stack, editable so local changes can be upstreamed
+evermore = { path = "../evermore", editable = true }
+paramore = { path = "../paramore", editable = true }
+everwillow = { path = "../everwillow", editable = true }
+
+[tasks]
+# keep the .py (source of truth) and the .ipynb in sync
+sync = "jupytext --sync parametric_exercise.py"
+# run the notebook top to bottom and store outputs in the .ipynb
+execute = "jupytext --sync parametric_exercise.py && jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 parametric_exercise.ipynb"
+lab = "jupyter lab"
+# benchmarks of this implementation (results land in results/)
+bench-jax = "python benchmarks/bench_jax.py"
+bench-sharding = "python benchmarks/bench_sharding.py"
+fetch-data = "python benchmarks/fetch_data.py"
+
+# ---------------------------------------------------------------------------
+# `combine` environment: native CMS Combine (ROOT) + combine-jax, used only to
+# produce reference numbers and timings (see benchmarks/)
+# ---------------------------------------------------------------------------
+[feature.combine.dependencies]
+cms-combine = "11.1.*"
+
+[feature.combine.pypi-dependencies]
+combine-jax = { path = "../combine-jax", editable = true }
+
+[feature.combine.tasks]
+bench-combine = "bash benchmarks/bench_combine.sh"
+bench-combine-jax = "bash benchmarks/bench_combine_jax.sh"
+
+# ---------------------------------------------------------------------------
+# `hs3` environment: pyhs3 (HS3 JSON -> PyTensor -> C / numba / JAX) for comparisons
+# ---------------------------------------------------------------------------
+[feature.hs3.dependencies]
+cxx-compiler = "*"  # PyTensor's C backend
+numba = "*"
+
+[feature.hs3.pypi-dependencies]
+pyhs3 = { path = "../pyhs3", editable = true, extras = ["jax"] }
+
+[feature.hs3.tasks]
+bench-pyhs3 = "python benchmarks/bench_pyhs3.py"
+
+# ---------------------------------------------------------------------------
+# `cuda` feature: same JAX stack on NVIDIA GPUs (linux only)
+# ---------------------------------------------------------------------------
+[feature.cuda]
+platforms = ["linux-64"]
+
+[feature.cuda.pypi-dependencies]
+jax = { version = ">=0.10.2", extras = ["cuda13"] }  # needs a CUDA-13-capable NVIDIA driver
+
+[environments]
+default = { solve-group = "default" }
+combine = { features = ["combine"], no-default-feature = false, solve-group = "combine" }
+cuda = { features = ["cuda"], solve-group = "cuda" }
+hs3 = { features = ["hs3"], solve-group = "hs3" }

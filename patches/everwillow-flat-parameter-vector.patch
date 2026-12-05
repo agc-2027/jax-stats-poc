@@ -1,0 +1,140 @@
+diff --git a/src/everwillow/_src/inference/fitting.py b/src/everwillow/_src/inference/fitting.py
+index ab54d6d..573b0f9 100644
+--- a/src/everwillow/_src/inference/fitting.py
++++ b/src/everwillow/_src/inference/fitting.py
+@@ -9,6 +9,7 @@ from types import EllipsisType
+ 
+ import equinox as eqx
+ import jax
++import jax.flatten_util
+ import jax.numpy as jnp
+ import optimistix as optx
+ import orbax.checkpoint as ocp
+@@ -78,13 +79,20 @@ def _reconstruct_full_state(
+ 
+ 
+ class _WrappedNLL(eqx.Module):
+-    """NLL evaluated on the free parameters, holding a fixed observation."""
++    """NLL evaluated on the free parameters, holding a fixed observation.
++
++    The optimiser sees the free parameters as one flat vector (``unravel`` maps it
++    back to the free ``State``). With one scalar leaf per parameter, quasi-Newton
++    solvers such as BFGS would carry an n x n pytree-of-pytrees inverse Hessian
++    (n**2 leaves), and compilation time would grow quadratically with n.
++    """
+ 
+     nll_fn: tp.Callable = eqx.field(static=True)
++    unravel: tp.Callable = eqx.field(static=True)
+     observation: PyTree
+ 
+-    def __call__(self, new_state, fn_args):
+-        full_state = _reconstruct_full_state(new_state, args=fn_args)
++    def __call__(self, flat_free, fn_args):
++        full_state = _reconstruct_full_state(self.unravel(flat_free), args=fn_args)
+         return self.nll_fn(full_state.to_pytree(), self.observation)
+ 
+ 
+@@ -286,7 +294,7 @@ def _iminimize(
+             # Call user callback with current state (user can access state.f_info.f for NLL)
+             if callbacks is not None:
+                 for callback in callbacks:
+-                    callback(iteration, y, state)
++                    callback(iteration, wrapped_nll.unravel(y), state)  # free State, not the flat vector
+ 
+             # Perform one solver step
+             y, state, aux = step(y=y, state=state)
+@@ -388,8 +396,9 @@ def _fit(
+     # Prepare args for reconstructing full state
+     args: Args = (fixed_state, bounds)
+ 
+-    # Wrap nll to only take free parameters
+-    wrapped_nll = _WrappedNLL(nll_fn=nll_fn, observation=observation)
++    # Wrap nll to only take free parameters, as one flat vector
++    flat_free, unravel = jax.flatten_util.ravel_pytree(free_state)
++    wrapped_nll = _WrappedNLL(nll_fn=nll_fn, unravel=unravel, observation=observation)
+ 
+     # Set up solver
+     if solver is None:
+@@ -400,7 +409,7 @@ def _fit(
+         solution = _iminimize(
+             wrapped_nll,
+             solver,
+-            free_state,
++            flat_free,
+             args,
+             max_steps=max_steps,
+             progress=progress,
+@@ -412,14 +421,14 @@ def _fit(
+         solution = _minimize(
+             wrapped_nll,
+             solver,
+-            free_state,
++            flat_free,
+             args,
+             max_steps=max_steps,
+             **minimise_kwargs,
+         )
+ 
+     # Reconstruct full fitted state
+-    fitted_state = _reconstruct_full_state(solution.value, args=args)
++    fitted_state = _reconstruct_full_state(unravel(solution.value), args=args)
+ 
+     # Return result
+     return FitResult(
+diff --git a/tests/inference/test_fitting.py b/tests/inference/test_fitting.py
+index 767b5cf..c42cb90 100644
+--- a/tests/inference/test_fitting.py
++++ b/tests/inference/test_fitting.py
+@@ -337,18 +337,17 @@ class TestFit:
+         assert abs(result.params["c"] - 20.0) < 1e-10
+ 
+     def test_all_parameters_fixed(self):
+-        """Test when all parameters are fixed (no optimization needed)."""
++        """With all parameters fixed there is nothing to optimise: the fixed state and its NLL are returned."""
+ 
+         def nll(params, observation):
+             return (params["x"] - observation["target"]) ** 2
+ 
+-        _fit_raises(
+-            nll,
+-            params=sl.State.from_pytree({"x": 3.0}),
+-            observation={"target": 5.0},
+-            exception=IndexError,
+-            fixed=sl.State.from_pytree({"x": ...}),
+-        )
++        params = sl.State.from_pytree({"x": 3.0})
++        fixed = sl.State.from_pytree({"x": ...})
++        for fit in (ew.fit, eqx.filter_jit(ew.fit)):
++            result = fit(nll, params, {"target": 5.0}, fixed=fixed)
++            assert jnp.isclose(result.params["x"], 3.0)
++            assert jnp.isclose(result.nll, 4.0)
+ 
+     def test_fixed_none(self):
+         """Test that fixed=None works (no fixed parameters)."""
+@@ -1270,7 +1269,7 @@ class TestArgumentForwarding:
+ 
+         with patch("everwillow._src.inference.fitting.optx.minimise") as mock_minimise:
+             mock_solution = MagicMock()
+-            mock_solution.value = sl.State.from_pytree({"x": 1.0})
++            mock_solution.value = jnp.array([1.0])  # the optimiser sees the free parameters as one flat vector
+             mock_solution.state.f_info.f = jnp.array(0.0)
+             mock_solution.result = optx.RESULTS.successful
+             mock_minimise.return_value = mock_solution
+@@ -1294,7 +1293,7 @@ class TestArgumentForwarding:
+ 
+         with patch("everwillow._src.inference.fitting.optx.minimise") as mock_minimise:
+             mock_solution = MagicMock()
+-            mock_solution.value = sl.State.from_pytree({"x": 1.0})
++            mock_solution.value = jnp.array([1.0])  # the optimiser sees the free parameters as one flat vector
+             mock_solution.state.f_info.f = jnp.array(0.0)
+             mock_solution.result = optx.RESULTS.successful
+             mock_minimise.return_value = mock_solution
+@@ -1319,7 +1318,7 @@ class TestArgumentForwarding:
+ 
+         with patch("everwillow._src.inference.fitting.optx.minimise") as mock_minimise:
+             mock_solution = MagicMock()
+-            mock_solution.value = sl.State.from_pytree({"x": 1.0})
++            mock_solution.value = jnp.array([1.0])  # the optimiser sees the free parameters as one flat vector
+             mock_solution.state.f_info.f = jnp.array(0.0)
+             mock_solution.result = optx.RESULTS.successful
+             mock_minimise.return_value = mock_solution

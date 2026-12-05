@@ -1,0 +1,62 @@
+t2w_part1                             4.51 s  ok
+bestfit_part1                         0.47 s  ok
+singles_part1                         0.44 s  ok
+scan_part1                            0.50 s  ok
+scan_part1_asimov                     0.45 s  ok
+t2w_part3                             1.92 s  ok
+bestfit_part3                         0.48 s  ok
+scan_part3                            0.82 s  ok
+scan_part3_statonly                   0.48 s  ok
+scan_part3_freezetheory               0.66 s  ok
+impacts_initial                       3.02 s  ok
+impacts_fits                         16.77 s  ok
+impacts_collect                       1.68 s  ok
+t2w_part4_exp                         2.04 s  ok
+t2w_part4_poly                        2.02 s  ok
+t2w_part4_pow                         1.96 s  ok
+generate_exp                          0.80 s  ok
+bias_truth_exp_fit_poly              10.72 s  ok
+t2w_part5                             1.97 s  ok
+scan_part5_envelope                   0.56 s  ok
+scan_part5_fix_exp                    0.50 s  ok
+scan_part5_idx0_nll                   0.48 s  ok
+scan_part5_idx1_nll                   0.51 s  ok
+scan_part5_idx2_nll                   0.49 s  ok
+scan_part5_envelope_nll               0.55 s  ok
+bias_part5_envelope                   6.31 s  ok
+combine_cards                         0.03 s  ok
+t2w_part6                             1.99 s  ok
+bestfit_part6                         0.51 s  ok
+scan_part6_r_ggH                      0.98 s  ok
+scan_part6_r_VBF                      1.06 s  ok
+scan2d_part6                         16.54 s  ok
+robusthesse_part6                     0.55 s  ok
+wrote /Users/iason/repos/jax-stats/results/combine_reference.json with ['bestfit_part1', 'bestfit_part3', 'bestfit_part6', 'bias_part5_envelope', 'bias_truth_exp_fit_poly', 'correlation_part6', 'impacts_part3', 'scan2d_part6', 'scan_part1', 'scan_part1_asimov', 'scan_part5_envelope', 'scan_part5_envelope_nll', 'scan_part5_fix_exp', 'scan_part5_idx0', 'scan_part5_idx1', 'scan_part5_idx2', 'scan_part6_r_VBF', 'scan_part6_r_ggH', 'scan_with_syst', 'scan_with_syst_freezeTheory', 'scan_with_syst_statonly_correct', 'singles_part1']
+part1: r = 1.5482 status 0  bestfit 6.0 ms (first 1.67 s)  scan20 90.2 ms (first 1.47 s)
+part3: r = 1.5603 status 0  bestfit 10.8 ms (first 2.58 s)  scan20 171.3 ms (first 2.68 s)
+part5: r = 1.5617 status 0  bestfit 5.2 ms (first 15.33 s)  scan20 133.2 ms (first 15.58 s)
+wrote /Users/iason/repos/jax-stats/results/combine_jax_timings.json
+bestfit_part1                  compile     0.00 s   steady       2.09 ms
+bestfit_part1_binned           compile     0.00 s   steady       0.12 ms
+singles_part1                  compile     0.00 s   steady      21.91 ms
+scan_part1                     compile     0.00 s   steady      23.50 ms
+bestfit_part3                  compile     0.00 s   steady       6.21 ms
+scan_part3                     compile     0.00 s   steady      62.51 ms
+scan_part3_statonly            compile     0.00 s   steady      30.88 ms
+impacts_part3                  compile     0.00 s   steady     600.09 ms
+toys_generate_1000             compile     0.74 s   steady      78.66 ms
+bias_fit_poly_1000_singles     compile     1.28 s   steady    3093.05 ms
+envelope_bestfit_part5         compile     1.12 s   steady       3.46 ms
+scan_part5_envelope            compile     0.00 s   steady      60.00 ms
+bias_part5_envelope_1000       compile     0.00 s   steady    1546.61 ms
+envelope_bestfit_part6         compile     2.71 s   steady      39.64 ms
+scan_part6_r_ggH               compile     0.00 s   steady     368.88 ms
+scan_part6_r_VBF               compile     0.00 s   steady     418.33 ms
+scan2d_part6                   compile     0.00 s   steady   10366.72 ms
+hessian_part6                  compile     1.48 s   steady       0.36 ms
+wrote /Users/iason/repos/jax-stats/results/jax_timings_cpu.json
+c (CVM)        compile    1.00 s  value+grad    282.7 µs  migrad     12.7 ms  scan20    111.8 ms  r = 1.5472
+c (fused)      compile    0.10 s  value+grad    270.4 µs  migrad     13.2 ms  scan20    115.7 ms  r = 1.5472
+numba          compile    0.86 s  value+grad    123.5 µs  migrad      5.9 ms  scan20     52.5 ms  r = 1.5472
+jax            compile    0.38 s  value+grad    166.4 µs  migrad      8.2 ms  scan20     71.9 ms  r = 1.5472
+jaxify+optx    compile    0.22 s  fit      6.2 ms  vmapped scan20     29.6 ms

@@ -1,0 +1,31 @@
+{
+  "devices": [
+    "cpu:0",
+    "cpu:1"
+  ],
+  "n_devices": 2,
+  "bias_fit_poly_1000_singles/per_device": {
+    "first_call": 6.837171624996699,
+    "steady": 3.5769704160047695
+  },
+  "bias_fit_poly_1000_singles/spmd": {
+    "first_call": 3.7027286660159007,
+    "steady": 2.1590578749310225
+  },
+  "bias_part5_envelope_1000/per_device": {
+    "first_call": 2.909557875012979,
+    "steady": 1.6509157080436125
+  },
+  "bias_part5_envelope_1000/spmd": {
+    "first_call": 1.730572458007373,
+    "steady": 1.0886728750774637
+  },
+  "scan2d_part6/per_device": {
+    "first_call": 15.779737083939835,
+    "steady": 11.3342491670046
+  },
+  "scan2d_part6/spmd": {
+    "first_call": 23.666655290988274,
+    "steady": 21.99603316700086
+  }
+}

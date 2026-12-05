@@ -1,0 +1,10 @@
+.pixi/
+__pycache__/
+.ipynb_checkpoints/
+# inputs (pixi run fetch-data) and native-Combine working directory (benchmarks/build_workspaces.py)
+data/*.root
+combine/
+benchmarks/cjax_shim/cms_combine/_lib/
+*.log
+!results/*.log
+combine_logger.out

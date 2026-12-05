@@ -88,41 +88,41 @@ with that method. The stored `.ipynb` is executed with `"exact"`.
 
 ## Performance: all four implementations
 
-Steady-state wall time; one-off compilation in parentheses. The JAX numbers were measured with optimistix's
-BFGS; the default minimiser is now DFP (MIGRAD's variable-metric update), which in a direct comparison gave the
-same results to the optimiser tolerance and was 5–20% faster. They also predate the numerically normalised power
-law, which makes the fits of parts 4–6 5–40% slower (part-6 2D scan 11.3 s instead of 9.5 s, one run). A full
-re-benchmark is pending. Native Combine: wall time of the exercise's
+Steady-state wall time; one-off compilation in parentheses. JAX numbers: optimistix DFP and the numerically
+normalised power law (re-measured 2026-12-05). Against the earlier BFGS + closed-form numbers, parts 2–4 got
+mostly 5–25% faster; the envelope tasks of parts 5–6 range from 20% faster to 20% slower (DFP's gain against the
+cost of the numerical normalisation); one task got slower with DFP: the unbinned part-2 best fit, 2.1 → 3.1 ms.
+Native Combine: wall time of the exercise's
 command, ≈ 0.2 s of which is process start-up. combine-jax: its fit function with its CLI's options, one call
 per scan point. pyhs3: only the part-2 model exists in HS3 (see above); "best" = numba backend + iminuit.
 
 | task | native Combine | combine-jax | pyhs3 | this notebook |
 |---|---|---|---|---|
-| part 2 best fit (unbinned, 3 parameters) | 0.47 s | 6.0 ms (1.7 s) | 5.9 ms numba · 8.2 ms JAX · 12.7 ms C (0.4–26 s) | **2.1 ms** (0.14 s) |
-| part 2 20-point scan | 0.50 s | 90 ms | 53 ms numba · 30 ms jaxify+optimistix+vmap | **23 ms** (0.28 s) |
-| part 2 68% interval (singles) | 0.44 s | – | – | **22 ms** |
+| part 2 best fit (unbinned, 3 parameters) | 0.47 s | 6.0 ms (1.7 s) | 6.1 ms numba · 8.2 ms JAX · 12.9 ms C (0.4–26 s) | **3.1 ms** (0.13 s) |
+| part 2 20-point scan | 0.50 s | 90 ms | 53 ms numba · 29 ms jaxify+optimistix+vmap | **23 ms** (0.26 s) |
+| part 2 68% interval (singles) | 0.44 s | – | – | **21 ms** (0.32 s) |
 | part 2 best fit, 320 bins* | 0.42 s | 0.9 ms (1.5 s) | – | **0.12 ms** (0.20 s) |
-| part 3 best fit (17 parameters) | 0.48 s | 11 ms (2.6 s) | not exportable | **6.3 ms** (0.45 s) |
-| part 3 20-point scan | 0.82 s | 171 ms (2.7 s) | not exportable | **62 ms** (0.89 s) |
-| part 3 impacts (16 parameters) | 21.5 s | – | – | **0.60 s** (1.4 s) |
-| part 4 1000 toys: fit + singles | 10.7 s | – | – | **3.1 s** (2.1 s) |
-| part 5 discrete-profiled best fit* | 0.47 s | 5.2 ms (15 s) | no MultiPdf | **3.4 ms** (1.5 s) |
-| part 5 discrete-profiled 20-point scan | 0.56 s | 133 ms (16 s) | no MultiPdf | **81 ms** (1.3 s) |
-| part 5 1000 toys with discrete profiling | 6.3 s | – | – | **1.5 s** (1.2 s) |
-| part 6 best fit (2 cat. × 3 pdfs, 33 par.) | 0.51 s | – | – | **40 ms** (3.3 s) |
-| part 6 1D scans r_ggH / r_VBF | 0.98 / 1.06 s | – | – | **0.46 / 0.46 s** (2.5 s) |
-| part 6 2D scan, 29 × 29 | 16.5 s | – | – | **11–12 s** (4.3 s) |
+| part 3 best fit (17 parameters) | 0.48 s | 11 ms (2.6 s) | not exportable | **5.2 ms** (0.38 s) |
+| part 3 20-point scan | 0.82 s | 171 ms (2.7 s) | not exportable | **51 ms** (0.87 s) |
+| part 3 impacts (16 parameters) | 21.5 s | – | – | **0.55 s** (1.4 s) |
+| part 4 1000 toys: fit + singles | 10.7 s | – | – | **2.4 s** (2.0 s) |
+| part 5 discrete-profiled best fit* | 0.47 s | 5.2 ms (15 s) | no MultiPdf | **3.4 ms** (1.6 s) |
+| part 5 discrete-profiled 20-point scan | 0.56 s | 133 ms (16 s) | no MultiPdf | **88 ms** (1.5 s) |
+| part 5 1000 toys with discrete profiling | 6.3 s | – | – | **1.7 s** (1.3 s) |
+| part 6 best fit (2 cat. × 3 pdfs, 33 par.) | 0.51 s | – | – | **35 ms** (3.6 s) |
+| part 6 1D scans r_ggH / r_VBF | 0.98 / 1.06 s | – | – | **0.47 / 0.45 s** (2.8 s) |
+| part 6 2D scan, 29 × 29 | 16.5 s | – | – | **11.6 s** (4.9 s) |
 
 The discrete-profiled rows use the exact method. By method (steady state; full + partial fits run):
 
 | task | exact | roofit | combine | native Combine |
 |---|---|---|---|---|
-| best fit (5) | 3.4 ms (3) | 2.1 ms (4) | 1.7 ms (2 + 3) | 0.47 s |
-| 20-point scan (5) | 81 ms (60) | 170 ms (80) | 123 ms (42 + 66) | 0.56 s |
-| 1000 toys (5) | 1.5 s (3000) | 3.1 s (4000) | 2.3 s (2320 + 3960) | 6.3 s |
-| best fit (6) | 40 ms (9) | 10 ms (6) | 7.9 ms (2 + 5) | 0.51 s |
-| 1D scans r_ggH / r_VBF (6) | 0.46 / 0.46 s (180 / 180) | 0.68 / 0.61 s (132 / 120) | 0.35 / 0.16 s (46 + 130 / 40 + 100) | 0.98 / 1.06 s |
-| 2D scan (6) | 11.1 s (7569) | 24.3 s (5417) | 11.2 s (1882 + 5205) | 16.5 s |
+| best fit (5) | 3.4 ms (3) | 1.9 ms (4) | 1.7 ms (2 + 3) | 0.47 s |
+| 20-point scan (5) | 88 ms (60) | 160 ms (80) | 99 ms (42 + 66) | 0.56 s |
+| 1000 toys (5) | 1.7 s (3000) | 3.3 s (4000) | 2.7 s (2320 + 3960) | 6.3 s |
+| best fit (6) | 35 ms (9) | 9.8 ms (6) | 6.5 ms (2 + 5) | 0.51 s |
+| 1D scans r_ggH / r_VBF (6) | 0.47 / 0.45 s (180 / 180) | 0.59 / 0.67 s (132 / 120) | 0.32 / 0.16 s (46 + 130 / 40 + 100) | 0.98 / 1.06 s |
+| 2D scan (6) | 11.6 s (7569) | 20.7 s (5417) | 10.6 s (1882 + 5205) | 16.5 s |
 
 \* Extensions of the exercise (not among its commands), run with native Combine and combine-jax on the same inputs
 (`bench_combine.py` steps `bestfit_part1_binned`, `bestfit_part5_envelope`; `bench_combine_jax.py part1_binned`).
@@ -137,27 +137,27 @@ Measured (part 6: 841 points, 33 parameters, 640 bins):
 | measurement | value |
 |---|---|
 | exact method: fits | 841 points × 9 function combinations = 7569 full fits |
-| one fit, unbatched (jitted) | 1.77 ms → 7569 one after another ≈ 13.4 s |
-| exact method, all fits batched (`lax.map`, batches of 128 points) | 10.5–11 s |
-| only the combination Combine ends up using (841 fits) | **1.7 s** |
-| Combine's loop in JAX (`DISCRETE_METHOD = "combine"`) | 1882 full + 5205 partial fits, **11.2 s** |
-| RooFit's loop in JAX | 5417 full fits, 24.3 s |
-| BFGS steps per fit | 133–296 (mean 169) |
-| executed lane-steps / useful steps in the batches | 1.69 |
+| one fit, unbatched (jitted) | 1.37 ms → 7569 one after another ≈ 10.4 s |
+| exact method, all fits batched (`lax.map`, batches of 128 points) | 11.6–11.8 s |
+| only the combination Combine ends up using (841 fits) | **1.45 s** |
+| Combine's loop in JAX (`DISCRETE_METHOD = "combine"`) | 1882 full + 5205 partial fits, **10.6 s** |
+| RooFit's loop in JAX | 5417 full fits, 20.7 s |
+| DFP steps per fit | 82–253 (mean 138) |
+| executed lane-steps / useful steps in the batches | 1.79 |
 | native Combine | 16.5 s ≈ 20 ms per point |
 
 1. **The exact envelope does more fits** (9 full per point). Combine's loop (`DISCRETE_PROFILING.md`) does about
    2 full + 6 small ones per point, a quarter of the full fits; with many categories the gap grows
    (∏Nₖ vs 1 + Σ(Nₖ − 1) per pass).
-2. **But on a CPU fewer fits are not faster when batched.** Combine's loop in JAX takes the same 11 s as the exact
-   envelope: its fits run in stages one after the other (candidates, full fit, a confirming pass), and every
+2. **But on a CPU fewer fits are not faster when batched.** Combine's loop in JAX takes 10.6 s, barely less than
+   the exact envelope's 11.6 s: its fits run in stages one after the other (candidates, full fit, a confirming pass), and every
    batched stage lasts as long as its slowest lane; the exact envelope runs all 9 fits of a point in one stage.
-   RooFit's loop is fully sequential (each candidate starts where the previous ended) and takes twice as long.
-3. **On a CPU, batching buys little here anyway:** all 7569 fits batched are only 1.3× faster than one by one (XLA
-   uses ~4 cores), and a batch waits for its slowest fit (1.7× wasted lane-steps).
+   RooFit's loop is fully sequential (each candidate starts where the previous ended) and takes almost twice as long.
+3. **On a CPU, batching buys nothing here anyway:** all 7569 fits batched take as long as one by one (11.6 s vs
+   ≈ 10.4 s; XLA uses ~4 cores), and a batch waits for its slowest fit (1.8× wasted lane-steps).
 
-So per point we are ~10× faster than Combine (1.7 s for the 841 fits of one combination), but the discrete search
-costs 6–7× that on a CPU, whichever method. Ways to make it faster (not tried yet): fewer optimiser iterations
+So per point we are ~11× faster than Combine (1.45 s for the 841 fits of one combination), but the discrete search
+costs 7–8× that on a CPU, whichever method. Ways to make it faster (not tried yet): fewer optimiser iterations
 (Newton/trust-region steps with the exact AD Hessian, cheap at 33 parameters); screening combinations that are
 far above the minimum everywhere (the power law: 17.5 NLL); grouping fits of similar difficulty into a batch; a
 GPU, where a batch of thousands of fits really runs in parallel.

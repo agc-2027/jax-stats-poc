@@ -1664,10 +1664,10 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 #
 # | devices | 1000 toys, fit + singles (SPMD) | 1000 envelope toys (SPMD) | 2D scan, 7569 fits (per-device) |
 # |---|---|---|---|
-# | 1 | 3.24 | 1.91 | 12.4 |
-# | 2 | 2.16 | 1.09 | 11.3 |
-# | 4 | 2.14 | 1.62 | 15.0 |
-# | 8 | 1.90 | 1.32 | 14.3 |
+# | 1 | 2.90 | 1.73 | 10.6 |
+# | 2 | 1.99 | 1.23 | 11.0 |
+# | 4 | 1.59 | 1.04 | 10.5 |
+# | 8 | 1.39 | 1.40 | 11.9 |
 #
 # Gains on one CPU are modest because XLA:CPU already spreads a single large vmapped batch over the cores
 # (a one-device run uses ~4 cores), and the forced host devices share one thread pool. A vmapped
@@ -1685,30 +1685,30 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 # datacards, driven through its Python API with its CLI's fit options), and `benchmarks/bench_jax.py`
 # (**this notebook**). Combine numbers are the wall time of the tutorial's command, of which ≈ 0.2 s is
 # process start-up. JAX numbers are the steady-state wall time of the compiled call, with the one-off
-# compilation in parentheses. *The JAX numbers were measured with optimistix's BFGS, before the default
-# minimiser became DFP (same results to the optimiser tolerance, 5–20% faster in a direct comparison), and with
-# a closed-form power-law integral, before it was normalised numerically like RooFit does (`romberg`; fits with
-# the power law, parts 4–6, 5–40% slower in one run); a full re-benchmark is pending.*
+# compilation in parentheses. JAX numbers: optimistix DFP and the numerically normalised power law
+# (re-measured 2026-12-05). Against the earlier BFGS + closed-form numbers, parts 2–4 got mostly 5–25% faster;
+# the envelope tasks of parts 5–6 range from 20% faster to 20% slower (DFP's gain against the cost of the
+# numerical normalisation); one task got slower with DFP: the unbinned part-2 best fit, 2.1 → 3.1 ms.
 #
 # | task (exercise part) | native Combine | combine-jax | this notebook |
 # |---|---|---|---|
-# | best fit, unbinned 10k events (2) | 0.47 s | 6.0 ms (1.7 s) | **2.1 ms** (0.14 s) |
+# | best fit, unbinned 10k events (2) | 0.47 s | 6.0 ms (1.7 s) | **3.1 ms** (0.13 s) |
 # | same, 320 bins (2)* | 0.42 s | 0.9 ms (1.5 s) | **0.12 ms** (0.20 s) |
-# | 68% interval, `--algo singles` (2) | 0.44 s | – | **22 ms** (0.33 s) |
-# | 20-point scan (2) | 0.50 s | 90 ms (1.5 s) | **23 ms** (0.28 s) |
-# | best fit with 14 nuisances (3) | 0.48 s | 11 ms (2.6 s) | **6.3 ms** (0.45 s) |
-# | 20-point scan with systematics (3) | 0.82 s | 171 ms (2.7 s) | **62 ms** (0.89 s) |
-# | stat-only scan, frozen at best fit (3) | 0.48 s | – | **31 ms** (0.93 s) |
-# | impacts of 16 parameters (3) | 21.5 s | – | **0.60 s** (1.4 s) |
-# | generate 1000 toys (4) | 0.80 s | – | **79 ms** (0.73 s) |
-# | fit 1000 toys + singles (4) | 10.7 s | – | **3.1 s** (2.1 s) |
-# | discrete-profiled best fit (5)* | 0.47 s | 5.2 ms (15 s) | **3.4 ms** (1.5 s) |
-# | discrete-profiled 20-point scan (5) | 0.56 s | 133 ms (16 s) | **81 ms** (1.3 s) |
-# | 1000 toys, discrete profiling (5) | 6.3 s | – | **1.5 s** (1.2 s) |
-# | best fit, 2 categories × 3 pdfs (6) | 0.51 s | – | **40 ms** (3.3 s) |
-# | profiled 1D scans r_ggH / r_VBF (6) | 0.98 / 1.06 s | – | **0.46 / 0.46 s** (2.5 s) |
-# | 2D scan, 29 × 29 points (6) | 16.5 s | – | **11–12 s** (4.3 s) |
-# | covariance (`--robustHesse` / AD Hessian) (6) | 0.55 s | – | **0.5 ms** (1.3 s) |
+# | 68% interval, `--algo singles` (2) | 0.44 s | – | **21 ms** (0.32 s) |
+# | 20-point scan (2) | 0.50 s | 90 ms (1.5 s) | **23 ms** (0.26 s) |
+# | best fit with 14 nuisances (3) | 0.48 s | 11 ms (2.6 s) | **5.2 ms** (0.38 s) |
+# | 20-point scan with systematics (3) | 0.82 s | 171 ms (2.7 s) | **51 ms** (0.87 s) |
+# | stat-only scan, frozen at best fit (3) | 0.48 s | – | **30 ms** (0.94 s) |
+# | impacts of 16 parameters (3) | 21.5 s | – | **0.55 s** (1.4 s) |
+# | generate 1000 toys (4) | 0.80 s | – | **77 ms** (0.71 s) |
+# | fit 1000 toys + singles (4) | 10.7 s | – | **2.4 s** (2.0 s) |
+# | discrete-profiled best fit (5)* | 0.47 s | 5.2 ms (15 s) | **3.4 ms** (1.6 s) |
+# | discrete-profiled 20-point scan (5) | 0.56 s | 133 ms (16 s) | **88 ms** (1.5 s) |
+# | 1000 toys, discrete profiling (5) | 6.3 s | – | **1.7 s** (1.3 s) |
+# | best fit, 2 categories × 3 pdfs (6) | 0.51 s | – | **35 ms** (3.6 s) |
+# | profiled 1D scans r_ggH / r_VBF (6) | 0.98 / 1.06 s | – | **0.47 / 0.45 s** (2.8 s) |
+# | 2D scan, 29 × 29 points (6) | 16.5 s | – | **11.6 s** (4.9 s) |
+# | covariance (`--robustHesse` / AD Hessian) (6) | 0.55 s | – | **0.4 ms** (1.4 s) |
 #
 # \* Extensions of the exercise, run with native Combine and combine-jax on the same inputs and options
 # (`bench_combine.py`, steps `bestfit_part1_binned` and `bestfit_part5_envelope`). "–" for combine-jax: its own
@@ -1720,18 +1720,20 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 #
 # | task | exact | roofit | combine | native Combine |
 # |---|---|---|---|---|
-# | best fit (5) | 3.4 ms (3) | 2.1 ms (4) | 1.7 ms (2 + 3) | 0.47 s |
-# | 20-point scan (5) | 81 ms (60) | 170 ms (80) | 123 ms (42 + 66) | 0.56 s |
-# | 1000 toys (5) | 1.5 s (3000) | 3.1 s (4000) | 2.3 s (2320 + 3960) | 6.3 s |
-# | best fit (6) | 40 ms (9) | 10 ms (6) | 7.9 ms (2 + 5) | 0.51 s |
-# | 1D scans r_ggH / r_VBF (6) | 0.46 / 0.46 s (180 / 180) | 0.68 / 0.61 s (132 / 120) | 0.35 / 0.16 s (46 + 130 / 40 + 100) | 0.98 / 1.06 s |
-# | 2D scan (6) | 11.1 s (7569) | 24.3 s (5417) | 11.2 s (1882 + 5205) | 16.5 s |
+# | best fit (5) | 3.4 ms (3) | 1.9 ms (4) | 1.7 ms (2 + 3) | 0.47 s |
+# | 20-point scan (5) | 88 ms (60) | 160 ms (80) | 99 ms (42 + 66) | 0.56 s |
+# | 1000 toys (5) | 1.7 s (3000) | 3.3 s (4000) | 2.7 s (2320 + 3960) | 6.3 s |
+# | best fit (6) | 35 ms (9) | 9.8 ms (6) | 6.5 ms (2 + 5) | 0.51 s |
+# | 1D scans r_ggH / r_VBF (6) | 0.47 / 0.45 s (180 / 180) | 0.59 / 0.67 s (132 / 120) | 0.32 / 0.16 s (46 + 130 / 40 + 100) | 0.98 / 1.06 s |
+# | 2D scan (6) | 11.6 s (7569) | 20.7 s (5417) | 10.6 s (1882 + 5205) | 16.5 s |
 #
 # A single discrete-profiled fit is cheapest with Combine's loop (fewest and smallest fits). Batched over scan
-# points or toys on a CPU the exact envelope keeps up or wins although it does 1.4–4× more full fits: its fits
-# for one point all run at once, while the sweeps run several stages one after the other (Combine: candidates,
-# then a full fit, then a confirming pass; RooFit: every candidate after the previous one), and a batched stage
-# lasts as long as its slowest lane. All three choose the same functions and give the same likelihood values.
+# points or toys on a CPU, the exact envelope wins in part 5 (scan, toys) and is within 10% in the part-6 2D scan,
+# although it does 1.4–4× more full fits: its fits for one point all run at once, while the sweeps run several
+# stages one after the other (Combine: candidates, then a full fit, then a confirming pass; RooFit: every
+# candidate after the previous one), and a batched stage lasts as long as its slowest lane. Combine's loop wins
+# the part-6 1D scans (1.5–3×), where its sweeps converge after one pass. All three choose the same functions and
+# give the same likelihood values.
 #
 # combine-jax compiles one whole fit (optimiser included) per scan configuration and calls it once per point;
 # its fit and scan path covers best fits and scans of imported workspaces on observed data. Its
@@ -1743,20 +1745,21 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 #
 # | pyhs3 backend | compile, cold / warm cache | value + gradient | MIGRAD fit (iminuit) | 20-point scan |
 # |---|---|---|---|---|
-# | PyTensor C (CVM) | 26 s / 1.0 s | 283 µs | 12.7 ms | 112 ms |
-# | PyTensor C (fused) | 6.0 s / 0.1 s | 270 µs | 13.2 ms | 116 ms |
-# | numba | 5.7 s / 0.9 s | 124 µs | 5.9 ms | 53 ms |
-# | JAX | 0.5 s / 0.4 s | 166 µs | 8.2 ms | 72 ms |
-# | `pyhs3.jaxify` + optimistix DFP + `vmap` (this notebook's approach) | 0.2 s | – | 6.2 ms | 30 ms |
-# | *this notebook* | 0.14 s | – | *2.1 ms* | *23 ms* |
+# | PyTensor C (CVM) | 26 s / 1.0 s | 269 µs | 12.9 ms | 112 ms |
+# | PyTensor C (fused) | 6.0 s / 0.1 s | 281 µs | 13.1 ms | 115 ms |
+# | numba | 5.7 s / 0.9 s | 122 µs | 6.1 ms | 53 ms |
+# | JAX | 0.5 s / 0.4 s | 166 µs | 8.2 ms | 73 ms |
+# | `pyhs3.jaxify` + optimistix DFP + `vmap` (this notebook's approach) | 0.2 s | – | 6.6 ms | 29 ms |
+# | *this notebook* | 0.13 s | – | *3.1 ms* | *23 ms* |
 #
 # **Reading the numbers.**
 # * The model is tiny (≤ 33 parameters, 10k events or 640 bins) and Combine is fast: a fit is a few ms in
 #   either implementation, and a Combine command is dominated by process start-up and I/O.
 # * The gains are in *batched* work, because a batch is one compiled program instead of a loop over fits or
-#   processes: impacts 36×, toy fits 3.5×, discrete-profiled toys 4×, single-category scans 7–22×. The part-6
-#   scans gain least (1D 2×, 2D 1.5×): 33 parameters and up to 9 fits per point, and on a CPU a batch of fits runs little faster than the fits one by
-#   one (one fit: 1.8 ms; 7569 one by one ≈ 13.4 s; batched 11 s), since every batch waits for its slowest fit.
+#   processes: impacts 39×, toy fits 4.5×, discrete-profiled toys 3.7×, single-category scans 6–22×. The part-6
+#   scans gain least (1D 2×, 2D 1.4×): 33 parameters and up to 9 fits per point, and on a CPU a batch of fits runs
+#   no faster than the fits one by one (one fit: 1.4 ms; 7569 one by one ≈ 10.4 s; batched 11.6 s), since every
+#   batch waits for its slowest fit.
 # * One-off compilation costs 0.1–5 s per program. It is paid once per model and set of shapes (data,
 #   parameter values and fixed parameters are all runtime arguments), and could be cached on disk.
 # * The numerics agree with Combine to better than 10⁻³ in −2ΔlnL wherever the problem is well posed; where

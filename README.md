@@ -23,7 +23,8 @@ The repository is self-contained: dependencies are submodules, the exercise inpu
 `v11.1.0` tag.
 
 ```bash
-git clone --recurse-submodules <this repository>   # or, in an existing clone: git submodule update --init
+git clone --recurse-submodules https://github.com/ikrommyd/jax-stats-poc.git
+cd jax-stats-poc                                   # (existing clone without submodules: git submodule update --init)
 pixi run execute                                   # applies the patches, fetches the data, runs the notebook
 ```
 

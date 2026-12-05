@@ -299,5 +299,32 @@
       "-M",
       "MultiDimFit"
     ]
+  },
+  "t2w_part1_binned": {
+    "seconds": 2.7932559170294553,
+    "status": "ok",
+    "command": [
+      "text2workspace.py",
+      "datacard_part1_binned.txt",
+      "-m"
+    ]
+  },
+  "bestfit_part1_binned": {
+    "seconds": 0.41563745797611773,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "bestfit_part5_envelope": {
+    "seconds": 0.4717187089845538,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
   }
 }

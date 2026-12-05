@@ -5,7 +5,9 @@ This is an uncommented transcription of the tutorial scripts
 ``construct_models_bias_study_part4.py``, ``construct_models_multipdf_part5.py``
 and ``construct_models_part6.py``) so that native Combine (and combine-jax) can
 be run on exactly the inputs the exercise uses. Writes the workspaces and copies the
-datacards (fetched into ``data/`` by ``fetch_data.py``) into ``combine/``:
+datacards (fetched into ``data/`` by ``fetch_data.py``) into ``combine/``. One extension of the
+exercise: the part-1 data binned in 320 bins (``workspace_bkg_binned.root``, ``datacard_part1_binned.txt``),
+for the binned-fit comparison of the notebook's part 2:
 
     pixi run -e combine build-workspaces
 """
@@ -92,6 +94,17 @@ def part1():
     alpha.setConstant(False)
     save("workspace_bkg.root", ["workspace_bkg", data, norm, model_bkg])
     print(f"[part1] eff={eff:.6f} N_sig={XS['ggH'] * BR * eff * 138000:.4f}")
+    # extension (not in the exercise): the same data binned in 320 bins of 0.25 GeV, as the notebook's binned fit
+    mass.setBins(320)
+    data_hist = ROOT.RooDataHist("data_hist_Tag0", "data_hist_Tag0", mass, data)
+    save("workspace_bkg_binned.root", ["workspace_bkg", data_hist, norm, model_bkg])
+
+
+def binned_datacard():
+    """datacard_part1_with_norm.txt with the 320-bin data (extension, see the module docstring)."""
+    card = Path("datacard_part1_with_norm.txt").read_text()
+    card = card.replace("workspace_bkg.root ", "workspace_bkg_binned.root ").replace("workspace_bkg:data_Tag0", "workspace_bkg:data_hist_Tag0")
+    Path("datacard_part1_binned.txt").write_text("# jax-stats-poc extension: datacard_part1_with_norm.txt with data in 320 bins\n" + card)
 
 
 def part3():
@@ -259,7 +272,7 @@ if __name__ == "__main__":
 
     WORK.mkdir(exist_ok=True)
     os.chdir(WORK)
-    if Path("workspace_bkg_part6.root").exists() and "--force" not in sys.argv:
+    if all(Path(f).exists() for f in ("workspace_bkg_part6.root", "workspace_bkg_binned.root")) and "--force" not in sys.argv:
         print(f"workspaces exist in {WORK} (use --force to rebuild)")
         sys.exit()
     part1()
@@ -268,3 +281,4 @@ if __name__ == "__main__":
     part6()
     for card in DATA.glob("datacard_part*.txt"):
         shutil.copy2(card, card.name)
+    binned_datacard()

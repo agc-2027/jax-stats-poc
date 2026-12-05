@@ -1015,11 +1015,15 @@ plt.show()
 # the same function evaluated at bin centres with counts as weights. The Asimov dataset is the
 # expected bin content at $r=1$ (no statistical fluctuations). Combine generates its own Asimov
 # binning for unbinned models, so the expected curve agrees with Combine's only up to binning effects.
+# The binned fit is an extension of the exercise; native Combine runs it on the same 320 bins
+# (`datacard_part1_binned.txt`, written by `benchmarks/build_workspaces.py`).
 
 # %%
 data_binned = binned(data_unbinned)
 best_binned = lik_p2.fit(data_binned)
-print(f"binned (320 bins): r = {best_binned.values['r']:.4f}   unbinned: r = {best_p2.values['r']:.4f}")
+print(f"binned (320 bins): r = {best_binned.values['r']:.4f}   unbinned: r = {best_p2.values['r']:.4f}   "
+      f"[Combine: binned {combine_ref.get('bestfit_part1_binned', {}).get('r', ['-'])[0]}, "
+      f"unbinned {combine_ref.get('bestfit_part1', {}).get('r', ['-'])[0]}]")
 
 
 data_asimov = asimov(model_p2, with_values(params_p2, best_p2.values | {"r": 1.0}), nbins=1600)
@@ -1356,6 +1360,9 @@ best5, t = timed(fit_discrete_p5, data_binned)
 best_p5 = best5.fit
 print(f"{DISCRETE_METHOD} discrete profiling, best fit ({t * 1e3:.1f} ms, {int(best5.n_full)} full + "
       f"{int(best5.n_partial)} partial fits): function = {list(BKG)[int(best5.index[0])]}, r = {best_p5.values['r']:.4f}")
+ref5 = combine_ref.get("bestfit_part5_envelope", {})
+if ref5:
+    print(f"   [Combine: function = {list(BKG)[int(ref5['pdfindex_Tag0'][0])]}, r = {ref5['r'][0]:.4f}]")
 
 # %%
 r_grid5 = grid(0.5, 2.5, 20)
@@ -1686,7 +1693,7 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 # | task (exercise part) | native Combine | combine-jax | this notebook |
 # |---|---|---|---|
 # | best fit, unbinned 10k events (2) | 0.47 s | 6.0 ms (1.7 s) | **2.1 ms** (0.14 s) |
-# | same, 320 bins (2) | – | – | **0.12 ms** (0.20 s) |
+# | same, 320 bins (2)* | 0.42 s | 0.9 ms (1.5 s) | **0.12 ms** (0.20 s) |
 # | 68% interval, `--algo singles` (2) | 0.44 s | – | **22 ms** (0.33 s) |
 # | 20-point scan (2) | 0.50 s | 90 ms (1.5 s) | **23 ms** (0.28 s) |
 # | best fit with 14 nuisances (3) | 0.48 s | 11 ms (2.6 s) | **6.3 ms** (0.45 s) |
@@ -1695,7 +1702,7 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 # | impacts of 16 parameters (3) | 21.5 s | – | **0.60 s** (1.4 s) |
 # | generate 1000 toys (4) | 0.80 s | – | **79 ms** (0.73 s) |
 # | fit 1000 toys + singles (4) | 10.7 s | – | **3.1 s** (2.1 s) |
-# | discrete-profiled best fit (5) | – | 5.2 ms (15 s) | **3.4 ms** (1.5 s) |
+# | discrete-profiled best fit (5)* | 0.47 s | 5.2 ms (15 s) | **3.4 ms** (1.5 s) |
 # | discrete-profiled 20-point scan (5) | 0.56 s | 133 ms (16 s) | **81 ms** (1.3 s) |
 # | 1000 toys, discrete profiling (5) | 6.3 s | – | **1.5 s** (1.2 s) |
 # | best fit, 2 categories × 3 pdfs (6) | 0.51 s | – | **40 ms** (3.3 s) |
@@ -1703,12 +1710,17 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 # | 2D scan, 29 × 29 points (6) | 16.5 s | – | **11–12 s** (4.3 s) |
 # | covariance (`--robustHesse` / AD Hessian) (6) | 0.55 s | – | **0.5 ms** (1.3 s) |
 #
+# \* Extensions of the exercise, run with native Combine and combine-jax on the same inputs and options
+# (`bench_combine.py`, steps `bestfit_part1_binned` and `bestfit_part5_envelope`). "–" for combine-jax: its own
+# commands for singles, impacts and 2D grids run on Asimov data only, and it has no toy generation, post-fit
+# snapshots (frozen-at-best-fit scans) or covariance output; part 6 was not tried.
+#
 # The discrete-profiled rows above use `DISCRETE_METHOD = "exact"`. The same tasks with the three methods
 # (steady-state time; full + partial fits run):
 #
 # | task | exact | roofit | combine | native Combine |
 # |---|---|---|---|---|
-# | best fit (5) | 3.4 ms (3) | 2.1 ms (4) | 1.7 ms (2 + 3) | – |
+# | best fit (5) | 3.4 ms (3) | 2.1 ms (4) | 1.7 ms (2 + 3) | 0.47 s |
 # | 20-point scan (5) | 81 ms (60) | 170 ms (80) | 123 ms (42 + 66) | 0.56 s |
 # | 1000 toys (5) | 1.5 s (3000) | 3.1 s (4000) | 2.3 s (2320 + 3960) | 6.3 s |
 # | best fit (6) | 40 ms (9) | 10 ms (6) | 7.9 ms (2 + 5) | 0.51 s |
@@ -1722,8 +1734,9 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 # lasts as long as its slowest lane. All three choose the same functions and give the same likelihood values.
 #
 # combine-jax compiles one whole fit (optimiser included) per scan configuration and calls it once per point;
-# it covers best fits and scans of imported workspaces (its toys, impacts and multi-category discrete
-# profiling were not exercised here). Its discrete-profiled results agree with ours (part 5).
+# its fit and scan path covers best fits and scans of imported workspaces on observed data. Its
+# discrete-profiled results agree with ours (part 5); its part-1 fits sit ≈ 0.001 above Combine's r
+# (unbinned 1.5482, binned 1.5491, Combine 1.5472 / 1.5482).
 #
 # **pyhs3** on the HS3 export of the part-2 likelihood (`benchmarks/export_hs3.py`; the Combine workspaces
 # themselves cannot be exported, see `UPSTREAM.md`). Every backend reproduces r = 1.5472.

@@ -31,6 +31,9 @@ def steps(ntoys: int) -> dict[str, list[tuple[str, str]]]:
     return {
         "part2": [
             ("t2w_part1", "text2workspace.py datacard_part1_with_norm.txt -m 125"),
+            # extension (not in the exercise): the same fit on the data in 320 bins
+            ("t2w_part1_binned", "text2workspace.py datacard_part1_binned.txt -m 125"),
+            ("bestfit_part1_binned", f"combine -M MultiDimFit datacard_part1_binned.root {MH} -n .bestfit.binned"),
             ("bestfit_part1", f"combine -M MultiDimFit datacard_part1_with_norm.root {MH} --saveWorkspace -n .bestfit"),
             ("singles_part1", f"combine -M MultiDimFit datacard_part1_with_norm.root {MH} -n .singles --algo singles"),
             (
@@ -78,6 +81,11 @@ def steps(ntoys: int) -> dict[str, list[tuple[str, str]]]:
         ],
         "part5": [
             ("t2w_part5", "text2workspace.py datacard_part5.txt -m 125"),
+            # extension (not in the exercise, which only scans): the discrete-profiled best fit
+            (
+                "bestfit_part5_envelope",
+                f"combine -M MultiDimFit datacard_part5.root {MH} -n .bestfit.part5 {disc} --saveSpecifiedIndex pdfindex_Tag0 {p3}",
+            ),
             (
                 "scan_part5_envelope",
                 f"combine -M MultiDimFit datacard_part5.root {MH} -n .scan.multidimfit --algo grid --points 20 {disc} "
@@ -163,13 +171,17 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="part2,part3,part4,part5,part6")
     ap.add_argument("--toys", type=int, default=1000)
+    ap.add_argument("--steps", default=None, help="comma-separated step names to run (default: all steps of --only)")
     args = ap.parse_args()
+    selected = set(args.steps.split(",")) if args.steps else None
     RESULTS.mkdir(exist_ok=True)
     out = RESULTS / "combine_timings.json"
     timings = json.loads(out.read_text()) if out.exists() else {}
     timings["_machine"] = {"platform": platform.platform(), "processor": platform.processor()}
     for part in args.only.split(","):
         for name, cmd in steps(args.toys)[part]:
+            if selected is not None and name not in selected:
+                continue
             t0 = time.perf_counter()
             with open(WORK / f"{name}.log", "w") as log:
                 proc = subprocess.run(cmd, shell=True, cwd=WORK, stdout=log, stderr=subprocess.STDOUT)

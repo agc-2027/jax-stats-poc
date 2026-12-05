@@ -30,6 +30,7 @@ def main() -> None:
     ref["bestfit_part1"] = tree("bestfit.MultiDimFit.mH125", ["r", "deltaNLL"])
     ref["singles_part1"] = tree("singles.MultiDimFit.mH125", ["r", "quantileExpected"])
     ref["scan_part1"] = tree("scan.MultiDimFit.mH125", ["r", "deltaNLL"])
+    ref["bestfit_part1_binned"] = tree("bestfit.binned.MultiDimFit.mH125", ["r", "deltaNLL"])
     ref["scan_part1_asimov"] = tree("scan.asimov.MultiDimFit.mH125", ["r", "deltaNLL"])
     ref["bestfit_part3"] = tree(
         "bestfit.with_syst.MultiDimFit.mH125",
@@ -40,6 +41,7 @@ def main() -> None:
     imp = WORK / "impacts_part3.json"
     if imp.exists():
         ref["impacts_part3"] = json.loads(imp.read_text())
+    ref["bestfit_part5_envelope"] = tree("bestfit.part5.MultiDimFit.mH125", ["r", "deltaNLL", "pdfindex_Tag0"])
     ref["scan_part5_envelope"] = tree("scan.multidimfit.MultiDimFit.mH125", ["r", "deltaNLL", "pdfindex_Tag0"])
     ref["scan_part5_fix_exp"] = tree("scan.multidimfit.fix_exp.MultiDimFit.mH125", ["r", "deltaNLL", "pdfindex_Tag0"])
     for i in range(3):

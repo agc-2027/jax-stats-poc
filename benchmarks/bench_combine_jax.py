@@ -27,6 +27,7 @@ SHIM = HERE / "benchmarks" / "cjax_shim"
 MODELS = {
     # name: (workspace, extra import args, scan range)
     "part1": ("datacard_part1_with_norm.root", [], (1.0, 2.0)),
+    "part1_binned": ("datacard_part1_binned.root", [], (1.0, 2.0)),  # extension: the data in 320 bins
     "part3": ("datacard_part3.root", [], (0.5, 2.5)),
     "part5": ("datacard_part5.root", ["--discrete", "profile"], (0.5, 2.5)),
 }
@@ -119,7 +120,8 @@ def bench_model(path: Path, scan_range, npoints=20, repeat=5) -> dict:
 
 
 def main() -> None:
-    out = {}
+    results = HERE / "results" / "combine_jax_timings.json"
+    out = json.loads(results.read_text()) if results.exists() else {}
     for name in (sys.argv[1].split(",") if len(sys.argv) > 1 else MODELS):
         path, t_import = import_model(name)
         res = bench_model(path, MODELS[name][2])
@@ -128,9 +130,8 @@ def main() -> None:
         print(f"{name}: r = {res['r']:.4f} status {res['status']}  bestfit {res['bestfit']['steady'] * 1e3:.1f} ms "
               f"(first {res['bestfit']['first_call']:.2f} s)  scan20 {res['scan20']['steady'] * 1e3:.1f} ms "
               f"(first {res['scan20']['first_call']:.2f} s)", flush=True)
-    path = HERE / "results" / "combine_jax_timings.json"
-    path.write_text(json.dumps(out, indent=2))
-    print(f"wrote {path}")
+    results.write_text(json.dumps(out, indent=2))
+    print(f"wrote {results}")
 
 
 if __name__ == "__main__":

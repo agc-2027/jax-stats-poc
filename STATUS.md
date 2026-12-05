@@ -101,11 +101,12 @@ per scan point. pyhs3: only the part-2 model exists in HS3 (see above); "best" =
 | part 2 best fit (unbinned, 3 parameters) | 0.47 s | 6.0 ms (1.7 s) | 5.9 ms numba · 8.2 ms JAX · 12.7 ms C (0.4–26 s) | **2.1 ms** (0.14 s) |
 | part 2 20-point scan | 0.50 s | 90 ms | 53 ms numba · 30 ms jaxify+optimistix+vmap | **23 ms** (0.28 s) |
 | part 2 68% interval (singles) | 0.44 s | – | – | **22 ms** |
+| part 2 best fit, 320 bins* | 0.42 s | 0.9 ms (1.5 s) | – | **0.12 ms** (0.20 s) |
 | part 3 best fit (17 parameters) | 0.48 s | 11 ms (2.6 s) | not exportable | **6.3 ms** (0.45 s) |
 | part 3 20-point scan | 0.82 s | 171 ms (2.7 s) | not exportable | **62 ms** (0.89 s) |
 | part 3 impacts (16 parameters) | 21.5 s | – | – | **0.60 s** (1.4 s) |
 | part 4 1000 toys: fit + singles | 10.7 s | – | – | **3.1 s** (2.1 s) |
-| part 5 discrete-profiled best fit | – | 5.2 ms (15 s) | no MultiPdf | **3.4 ms** (1.5 s) |
+| part 5 discrete-profiled best fit* | 0.47 s | 5.2 ms (15 s) | no MultiPdf | **3.4 ms** (1.5 s) |
 | part 5 discrete-profiled 20-point scan | 0.56 s | 133 ms (16 s) | no MultiPdf | **81 ms** (1.3 s) |
 | part 5 1000 toys with discrete profiling | 6.3 s | – | – | **1.5 s** (1.2 s) |
 | part 6 best fit (2 cat. × 3 pdfs, 33 par.) | 0.51 s | – | – | **40 ms** (3.3 s) |
@@ -116,15 +117,18 @@ The discrete-profiled rows use the exact method. By method (steady state; full +
 
 | task | exact | roofit | combine | native Combine |
 |---|---|---|---|---|
-| best fit (5) | 3.4 ms (3) | 2.1 ms (4) | 1.7 ms (2 + 3) | – |
+| best fit (5) | 3.4 ms (3) | 2.1 ms (4) | 1.7 ms (2 + 3) | 0.47 s |
 | 20-point scan (5) | 81 ms (60) | 170 ms (80) | 123 ms (42 + 66) | 0.56 s |
 | 1000 toys (5) | 1.5 s (3000) | 3.1 s (4000) | 2.3 s (2320 + 3960) | 6.3 s |
 | best fit (6) | 40 ms (9) | 10 ms (6) | 7.9 ms (2 + 5) | 0.51 s |
 | 1D scans r_ggH / r_VBF (6) | 0.46 / 0.46 s (180 / 180) | 0.68 / 0.61 s (132 / 120) | 0.35 / 0.16 s (46 + 130 / 40 + 100) | 0.98 / 1.06 s |
 | 2D scan (6) | 11.1 s (7569) | 24.3 s (5417) | 11.2 s (1882 + 5205) | 16.5 s |
 
-"–" = not benchmarked: combine-jax was exercised for fits and scans only (its toys/impacts/multi-category
-discrete profiling were not tried); pyhs3 has no MultiPdf and the Combine models cannot be exported.
+\* Extensions of the exercise (not among its commands), run with native Combine and combine-jax on the same inputs
+(`bench_combine.py` steps `bestfit_part1_binned`, `bestfit_part5_envelope`; `bench_combine_jax.py part1_binned`).
+"–": combine-jax's own commands for singles, impacts and 2D grids run on Asimov data only, and it has
+no toy generation, post-fit snapshots (frozen-at-best-fit scans) or covariance output; part 6 was not tried; pyhs3 has no MultiPdf
+and the Combine models cannot be exported.
 
 ## Why the 2D scan is only about as fast as Combine
 

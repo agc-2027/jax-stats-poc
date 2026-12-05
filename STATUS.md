@@ -63,7 +63,7 @@ with that method. The stored `.ipynb` is executed with `"exact"`.
 ## Findings worth knowing
 
 * **everwillow compile time (fixed, uncommitted):** `ew.fit` gave optimistix one scalar leaf per parameter;
-  BFGS then carries an n×n pytree of pytrees (n² leaves). A 20-parameter fit compiled in 12 s (now 0.5 s); the
+  quasi-Newton solvers (BFGS, DFP) then carry an n×n pytree of pytrees (n² leaves). A 20-parameter fit compiled in 12 s (now 0.5 s); the
   vmapped part-4 toy study did not finish compiling in 30 min (now 2 s). Now the optimiser sees one flat
   vector. Tests: 426 pass; 4 updated; 1 pre-existing failure (JAX 0.12, unrelated).
 * **Combine's discrete profiling stops early** (algorithms side by side: `DISCRETE_PROFILING.md`; an earlier
@@ -86,7 +86,9 @@ with that method. The stored `.ipynb` is executed with `"exact"`.
 
 ## Performance: all four implementations
 
-Steady-state wall time; one-off compilation in parentheses. Native Combine: wall time of the exercise's
+Steady-state wall time; one-off compilation in parentheses. The JAX numbers were measured with optimistix's
+BFGS; the default minimiser is now DFP (MIGRAD's variable-metric update), which in a direct comparison gave the
+same results to the optimiser tolerance and was 5–20% faster. A full re-benchmark is pending. Native Combine: wall time of the exercise's
 command, ≈ 0.2 s of which is process start-up. combine-jax: its fit function with its CLI's options, one call
 per scan point. pyhs3: only the part-2 model exists in HS3 (see above); "best" = numba backend + iminuit.
 

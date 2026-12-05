@@ -3,7 +3,7 @@
 For every PyTensor backend we time the compilation of the NLL (+ gradient), one value-and-gradient
 call, a MIGRAD fit (iminuit, with the analytic gradient) and a 20-point profile scan done the
 usual way (one conditional fit per point). The JAX transpilation (`pyhs3.jaxify`) is also used the
-way this notebook uses JAX: jitted, minimised with optimistix BFGS and vmapped over the scan.
+way this notebook uses JAX: jitted, minimised with optimistix DFP and vmapped over the scan.
 
     pixi run -e hs3 python benchmarks/bench_pyhs3.py
 """
@@ -98,7 +98,7 @@ def bench_jaxify(ws):
         to_x = lambda u: lo + (hi - lo) * 0.5 * (jnp.sin(u) + 1)  # noqa: E731
         u0 = jnp.arcsin(2 * (x0 - lo) / (hi - lo) - 1)
         f = lambda u, _: nll(jnp.where(fix_mask, fix_value, to_x(u)))  # noqa: E731
-        sol = optx.minimise(f, optx.BFGS(rtol=1e-6, atol=1e-6), u0, max_steps=2000, throw=False)
+        sol = optx.minimise(f, optx.DFP(rtol=1e-6, atol=1e-6), u0, max_steps=2000, throw=False)
         return f(sol.value, None)
 
     no_fix = jnp.zeros(len(names), bool)

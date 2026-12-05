@@ -26,7 +26,7 @@
 # |---|---|
 # | [evermore](https://github.com/pfackeldey/evermore) | parameters (`Parameter`, `NormalParameter`), priors/constraints, lnN modifiers |
 # | [paramore](https://github.com/maxgalli/paramore) | parametric pdfs (`BasePDF`, `Gaussian`, `Exponential`, `SumPDF`) |
-# | [everwillow](https://github.com/MoAly98/everwillow) | fits (`ew.fit`, optimistix BFGS), parameter bounds (`MinuitTransform`), `State`, uncertainties |
+# | [everwillow](https://github.com/MoAly98/everwillow) | fits (`ew.fit`, optimistix minimisers), parameter bounds (`MinuitTransform`), `State`, uncertainties |
 #
 # Everything the exercise needs that is **not** in those packages is implemented in
 # section 0 of this notebook, in a few hackable lines each:
@@ -322,7 +322,9 @@ def const(value):
 #
 # `Likelihood` wraps an `nll(params, data)` written against a dict of evermore parameters.
 # It splits the dynamic parameters (`nnx.split`) into an everwillow `State`, derives
-# `MinuitTransform` bounds from the parameter metadata and fits with `ew.fit` (optimistix BFGS).
+# `MinuitTransform` bounds from the parameter metadata and fits with `ew.fit`, using optimistix's DFP
+# quasi-Newton minimiser: the Davidon-Fletcher-Powell variable-metric update of MIGRAD (Minuit/Combine), here with
+# exact AD gradients. Pass `solver=` to use another optimistix minimiser (BFGS gives the same results here).
 #
 # **Fixing parameters is data.** everwillow's `fixed=` partitions the state, which makes the *set*
 # of fixed parameters part of the compiled program. Here a condition is a pair of `State`s
@@ -355,7 +357,7 @@ class Likelihood:
         )
         self._free = sl.State.from_pytree(jax.tree.map(lambda _: False, dynamic))
         self._zero = sl.State.from_pytree(jax.tree.map(jnp.zeros_like, dynamic))
-        self.solver = solver or optx.BFGS(rtol=1e-6, atol=1e-6)
+        self.solver = solver or optx.DFP(rtol=1e-6, atol=1e-6)
         self.max_steps = max_steps
 
         def fn(values, obs):
@@ -1460,7 +1462,7 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 # multi-device execution only needs that axis to be distributed. `benchmarks/bench_sharding.py` does it in
 # two ways, with no change to the model code: SPMD (`jax.jit` with the batch axis sharded over a device
 # mesh) and per-device dispatch (one jitted call per device on its chunk, run concurrently by JAX's
-# asynchronous dispatch). (`jax.shard_map` does not work yet: inside it, lineax rejects BFGS's operator
+# asynchronous dispatch). (`jax.shard_map` does not work yet: inside it, lineax rejects the quasi-Newton operator
 # because its input/output structures differ by the manual-mesh sharding annotation.)
 #
 # On this laptop the "devices" are host CPU devices forced with `--xla_force_host_platform_device_count`
@@ -1489,7 +1491,9 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 # datacards, driven through its Python API with its CLI's fit options), and `benchmarks/bench_jax.py`
 # (**this notebook**). Combine numbers are the wall time of the tutorial's command, of which ≈ 0.2 s is
 # process start-up. JAX numbers are the steady-state wall time of the compiled call, with the one-off
-# compilation in parentheses.
+# compilation in parentheses. *The JAX numbers were measured with optimistix's BFGS, before the default
+# minimiser became DFP (same results to the optimiser tolerance, 5–20% faster in a direct comparison); a full
+# re-benchmark is pending.*
 #
 # | task (exercise part) | native Combine | combine-jax | this notebook |
 # |---|---|---|---|
@@ -1542,7 +1546,7 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 # | PyTensor C (fused) | 6.0 s / 0.1 s | 270 µs | 13.2 ms | 116 ms |
 # | numba | 5.7 s / 0.9 s | 124 µs | 5.9 ms | 53 ms |
 # | JAX | 0.5 s / 0.4 s | 166 µs | 8.2 ms | 72 ms |
-# | `pyhs3.jaxify` + optimistix BFGS + `vmap` (this notebook's approach) | 0.2 s | – | 6.2 ms | 30 ms |
+# | `pyhs3.jaxify` + optimistix DFP + `vmap` (this notebook's approach) | 0.2 s | – | 6.2 ms | 30 ms |
 # | *this notebook* | 0.14 s | – | *2.1 ms* | *23 ms* |
 #
 # **Reading the numbers.**
@@ -1570,6 +1574,6 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 # | toy generation with nuisances drawn from their priors | evermore (`sample`) / everwillow (`toys`) |
 #
 # **Changed in a package:** everwillow's `fit` now hands optimistix the free parameters as one flat vector.
-# Before, BFGS carried an n×n pytree of pytrees (n² scalar leaves) and compilation time grew
+# Before, the quasi-Newton solver carried an n×n pytree of pytrees (n² scalar leaves) and compilation time grew
 # quadratically: a 20-parameter fit compiled in 12 s instead of 0.5 s, and the vmapped toy study of part 4
 # (fit + singles) was still compiling after 30 minutes (2 s now). Details, test changes and further candidates are in `UPSTREAM.md`.

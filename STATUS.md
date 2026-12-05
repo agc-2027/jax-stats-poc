@@ -165,6 +165,14 @@ GPU, where a batch of thousands of fits really runs in parallel.
 
 ## Open items / next steps
 
+* **TODO (next, when asked): show that this can be a framework.** The inference layer (`Likelihood`, scans,
+  singles, impacts, discrete profiling, pdfs) is already generic; the model layer is not: each part writes its NLL by
+  hand, and Asimov/toys only work for one binned channel with Gaussian priors and module-level range/binning (so
+  part 6 has no toys). Refactor around one model description (channels × processes × modifiers, priors from
+  evermore) from which the NLL, Asimov data and toys (`-t N` style, for any model and any number of channels)
+  are derived, as Combine does from a datacard. The ever* packages are meant to merge into one framework, so
+  where the code lives does not matter. Constraint: no (or very little) speed loss; the abstraction should be
+  compiled away by `jit`. Check with `pixi run bench-jax` before/after.
 * Decide on the everwillow change (`UPSTREAM.md`) and the paramore/everwillow candidates.
 * GPU and multi-GPU timings (`pixi run -e cuda python benchmarks/bench_sharding.py`, `pixi run -e cuda bench-jax`).
 * Faster fits (Newton/trust-region), combination screening for the 2D envelope.

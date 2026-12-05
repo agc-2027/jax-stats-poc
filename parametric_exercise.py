@@ -1150,7 +1150,7 @@ print(f"impacts of {len(impact_names)} parameters: {t * 1e3:.0f} ms")
 
 ref_imp = {p["name"]: p for p in combine_ref.get("impacts_part3", {}).get("params", [])}
 ref_imp["bkg_norm"] = ref_imp.get("shapeBkg_bkg_mass_Tag0__norm")  # Combine's name for the background yield
-order = np.argsort(-np.abs(np.asarray(r_at[:, 1] - r_at[:, 0])))
+order = np.argsort(-np.max(np.abs(np.asarray(r_at) - float(r0)), axis=1))  # plotImpacts.py: max(|Δr⁻|, |Δr⁺|)
 fig, ax = plt.subplots(figsize=(9, 9))
 y = np.arange(len(order))[::-1]
 for k, i in enumerate(order):
@@ -1166,10 +1166,16 @@ ax.legend(fontsize=13)
 plt.show()
 
 # %% [markdown]
-# The ranking and sizes match `combineTool.py -M Impacts --robustFit 1` (black markers), which runs one
-# Combine process per nuisance (≈ 22 s in total, vs well under a second here). For the unconstrained
-# `alpha` Combine's crossing search returned a zero-width interval (θ̂ ± σ all at −0.0504), so it shows
-# no impact; the profile-likelihood crossing gives ±0.03.
+# Ranked like `plotImpacts.py` (by the larger of |Δr⁻|, |Δr⁺|), order and sizes match the exercise's plot, and
+# `combineTool.py -M Impacts --robustFit 1` (black markers), which runs one Combine process per nuisance (≈ 22 s in
+# total, vs well under a second here). Two differences from our native Combine 11.1 run:
+#
+# * Its Δr are shifted by ≈ +0.002 on both sides. The values of r at θ ± σ agree to ≈ 5×10⁻⁴; the shift is in
+#   the reference r̂ they are subtracted from: Combine's initial fit stops at r̂ = 1.5585, 2.5×10⁻⁵ above the NLL
+#   minimum (r̂ = 1.5604), inside MIGRAD's stopping rule (EDM < 0.002 × tolerance 0.1 × Up 0.5 = 10⁻⁴).
+# * For the unconstrained `alpha` its crossing search returned a zero-width interval (θ̂ ± σ all at −0.0504), so
+#   it shows no impact. The exercise's plot (made with an older Combine) has −0.0504 ± 0.0006 and Δr ≈ ±0.03, as
+#   we get.
 
 # %% [markdown]
 # ## Part 4: toy generation and bias studies

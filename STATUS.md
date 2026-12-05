@@ -55,7 +55,7 @@ with that method. The stored `.ipynb` is executed with `"exact"`.
 |---|---|---|
 | 1 model building | done (signal/MC fit with SumW2 errors, efficiency, sideband fit, binned vs unbinned) | dMH, σ, α to 10⁻⁴; our minima are lower (RooFit stops early with 10⁻⁸ weights) |
 | 2 fits, intervals, scans, Asimov | done | r = 1.5472, interval [1.3373, 1.7609] vs [1.3373, 1.7610], scan within 8·10⁻⁴ |
-| 3 systematics, breakdown, impacts | done | total scan within 10⁻³; our minimum has the lower NLL (Combine's tolerance); impacts match |
+| 3 systematics, breakdown, impacts | done | total scan within 10⁻³; our minimum has the lower NLL (Combine's tolerance); impacts: same order and sizes as the exercise's plot; vs our Combine 11.1 run, its Δr are offset by ≈ +0.002 (its r̂ stops inside MIGRAD's tolerance) and its `alpha` interval has zero width |
 | 4 toys, bias study | done (3 fit functions × 1000 toys with singles) | consistent pulls (different toys) |
 | 5 discrete profiling | done (envelope, pdf index vs r, envelope toys) | exact envelope is *lower* than Combine's at the 2 lowest r points (see findings) |
 | 6 multi-signal, 2 categories | done (best fit, the three methods side by side, 1D scans, 2D scan, correlation) | scans/contours on top of Combine's; small shifts explained by RooFit's Tag1 signal fit |
@@ -64,7 +64,8 @@ with that method. The stored `.ipynb` is executed with `"exact"`.
 
 ## Findings worth knowing
 
-* **everwillow compile time (fixed, uncommitted):** `ew.fit` gave optimistix one scalar leaf per parameter;
+* **everwillow compile time (fixed by `patches/everwillow/0001-fit-flat-parameter-vector.patch`; upstreaming
+  undecided):** `ew.fit` gave optimistix one scalar leaf per parameter;
   quasi-Newton solvers (BFGS, DFP) then carry an n×n pytree of pytrees (n² leaves). A 20-parameter fit compiled in 12 s (now 0.5 s); the
   vmapped part-4 toy study did not finish compiling in 30 min (now 2 s). Now the optimiser sees one flat
   vector. Tests: 426 pass; 4 updated; 1 pre-existing failure (JAX 0.12, unrelated).

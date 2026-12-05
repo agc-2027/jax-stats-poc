@@ -1688,7 +1688,9 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 # compilation in parentheses. JAX numbers: optimistix DFP and the numerically normalised power law
 # (re-measured 2026-12-05). Against the earlier BFGS + closed-form numbers, parts 2–4 got mostly 5–25% faster;
 # the envelope tasks of parts 5–6 range from 20% faster to 20% slower (DFP's gain against the cost of the
-# numerical normalisation); one task got slower with DFP: the unbinned part-2 best fit, 2.1 → 3.1 ms.
+# numerical normalisation); one task got slower with DFP: the unbinned part-2 best fit, 2.1 → 3.1 ms. The times
+# printed by the cells above come from this notebook's own run and differ from the table by run-to-run noise
+# (5–10%).
 #
 # | task (exercise part) | native Combine | combine-jax | this notebook |
 # |---|---|---|---|

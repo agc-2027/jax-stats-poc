@@ -1,0 +1,20 @@
+[submodule "external/evermore"]
+	path = external/evermore
+	url = https://github.com/pfackeldey/evermore.git
+	ignore = dirty
+[submodule "external/paramore"]
+	path = external/paramore
+	url = https://github.com/maxgalli/paramore.git
+	ignore = dirty
+[submodule "external/everwillow"]
+	path = external/everwillow
+	url = https://github.com/MoAly98/everwillow.git
+	ignore = dirty
+[submodule "external/pyhs3"]
+	path = external/pyhs3
+	url = https://github.com/scipp-atlas/pyhs3.git
+	ignore = dirty
+[submodule "external/combine-jax"]
+	path = external/combine-jax
+	url = https://github.com/DickyChant/combine-jax.git
+	ignore = dirty

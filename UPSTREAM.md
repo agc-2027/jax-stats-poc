@@ -1,11 +1,12 @@
 # Changes made to the `ever*` packages, and upstream candidates
 
-## Changed (in the sibling checkouts, uncommitted)
+## Changed (as patches on the pinned submodules, `patches/`)
 
 ### everwillow — `src/everwillow/_src/inference/fitting.py` (+ `tests/inference/test_fitting.py`)
 
-Patch (against everwillow `main` @ ae7ceb8): `patches/everwillow-flat-parameter-vector.patch`
-(`git -C ../everwillow apply ../jax-stats-poc/patches/everwillow-flat-parameter-vector.patch`).
+Patch (against everwillow `main` @ ae7ceb8, the pinned submodule `external/everwillow`):
+`patches/everwillow/0001-fit-flat-parameter-vector.patch`, applied by `pixi run patch`
+(standalone: `git -C <everwillow checkout> apply patches/everwillow/0001-fit-flat-parameter-vector.patch`).
 
 **Ravel the free parameters into one vector before `optx.minimise`.** `ew.fit` used to pass the
 free-parameter `State` (one scalar leaf per parameter) to optimistix. Quasi-Newton solvers keep their

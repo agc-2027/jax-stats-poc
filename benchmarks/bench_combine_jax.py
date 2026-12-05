@@ -7,7 +7,7 @@ options of `combine_jax.tensor.workflow.run_model` (the `combine-jax fit/scan`
 code path): one jitted fit function, one call per scan point, conditional points
 warm-started from the global fit.
 
-    PYTHONPATH=benchmarks/cjax_shim pixi run -e combine python benchmarks/bench_combine_jax.py
+    pixi run -e combine bench-combine-jax
 """
 
 from __future__ import annotations

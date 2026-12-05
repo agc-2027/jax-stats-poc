@@ -34,21 +34,25 @@ flax = ">=0.12.10"
 equinox = "*"
 optimistix = "*"
 jaxtyping = "*"
-# the ever* stack, editable so local changes can be upstreamed
-evermore = { path = "../evermore", editable = true }
-paramore = { path = "../paramore", editable = true }
-everwillow = { path = "../everwillow", editable = true }
+# the ever* stack: git submodules in external/ (pinned commits), editable, with patches/ applied (`pixi run patch`)
+evermore = { path = "external/evermore", editable = true }
+paramore = { path = "external/paramore", editable = true }
+everwillow = { path = "external/everwillow", editable = true }
 
 [tasks]
-# keep the .py (source of truth) and the .ipynb in sync
-sync = "jupytext --sync parametric_exercise.py"
-# run the notebook top to bottom and store outputs in the .ipynb
-execute = "jupytext --sync parametric_exercise.py && jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 parametric_exercise.ipynb"
-lab = "jupyter lab"
-# benchmarks of this implementation (results land in results/)
-bench-jax = "python benchmarks/bench_jax.py"
-bench-sharding = "python benchmarks/bench_sharding.py"
+# apply patches/<name>/*.patch to external/<name> (idempotent); every task below depends on it
+patch = "python scripts/apply_patches.py"
+# inputs of the exercise (pinned Combine tag) -> data/
 fetch-data = "python benchmarks/fetch_data.py"
+# keep the .py (source of truth) and the .ipynb in sync
+sync = { cmd = "jupytext --sync parametric_exercise.py", depends-on = ["patch"] }
+# run the notebook top to bottom and store outputs in the .ipynb
+execute = { cmd = "jupytext --sync parametric_exercise.py && jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 parametric_exercise.ipynb", depends-on = ["patch", "fetch-data"] }
+lab = { cmd = "jupyter lab", depends-on = ["patch", "fetch-data"] }
+# benchmarks of this implementation (results land in results/)
+bench-jax = { cmd = "python benchmarks/bench_jax.py", depends-on = ["patch", "fetch-data"] }
+bench-sharding = { cmd = "python benchmarks/bench_sharding.py", depends-on = ["patch", "fetch-data"] }
+extract-reference = "python benchmarks/extract_reference.py"
 
 # ---------------------------------------------------------------------------
 # `combine` environment: native CMS Combine (ROOT) + combine-jax, used only to
@@ -58,11 +62,13 @@ fetch-data = "python benchmarks/fetch_data.py"
 cms-combine = "11.1.*"
 
 [feature.combine.pypi-dependencies]
-combine-jax = { path = "../combine-jax", editable = true }
+combine-jax = { path = "external/combine-jax", editable = true }
 
 [feature.combine.tasks]
-bench-combine = "bash benchmarks/bench_combine.sh"
-bench-combine-jax = "bash benchmarks/bench_combine_jax.sh"
+build-workspaces = { cmd = "python benchmarks/build_workspaces.py", depends-on = ["fetch-data"] }
+bench-combine = { cmd = "python benchmarks/bench_combine.py", depends-on = ["build-workspaces"] }
+bench-combine-jax = { cmd = "python benchmarks/bench_combine_jax.py", env = { PYTHONPATH = "benchmarks/cjax_shim" }, depends-on = ["patch", "build-workspaces"] }
+export-hs3 = { cmd = "python benchmarks/export_hs3.py", depends-on = ["fetch-data"] }
 
 # ---------------------------------------------------------------------------
 # `hs3` environment: pyhs3 (HS3 JSON -> PyTensor -> C / numba / JAX) for comparisons
@@ -72,10 +78,10 @@ cxx-compiler = "*"  # PyTensor's C backend
 numba = "*"
 
 [feature.hs3.pypi-dependencies]
-pyhs3 = { path = "../pyhs3", editable = true, extras = ["jax"] }
+pyhs3 = { path = "external/pyhs3", editable = true, extras = ["jax"] }
 
 [feature.hs3.tasks]
-bench-pyhs3 = "python benchmarks/bench_pyhs3.py"
+bench-pyhs3 = { cmd = "python benchmarks/bench_pyhs3.py", depends-on = ["patch"] }
 
 # ---------------------------------------------------------------------------
 # `cuda` feature: same JAX stack on NVIDIA GPUs (linux only)

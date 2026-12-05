@@ -4,44 +4,59 @@ A proof of concept that the CMS Combine
 [parametric-model exercise](https://cms-analysis.github.io/HiggsAnalysis-CombinedLimit/v11.1.0/tutorial2023/parametric_exercise/)
 (H→γγ: model building, fits and intervals, systematics and impacts, toys and bias studies,
 **discrete profiling** with `RooMultiPdf`, and a two-category multi-signal model with 1D/2D scans)
-can be done entirely in JAX on top of [evermore](../evermore), [paramore](../paramore) and
-[everwillow](../everwillow), with every fit a pure, jittable function and every batch of fits a `vmap`.
+can be done entirely in JAX on top of evermore, paramore and everwillow, with every fit a pure, jittable function and
+every batch of fits a `vmap`.
 
 * `parametric_exercise.py` / `.ipynb` (jupytext pair, the `.py` is the source): the exercise, with
   everything not provided by the `ever*` packages implemented in section 0 and native Combine results overlaid.
 * `benchmarks/`: scripts that build the exercise's RooFit workspaces, run native Combine, combine-jax,
   pyhs3 and this implementation, and write `results/*.json`.
+* `external/`: the dependencies as git submodules at pinned commits, `patches/<name>/*.patch`: our changes to
+  them (applied by `pixi run patch`, which every task runs first).
 * `UPSTREAM.md`: the one change made to everwillow (and why), and upstream candidates found on the way.
 * `STATUS.md`: what was done, status per part, findings, the full performance comparison, open items.
 * `DISCRETE_PROFILING.md`: the exact discrete-profiling algorithm, Combine's and ROOT's versions.
 
-The notebook uses the sibling checkouts of evermore (`main`), paramore (`master`) and everwillow (`main` with
-`patches/everwillow-flat-parameter-vector.patch` applied; without it compilation is quadratic in the number of
-parameters and the larger fits do not compile in reasonable time).
+## Setup
+
+The repository is self-contained: dependencies are submodules, the exercise inputs are downloaded from Combine's
+`v11.1.0` tag.
+
+```bash
+git clone --recurse-submodules <this repository>   # or, in an existing clone: git submodule update --init
+pixi run execute                                   # applies the patches, fetches the data, runs the notebook
+```
+
+| submodule | upstream | pinned | patches |
+|---|---|---|---|
+| `external/evermore` | pfackeldey/evermore | `4a3955d` (`main`) | – |
+| `external/paramore` | maxgalli/paramore | `5aea803` (`master`) | – |
+| `external/everwillow` | MoAly98/everwillow | `ae7ceb8` (`main`) | `0001-fit-flat-parameter-vector.patch`: without it compilation is quadratic in the number of parameters and the larger fits do not compile in reasonable time |
+| `external/pyhs3` | scipp-atlas/pyhs3 | `ba9d654` (after 0.4.2: needed for `compile_nll` backends) | – |
+| `external/combine-jax` | DickyChant/combine-jax | `e1c89c6` (`main`) | – |
 
 ## Environments (pixi)
 
 | environment | contents | used for |
 |---|---|---|
-| `default` | JAX, flax, optimistix, `ever*` (editable from `../`), scikit-hep, Jupyter | the notebook |
-| `combine` | conda-forge `cms-combine` 11.1 (ROOT 6.40) + combine-jax (editable from `../combine-jax`) | references and timings |
-| `hs3` | default + pyhs3 (editable from `../pyhs3`, with numba / JAX backends) | pyhs3 comparison |
+| `default` | JAX, flax, optimistix, evermore/paramore/everwillow (editable, `external/`), scikit-hep, Jupyter | the notebook |
+| `combine` | conda-forge `cms-combine` 11.1 (ROOT 6.40) + combine-jax (editable, `external/`) | references and timings |
+| `hs3` | default + pyhs3 (editable, `external/`, with numba / JAX backends) | pyhs3 comparison |
 | `cuda` | default with `jax[cuda13]` (linux-64, CUDA-13 driver) | GPU runs |
 
 ```bash
-pixi run fetch-data      # inputs of the exercise -> data/
 pixi run lab             # open parametric_exercise.ipynb
 pixi run execute         # re-run the notebook and store its outputs
+DISCRETE_METHOD=combine pixi run execute   # parts 5-6 with Combine's discrete-profiling loop (or roofit)
 ```
 
 ## Reproducing the comparison
 
 ```bash
-mkdir -p combine && cd combine && pixi run -e combine python ../benchmarks/build_workspaces.py && cd ..
-pixi run -e combine python benchmarks/bench_combine.py     # native Combine, all parts (+ timings)
-pixi run python benchmarks/extract_reference.py            # -> results/combine_reference.json (overlaid in the notebook)
-PYTHONPATH=benchmarks/cjax_shim pixi run -e combine python benchmarks/bench_combine_jax.py
-pixi run bench-jax                                         # this implementation (CPU; `-e cuda` for GPU)
-pixi run -e combine python benchmarks/export_hs3.py && pixi run -e hs3 bench-pyhs3
-pixi run python benchmarks/bench_sharding.py 8             # multi-device (8 forced host devices)
+pixi run -e combine bench-combine        # builds the workspaces into combine/, runs native Combine (+ timings)
+pixi run extract-reference               # -> results/combine_reference.json (overlaid in the notebook)
+pixi run -e combine bench-combine-jax    # combine-jax on the same workspaces
+pixi run bench-jax                       # this implementation (CPU; `-e cuda` for GPU)
+pixi run -e combine export-hs3 && pixi run -e hs3 bench-pyhs3
+pixi run bench-sharding 8                # multi-device (8 forced host devices)
 ```

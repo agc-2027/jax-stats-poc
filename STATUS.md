@@ -13,11 +13,12 @@
 | `UPSTREAM.md` | the everwillow change and upstream candidates (paramore, everwillow), issues found in other tools |
 | `README.md` | how to run everything |
 | `DISCRETE_PROFILING.md` | the exact discrete-profiling algorithm vs Combine's and ROOT's sweeps |
-| `patches/` | the everwillow change as a patch against its `main` |
+| `external/`, `patches/` | dependencies as pinned submodules; our changes to them as patches |
 
-This repository is committed; the everwillow change is uncommitted in `../everwillow` (also saved as
-`patches/everwillow-flat-parameter-vector.patch`). evermore (`main`) and paramore (`master`) are
-untouched.
+The repository is self-contained: evermore, paramore, everwillow, pyhs3 and combine-jax are git submodules in
+`external/` at pinned commits, our only change to them (everwillow) is `patches/everwillow/*.patch`, applied by
+`pixi run patch` (every task runs it first), and the exercise inputs come from Combine's `v11.1.0` tag. Setup:
+`git clone --recurse-submodules …` then `pixi run execute` (see README).
 
 **Choosing the discrete-profiling method:** `DISCRETE_METHOD = "exact" | "roofit" | "combine"` in the first code
 cell of the notebook (or `DISCRETE_METHOD=combine pixi run execute`); running the notebook reproduces parts 5 and 6

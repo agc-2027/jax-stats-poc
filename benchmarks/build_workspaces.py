@@ -4,14 +4,15 @@ This is an uncommented transcription of the tutorial scripts
 (``construct_models_part1.py``, ``systematics.py``,
 ``construct_models_bias_study_part4.py``, ``construct_models_multipdf_part5.py``
 and ``construct_models_part6.py``) so that native Combine (and combine-jax) can
-be run on exactly the inputs the exercise uses. Run in the ``combine`` pixi
-environment from the ``combine/`` working directory:
+be run on exactly the inputs the exercise uses. Writes the workspaces and copies the
+datacards (fetched into ``data/`` by ``fetch_data.py``) into ``combine/``:
 
-    pixi run -e combine python ../benchmarks/build_workspaces.py
+    pixi run -e combine build-workspaces
 """
 
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 
@@ -22,9 +23,7 @@ ROOT.RooMsgService.instance().setGlobalKillBelow(ROOT.RooFit.WARNING)
 
 HERE = Path(__file__).resolve().parents[1]
 DATA = HERE / "data"
-CARDS = Path(
-    ROOT.gSystem.Getenv("COMBINE_SRC") or HERE.parent / "HiggsAnalysis" / "CombinedLimit"
-) / "data" / "tutorials" / "parametric_exercise"
+WORK = HERE / "combine"  # native-Combine working directory (gitignored)
 
 XS = {"ggH": 48.58, "VBF": 3.782}
 BR = 2.7e-3
@@ -256,9 +255,16 @@ def part6():
 
 
 if __name__ == "__main__":
+    import sys
+
+    WORK.mkdir(exist_ok=True)
+    os.chdir(WORK)
+    if Path("workspace_bkg_part6.root").exists() and "--force" not in sys.argv:
+        print(f"workspaces exist in {WORK} (use --force to rebuild)")
+        sys.exit()
     part1()
     part3()
     keep = part4_5()
     part6()
-    for card in CARDS.glob("datacard_part*.txt"):
+    for card in DATA.glob("datacard_part*.txt"):
         shutil.copy2(card, card.name)

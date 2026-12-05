@@ -1,44 +1,46 @@
 """Fetch the inputs of Combine's parametric-fit tutorial into ``data/``.
 
-The files live in the Combine repository under
-``data/tutorials/parametric_exercise``. A local checkout is used when
-``COMBINE_SRC`` points to one (default ``../HiggsAnalysis/CombinedLimit``),
-otherwise the files are downloaded from GitHub.
+The ROOT files (inputs of the notebook) and the datacards (used by the native-Combine benchmarks) are downloaded
+from the Combine repository at a pinned tag. Set ``COMBINE_SRC`` to a local CombinedLimit checkout to copy them
+from there instead. Files already present are kept.
 """
-
-from __future__ import annotations
 
 import os
 import shutil
 import urllib.request
 from pathlib import Path
 
-FILES = [
-    "data_part1.root",
-    "mc_part1.root",
-    "mc_part3.root",
-    "data_part6.root",
-    "mc_part6.root",
+TAG = "v11.1.0"
+SUBDIR = "data/tutorials/parametric_exercise"
+URL = f"https://raw.githubusercontent.com/cms-analysis/HiggsAnalysis-CombinedLimit/{TAG}/{SUBDIR}"
+ROOT_FILES = ["data_part1.root", "mc_part1.root", "mc_part3.root", "data_part6.root", "mc_part6.root"]
+DATACARDS = [
+    "datacard_part1.txt",
+    "datacard_part1_with_norm.txt",
+    "datacard_part3.txt",
+    "datacard_part4_exp.txt",
+    "datacard_part4_poly.txt",
+    "datacard_part4_pow.txt",
+    "datacard_part5.txt",
+    "datacard_part6_Tag0.txt",
+    "datacard_part6_Tag1.txt",
 ]
-SUBDIR = Path("data/tutorials/parametric_exercise")
-URL = "https://raw.githubusercontent.com/cms-analysis/HiggsAnalysis-CombinedLimit/main/" + str(SUBDIR)
 
 
-def main() -> None:
-    here = Path(__file__).resolve().parents[1]
-    out = here / "data"
+def main():
+    out = Path(__file__).resolve().parents[1] / "data"
     out.mkdir(exist_ok=True)
-    src = Path(os.environ.get("COMBINE_SRC", here.parent / "HiggsAnalysis" / "CombinedLimit")) / SUBDIR
-    for name in FILES:
+    local = Path(os.environ["COMBINE_SRC"]) / SUBDIR if "COMBINE_SRC" in os.environ else None
+    for name in ROOT_FILES + DATACARDS:
         target = out / name
         if target.exists():
             continue
-        if (src / name).exists():
-            shutil.copy2(src / name, target)
-            print(f"copied {name} from {src}")
+        if local is not None:
+            shutil.copy2(local / name, target)
+            print(f"copied {name} from {local}")
         else:
             urllib.request.urlretrieve(f"{URL}/{name}", target)
-            print(f"downloaded {name}")
+            print(f"downloaded {name} (Combine {TAG})")
 
 
 if __name__ == "__main__":

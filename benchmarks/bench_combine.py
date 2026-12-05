@@ -5,7 +5,7 @@ and wall-clock timings in ``results/combine_timings.json``. Every command is
 the one from the tutorial (parts 2-6); wall time includes process start-up
 (ROOT initialisation is ~0.3 s per process on this machine).
 
-    pixi run -e combine python benchmarks/bench_combine.py [--only part2,part5] [--toys 1000]
+    pixi run -e combine bench-combine   (or: python benchmarks/bench_combine.py --only part2,part5 --toys 1000)
 """
 
 from __future__ import annotations

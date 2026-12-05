@@ -46,8 +46,12 @@ uses `.flat` on a `jax.Array`).
 
 ### paramore
 * `Exponential.integrate` analytically (it falls back to `quadgk`), with a safe `λ → 0` limit.
-* New pdfs: `Chebychev` (RooChebychev, analytic integral, sub-range normalisation), `PowerLaw`, `MultiPdf`
-  (RooMultiPdf with traced index and Combine's penalty).
+* New pdfs: `Chebychev` (RooChebychev, analytic integral, sub-range normalisation), `MultiPdf`
+  (RooMultiPdf with traced index and Combine's penalty), `GenericPdf` (RooGenericPdf: any expression).
+* Numerical normalisation: `BasePDF.integrate` uses quadax's `quadgk`, which is ≈ 20× slower than RooFit's
+  Romberg (`RooIntegrator1D`) per call and ≈ 500× under `vmap`, and compiles in ≈ 3 s. The notebook's `romberg`
+  reproduces RooFit's integrals bit for bit, jits and vmaps (`lax.while_loop`, fixed 8-point chunks) and is
+  differentiable through a `custom_jvp`; it would make a better default (or an `integrator=` option).
 * `create_extended_nll`: support event weights / binned data (`Σ w log f`, `Σw`) and drop the `+1e-8`
   inside the log (it biases the NLL by O(N·10⁻⁸/f)).
 * The patch of `evm.BaseParameter.__init__` in `paramore/__init__.py` (bounds stored as floats) is a

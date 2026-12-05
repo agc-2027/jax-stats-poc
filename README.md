@@ -56,6 +56,7 @@ DISCRETE_METHOD=combine pixi run execute   # parts 5-6 with Combine's discrete-p
 ```bash
 pixi run -e combine bench-combine        # builds the workspaces into combine/, runs native Combine (+ timings)
 pixi run extract-reference               # -> results/combine_reference.json (overlaid in the notebook)
+pixi run -e combine roofit-integrals     # -> results/roofit_integrals.json (numerical-integration reference)
 pixi run -e combine bench-combine-jax    # combine-jax on the same workspaces
 pixi run bench-jax                       # this implementation (CPU; `-e cuda` for GPU)
 pixi run -e combine export-hs3 && pixi run -e hs3 bench-pyhs3

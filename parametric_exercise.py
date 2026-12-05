@@ -31,7 +31,8 @@
 # Everything the exercise needs that is **not** in those packages is implemented in
 # section 0 of this notebook, in a few hackable lines each:
 #
-# 1. pdfs: an analytic-integral `Exponential`, `Chebychev`, `PowerLaw`, and `MultiPdf` (RooMultiPdf) — as paramore `BasePDF`s;
+# 1. pdfs: an analytic-integral `Exponential`, `Chebychev`, `MultiPdf` (RooMultiPdf), and `GenericPdf` (RooGenericPdf)
+#    normalised **numerically** with RooFit's own integrator, differentiable and vmappable — as paramore `BasePDF`s;
 # 2. an extended, *weighted* NLL (unbinned events or bin centres + counts, exactly like RooFit/Combine);
 # 3. glue between evermore parameters and everwillow fits where **fixing parameters is data**
 #    (a mask), so one compiled fit serves fits, scans, stat-only scans, impacts and toys, and all of them `vmap`;
@@ -54,6 +55,7 @@ import json
 import os
 import time
 from collections import namedtuple
+from functools import partial
 from pathlib import Path
 
 import jax
@@ -165,12 +167,11 @@ def in_sidebands(data):
 #   The `α → 0` limit is handled with the safe-`where` pattern, so gradients stay finite.
 # * `Chebychev`: `RooChebychev`, `1 + Σ cᵢ Tᵢ(x')` with `x'` the observable range mapped onto
 #   [-1, 1], analytic integral (`∫Tₙ = (Tₙ₊₁/(n+1) − Tₙ₋₁/(n−1))/2`).
-# * `PowerLaw`: the exercise's `RooGenericPdf("TMath::Power(@0,@1)")`. RooFit integrates it
-#   numerically; we use the closed form.
 # * `MultiPdf`: `RooMultiPdf`. The active pdf is chosen by an integer `index` that is **traced
 #   data**, not structure: changing it never recompiles, and `vmap` over it fits all alternatives
 #   at once. Its `penalty` is Combine's correction, `0.5 × (number of floating parameters)` of the
 #   active pdf, added to the NLL.
+# * `GenericPdf`: `RooGenericPdf`, any expression normalised numerically (below). The exercise's power law is one.
 
 # %%
 class Exponential(pm.Exponential):
@@ -220,26 +221,6 @@ class Chebychev(pm.BasePDF):
         return half_range * (self._primitive(self._t(upper)) - self._primitive(self._t(lower)))
 
 
-class PowerLaw(pm.BasePDF):
-    """x^p, analytic integral (RooGenericPdf("TMath::Power(@0,@1)") in the exercise)."""
-
-    def __init__(self, p, lower, upper):
-        self.p = jnp.asarray(p)
-        self.lower = jnp.asarray(lower)
-        self.upper = jnp.asarray(upper)
-
-    def unnormalized_prob(self, x):
-        return jnp.power(x, self.p)
-
-    def integrate(self, lower=None, upper=None):
-        lower = self.lower if lower is None else lower
-        upper = self.upper if upper is None else upper
-        q = self.p + 1.0
-        small = jnp.abs(q) < 1e-9
-        safe = jnp.where(small, 1.0, q)
-        return jnp.where(small, jnp.log(upper / lower), (upper**safe - lower**safe) / safe)
-
-
 class MultiPdf(pm.BasePDF):
     """RooMultiPdf: the pdf selected by a (traced) integer index, plus Combine's penalty."""
 
@@ -257,6 +238,206 @@ class MultiPdf(pm.BasePDF):
     @property
     def penalty(self):
         return self.correction * self.n_params[self.index]
+
+
+# %% [markdown]
+# #### Numerical integration
+#
+# `GenericPdf` is `RooGenericPdf`: any `jnp` expression `formula(x, params)` (`params` are RooFit's `@1, @2, …`),
+# normalised **numerically**, as RooFit normalises every pdf without an analytic integral. `romberg` is RooFit's
+# default integrator, `RooIntegrator1D`, step for step (combine-jax ports the same one): trapezoid refinements
+# that each halve the step, polynomial extrapolation of the last five estimates to zero step, and a stop once the
+# extrapolation's error is below 10⁻⁷ (absolute or relative), after at most 20 refinements.
+#
+# * **jit / vmap**: the refinements are a `lax.while_loop`; each evaluates its new points in fixed chunks of 8
+#   (masked), so all shapes are static whatever the number of points.
+# * **AD**: a loop that stops on a data-dependent condition cannot be reverse-differentiated, so `romberg` has a
+#   `custom_jvp` (as in combine-jax): forward-mode AD runs through the same loop, giving the exact derivative of
+#   the estimate at the refinement where it stopped (the stopping decision is piecewise constant), and the rule
+#   hands reverse mode that Jacobian; the limits get the Leibniz rule. Gradients, Hessians and their `vmap`s work
+#   as for any other pdf.
+#
+# The exercise's power law, `RooGenericPdf("TMath::Power(@0,@1)")`, is `GenericPdf(power_law, [pow_1], ...)`.
+
+# %%
+ROMBERG_EPS = 1e-7  # RooNumIntConfig: epsAbs = epsRel
+ROMBERG_STEPS = 20  # RooIntegrator1D: maxSteps
+ROMBERG_CHUNK = 8  # integrand points per vectorised chunk (smooth pdfs converge after 5–7 refinements, ≤ 32 points)
+ROMBERG_H = (1.0, 0.25, 0.0625, 0.015625, 0.00390625)  # relative h² of the last five refinements
+
+
+def _trapezoid(f, params, a, b, level, previous):
+    """RooFit's addTrapezoids: refinement 1 is one trapezoid, refinement n adds 2ⁿ⁻² midpoints to the previous."""
+    n = jnp.left_shift(1, jnp.maximum(level - 2, 0))
+    step = (b - a) / n
+
+    def chunk(i, total):
+        k = i * ROMBERG_CHUNK + jnp.arange(ROMBERG_CHUNK)
+        x = a + (jnp.minimum(k, n - 1) + 0.5) * step  # masked points stay inside [a, b], so their AD is finite
+        return total + jnp.sum(jnp.where(k < n, f(x, params), 0.0))
+
+    midpoints = jax.lax.fori_loop(0, (n + ROMBERG_CHUNK - 1) // ROMBERG_CHUNK, chunk, jnp.zeros(()))
+    return jnp.where(level == 1, 0.5 * (b - a) * (f(a, params) + f(b, params)), 0.5 * (previous + step * midpoints))
+
+
+def _extrapolate(s):
+    """RooFit's extrapolate: Neville's polynomial through the last five estimates at h = 0, and its last correction."""
+    c, d = list(s), list(s)
+    value, error = s[-1], 0.0
+    for m in range(1, 5):
+        for i in range(5 - m):
+            den = (c[i + 1] - d[i]) / (ROMBERG_H[i] - ROMBERG_H[i + m])
+            d[i], c[i] = ROMBERG_H[i + m] * den, ROMBERG_H[i] * den
+        error = d[4 - m]
+        value = value + error
+    return value, error
+
+
+def _refine(f, params, a, b, level, s):
+    """Slide the window of the last five estimates by one refinement."""
+    return jnp.concatenate([s[1:], _trapezoid(f, params, a, b, level, s[-1])[None]])
+
+
+def _romberg_adaptive(f, params, a, b):
+    """The integral, the number of refinements used and whether the extrapolation converged."""
+
+    def step(state):
+        level, s, _, _ = state
+        level = level + 1
+        s = _refine(f, params, a, b, level, s)
+        value, error = _extrapolate(s)
+        done = (level >= 5) & (jnp.abs(error) <= jnp.maximum(ROMBERG_EPS, ROMBERG_EPS * jnp.abs(value)))
+        return level, s, jnp.where(done, value, s[-1]), done  # not converged: the last trapezoid sum, like RooFit
+
+    init = (jnp.asarray(0), jnp.zeros(5), jnp.zeros(()), jnp.asarray(False))
+    level, _, value, done = jax.lax.while_loop(lambda st: (st[0] < ROMBERG_STEPS) & ~st[3], step, init)
+    return value, level, done
+
+
+@partial(jax.custom_jvp, nondiff_argnums=(0,))
+def romberg(f, params, lower, upper):
+    """∫ f(x, params) dx over [lower, upper] with RooFit's RooIntegrator1D. `f` must be a pure function of
+    (x, params): values it closes over are not differentiated."""
+    return _romberg_adaptive(f, params, lower, upper)[0]
+
+
+@romberg.defjvp
+def _romberg_jvp(f, primals, tangents):
+    params, lower, upper = primals
+    dparams, dlower, dupper = tangents
+
+    def estimate(p):
+        value = _romberg_adaptive(f, p, lower, upper)[0]
+        return value, value
+
+    # forward mode through the loop (one pass); only `jac @ dparams` is linear, so reverse mode works too
+    jac, value = jax.jacfwd(estimate, has_aux=True)(params)
+    return value, jac @ dparams + f(upper, params) * dupper - f(lower, params) * dlower
+
+
+class GenericPdf(pm.BasePDF):
+    """RooGenericPdf: `formula(x, params)`, any jnp expression, normalised numerically with `integrator`."""
+
+    def __init__(self, formula, params, lower, upper, integrator=romberg):
+        self.formula = formula
+        self.integrator = integrator
+        self.params = jnp.atleast_1d(jnp.asarray(params, dtype=float))
+        self.lower = jnp.asarray(lower)
+        self.upper = jnp.asarray(upper)
+
+    def unnormalized_prob(self, x):
+        return self.formula(x, self.params)
+
+    def integrate(self, lower=None, upper=None):
+        lower = self.lower if lower is None else lower
+        upper = self.upper if upper is None else upper
+        return self.integrator(self.formula, self.params, lower, upper)
+
+
+def power_law(x, p):
+    """The exercise's RooGenericPdf("TMath::Power(@0,@1)")."""
+    return jnp.power(x, p[0])
+
+
+# %% [markdown]
+# #### Numerical integration: RooFit's numbers, and the cost
+#
+# `romberg` against RooFit's own integrals of the power law (`benchmarks/roofit_integrals.py`, ROOT 6.40) and the
+# closed form; then gradient and Hessian of `log ∫` against the closed form; then the cost of the normalisation
+# plus its gradient, once and vmapped over 1000 exponents, for `romberg`, the closed form, paramore's default
+# (`BasePDF.integrate`: quadax's adaptive Gauss–Kronrod `quadgk`) and a fixed 32-node Gauss–Legendre rule
+# (fast, but without an error estimate).
+
+# %%
+roofit_integrals = json.loads(Path("results/roofit_integrals.json").read_text())
+
+
+def exact_power_integral(f, params, lower, upper):
+    """Closed form of ∫ x^p dx (p ≠ -1), with the integrators' signature."""
+    q = params[0] + 1.0
+    return (upper**q - lower**q) / q
+
+
+GL_X, GL_W = np.polynomial.legendre.leggauss(32)
+
+
+def gauss_legendre(f, params, lower, upper):
+    """Fixed 32-node Gauss–Legendre rule (no error estimate)."""
+    half = 0.5 * (upper - lower)
+    return half * jnp.sum(GL_W * f(lower + half * (GL_X + 1.0), params))
+
+
+def quadgk(f, params, lower, upper):
+    """paramore's default normalisation (quadax quadgk)."""
+    return pm.BasePDF.integrate(GenericPdf(f, params, lower, upper), lower, upper)
+
+
+print(f"RooFit {roofit_integrals['root']}: {roofit_integrals['integrator']}, eps {roofit_integrals['eps_rel']:g}")
+print(f"{'p':>10s}  {'range':12s} {'|romberg/RooFit - 1|':>21s} {'|RooFit/exact - 1|':>19s}")
+both = jax.jit(lambda p, a, b: (romberg(power_law, p, a, b), exact_power_integral(power_law, p, a, b)))
+for rec in roofit_integrals["integrals"]:
+    ours, exact = both(jnp.array([rec["p"]]), rec["lower"], rec["upper"])
+    rng = f"[{rec['lower']:.0f}, {rec['upper']:.0f}]"
+    print(f"{rec['p']:>10.6f}  {rng:12s} {abs(float(ours) / rec['integral'] - 1):>21.1e} {abs(rec['integral'] / float(exact) - 1):>19.1e}")
+
+
+def log_norm(p, integrator):
+    return jnp.log(GenericPdf(power_law, p, LO, HI, integrator).integrate())
+
+
+print(f"\n{'p':>10s}  {'Δ log∫':>8s} {'Δ d/dp':>8s} {'Δ d²/dp²':>8s}   (romberg vs closed form; derivatives of log∫ relative)")
+for p in (-9.0, -6.491257, -3.0, -0.5):
+    ours = [f(p, romberg) for f in (log_norm, jax.grad(log_norm), jax.hessian(log_norm))]
+    exact = [f(p, exact_power_integral) for f in (log_norm, jax.grad(log_norm), jax.hessian(log_norm))]
+    diffs = [abs(float(ours[0] - exact[0]))] + [abs(float(o) / float(e) - 1) for o, e in zip(ours[1:], exact[1:], strict=True)]
+    print(f"{p:>10.6f}  " + " ".join(f"{d:>8.0e}" for d in diffs))
+
+print(f"\n{'normalisation + gradient':34s} {'once':>9s} {'×1000 (vmap)':>13s} {'compile':>8s}")
+exponents = jnp.linspace(-7.0, -5.0, 1000)
+for name, integrator in {"closed form": exact_power_integral, "romberg (RooIntegrator1D)": romberg,
+                         "quadax quadgk (paramore default)": quadgk, "Gauss–Legendre, 32 nodes": gauss_legendre}.items():
+    once = jax.jit(jax.value_and_grad(lambda p, i=integrator: log_norm(p, i)))
+    batch = jax.jit(jax.vmap(jax.value_and_grad(lambda p, i=integrator: log_norm(p, i))))
+    t0 = time.perf_counter()
+    jax.block_until_ready((once(-6.5), batch(exponents)))
+    compile_s = time.perf_counter() - t0
+    _, t_once = timed(once, -6.5, n=1000)
+    _, t_batch = timed(batch, exponents, n=20)
+    print(f"{name:34s} {t_once * 1e6:>6.1f} µs {t_batch * 1e3:>10.2f} ms {compile_s:>7.2f} s")
+
+# %% [markdown]
+# `romberg` gives RooFit's integrals to the last bit (≤ 2×10⁻¹⁶), including where RooFit's own estimate is off the
+# exact integral, by 1.5×10⁻⁶ at the best-fit exponent (its extrapolation error estimate is optimistic there and stops
+# after 5 refinements). With `GenericPdf` the power law therefore has Combine's normalisation, not the exact one,
+# and its gradients and Hessians are exact derivatives of that normalisation.
+#
+# Cost: ≈ 1.4× the closed form per normalisation + gradient, 15× under `vmap` (tens of power evaluations instead of
+# one). paramore's default `quadgk` is 20× slower than `romberg` per call and ≈ 500× under `vmap`, where its adaptive
+# interval bookkeeping does not batch. Fits with the power law (parts 4–6) take 5–40% longer than with the closed
+# form; the part-6 2D scan, for example, 11.3 s instead of 9.5 s.
+#
+# RooFit itself has an analytic power law (`RooPowerSum`); the exercise writes it as a `RooGenericPdf` formula,
+# which RooFit can only integrate numerically.
 
 
 # %% [markdown]
@@ -1002,7 +1183,7 @@ BKG = {  # name: (parameter names, ranges, starting values, pdf builder)
     "exp": (["alpha"], [(-0.2, 0.0)], [-0.05], lambda v: Exponential(lambd=-v[0], lower=LO, upper=HI)),
     "poly": ([f"poly_{i}" for i in range(1, 5)], [(-4.0, 4.0)] * 4, [0.01] * 4,
              lambda v: Chebychev(jnp.stack(v), lower=LO, upper=HI)),
-    "pow": (["pow_1"], [(-10.0, -0.0001)], [-3.0], lambda v: PowerLaw(v[0], lower=LO, upper=HI)),
+    "pow": (["pow_1"], [(-10.0, -0.0001)], [-3.0], lambda v: GenericPdf(power_law, v, lower=LO, upper=HI)),
 }
 
 
@@ -1492,8 +1673,9 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 # (**this notebook**). Combine numbers are the wall time of the tutorial's command, of which ≈ 0.2 s is
 # process start-up. JAX numbers are the steady-state wall time of the compiled call, with the one-off
 # compilation in parentheses. *The JAX numbers were measured with optimistix's BFGS, before the default
-# minimiser became DFP (same results to the optimiser tolerance, 5–20% faster in a direct comparison); a full
-# re-benchmark is pending.*
+# minimiser became DFP (same results to the optimiser tolerance, 5–20% faster in a direct comparison), and with
+# a closed-form power-law integral, before it was normalised numerically like RooFit does (`romberg`; fits with
+# the power law, parts 4–6, 5–40% slower in one run); a full re-benchmark is pending.*
 #
 # | task (exercise part) | native Combine | combine-jax | this notebook |
 # |---|---|---|---|
@@ -1566,7 +1748,8 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 #
 # | piece | where it would live |
 # |---|---|
-# | analytic `Exponential.integrate`, `Chebychev`, `PowerLaw`, `MultiPdf` (traced index + penalty) | paramore |
+# | analytic `Exponential.integrate`, `Chebychev`, `MultiPdf` (traced index + penalty) | paramore |
+# | `GenericPdf` normalised with `romberg` (RooFit's `RooIntegrator1D`, jittable, `custom_jvp`) | paramore (`BasePDF.integrate`) |
 # | weighted / binned extended NLL (`extended_nll`, `shape_nll`) | paramore (`create_extended_nll`) |
 # | conditions as data (mask + values) for vmappable conditional fits | everwillow |
 # | `singles` (both profile crossings at once), vectorised impacts | everwillow (`uncertainty`) |

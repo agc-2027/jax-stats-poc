@@ -32,7 +32,9 @@ with that method. The stored `.ipynb` is executed with `"exact"`.
 3. Ran every command of the exercise with native Combine, with timings, and extracted the outputs to
    `results/combine_reference.json`; the notebook overlays them on its own results.
 4. Wrote the notebook. What the `ever*` packages lack is implemented in its section 0:
-   * PDFs (paramore `BasePDF`s): analytic `Exponential`, `Chebychev`, `PowerLaw`, `MultiPdf` (index = data, Combine's penalty);
+   * PDFs (paramore `BasePDF`s): analytic `Exponential`, `Chebychev`, `MultiPdf` (index = data, Combine's penalty),
+     `GenericPdf` (RooGenericPdf) normalised numerically by `romberg`, RooFit's `RooIntegrator1D` in JAX (jittable,
+     vmappable, `custom_jvp` for AD); the exercise's power law is one, as in the exercise's workspaces;
    * weighted/binned extended NLL;
    * evermore → everwillow glue (`Likelihood`) where fixing parameters is data (mask), so one compiled fit
      serves fits, scans, stat-only scans, impacts and toys, and everything `vmap`s;
@@ -88,7 +90,9 @@ with that method. The stored `.ipynb` is executed with `"exact"`.
 
 Steady-state wall time; one-off compilation in parentheses. The JAX numbers were measured with optimistix's
 BFGS; the default minimiser is now DFP (MIGRAD's variable-metric update), which in a direct comparison gave the
-same results to the optimiser tolerance and was 5–20% faster. A full re-benchmark is pending. Native Combine: wall time of the exercise's
+same results to the optimiser tolerance and was 5–20% faster. They also predate the numerically normalised power
+law, which makes the fits of parts 4–6 5–40% slower (part-6 2D scan 11.3 s instead of 9.5 s, one run). A full
+re-benchmark is pending. Native Combine: wall time of the exercise's
 command, ≈ 0.2 s of which is process start-up. combine-jax: its fit function with its CLI's options, one call
 per scan point. pyhs3: only the part-2 model exists in HS3 (see above); "best" = numba backend + iminuit.
 

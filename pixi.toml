@@ -69,6 +69,8 @@ build-workspaces = { cmd = "python benchmarks/build_workspaces.py", depends-on =
 bench-combine = { cmd = "python benchmarks/bench_combine.py", depends-on = ["build-workspaces"] }
 bench-combine-jax = { cmd = "python benchmarks/bench_combine_jax.py", env = { PYTHONPATH = "benchmarks/cjax_shim" }, depends-on = ["patch", "build-workspaces"] }
 export-hs3 = { cmd = "python benchmarks/export_hs3.py", depends-on = ["fetch-data"] }
+# RooFit's numerical integrals of the power law (reference for the notebook's `romberg`)
+roofit-integrals = "python benchmarks/roofit_integrals.py"
 
 # ---------------------------------------------------------------------------
 # `hs3` environment: pyhs3 (HS3 JSON -> PyTensor -> C / numba / JAX) for comparisons

@@ -31,6 +31,10 @@ def main() -> None:
     ref["singles_part1"] = tree("singles.MultiDimFit.mH125", ["r", "quantileExpected"])
     ref["scan_part1"] = tree("scan.MultiDimFit.mH125", ["r", "deltaNLL"])
     ref["bestfit_part1_binned"] = tree("bestfit.binned.MultiDimFit.mH125", ["r", "deltaNLL"])
+    gof_data, gof_toys = tree("goodnessOfFit_data.GoodnessOfFit.mH125", ["limit"]), tree(
+        "goodnessOfFit_toys.GoodnessOfFit.mH125.123456", ["limit"])
+    if gof_data and gof_toys:
+        ref["gof_part2"] = {"data": gof_data["limit"][0], "toys": gof_toys["limit"]}
     ref["scan_part1_asimov"] = tree("scan.asimov.MultiDimFit.mH125", ["r", "deltaNLL"])
     ref["bestfit_part3"] = tree(
         "bestfit.with_syst.MultiDimFit.mH125",
@@ -38,9 +42,10 @@ def main() -> None:
     )
     for name in ("scan.with_syst", "scan.with_syst.statonly_correct", "scan.with_syst.freezeTheory"):
         ref[name.replace(".", "_")] = tree(f"{name}.MultiDimFit.mH125", ["r", "deltaNLL"])
-    imp = WORK / "impacts_part3.json"
-    if imp.exists():
-        ref["impacts_part3"] = json.loads(imp.read_text())
+    for part in ("part3", "part6"):
+        imp = WORK / f"impacts_{part}.json"
+        if imp.exists():
+            ref[f"impacts_{part}"] = json.loads(imp.read_text())
     ref["bestfit_part5_envelope"] = tree("bestfit.part5.MultiDimFit.mH125", ["r", "deltaNLL", "pdfindex_Tag0"])
     ref["scan_part5_envelope"] = tree("scan.multidimfit.MultiDimFit.mH125", ["r", "deltaNLL", "pdfindex_Tag0"])
     ref["scan_part5_fix_exp"] = tree("scan.multidimfit.fix_exp.MultiDimFit.mH125", ["r", "deltaNLL", "pdfindex_Tag0"])

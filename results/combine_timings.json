@@ -301,7 +301,7 @@
     ]
   },
   "t2w_part1_binned": {
-    "seconds": 2.7932559170294553,
+    "seconds": 2.640936917043291,
     "status": "ok",
     "command": [
       "text2workspace.py",
@@ -310,7 +310,7 @@
     ]
   },
   "bestfit_part1_binned": {
-    "seconds": 0.41563745797611773,
+    "seconds": 0.4502801669295877,
     "status": "ok",
     "command": [
       "combine",
@@ -325,6 +325,51 @@
       "combine",
       "-M",
       "MultiDimFit"
+    ]
+  },
+  "gof_part2_data": {
+    "seconds": 0.45163979195058346,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "GoodnessOfFit"
+    ]
+  },
+  "gof_part2_toys": {
+    "seconds": 1.6959185829618946,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "GoodnessOfFit"
+    ]
+  },
+  "impacts_part6_initial": {
+    "seconds": 4.046420959057286,
+    "status": "ok",
+    "command": [
+      "combineTool.py",
+      "-M",
+      "Impacts"
+    ]
+  },
+  "impacts_part6_fits": {
+    "seconds": 60.88568700000178,
+    "status": "ok",
+    "command": [
+      "combineTool.py",
+      "-M",
+      "Impacts"
+    ]
+  },
+  "impacts_part6_collect": {
+    "seconds": 1.6964529589749873,
+    "status": "ok",
+    "command": [
+      "combineTool.py",
+      "-M",
+      "Impacts"
     ]
   }
 }

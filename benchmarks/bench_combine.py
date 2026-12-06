@@ -28,12 +28,19 @@ MH = "-m 125 --freezeParameters MH"
 def steps(ntoys: int) -> dict[str, list[tuple[str, str]]]:
     p3 = "--setParameterRanges r=0.5,2.5"
     disc = "--cminDefaultMinimizerStrategy 0"
+    imp6 = (f"combineTool.py -M Impacts -d datacard_part6_combined_multiSignalModel.root {MH} -n .impacts_part6_multiSignal "
+            f"--robustFit 1 {disc} -P r_ggH -P r_VBF")
     return {
         "part2": [
             ("t2w_part1", "text2workspace.py datacard_part1_with_norm.txt -m 125"),
-            # extension (not in the exercise): the same fit on the data in 320 bins
+            # the exercise's extensions: binned data (320 bins) and the saturated goodness-of-fit test on it
             ("t2w_part1_binned", "text2workspace.py datacard_part1_binned.txt -m 125"),
             ("bestfit_part1_binned", f"combine -M MultiDimFit datacard_part1_binned.root {MH} -n .bestfit.binned"),
+            ("gof_part2_data", f"combine -M GoodnessOfFit datacard_part1_binned.root --algo saturated {MH} -n .goodnessOfFit_data"),
+            (
+                "gof_part2_toys",
+                f"combine -M GoodnessOfFit datacard_part1_binned.root --algo saturated {MH} -n .goodnessOfFit_toys -t {ntoys}",
+            ),
             ("bestfit_part1", f"combine -M MultiDimFit datacard_part1_with_norm.root {MH} --saveWorkspace -n .bestfit"),
             ("singles_part1", f"combine -M MultiDimFit datacard_part1_with_norm.root {MH} -n .singles --algo singles"),
             (
@@ -147,6 +154,9 @@ def steps(ntoys: int) -> dict[str, list[tuple[str, str]]]:
                 f"combine -M MultiDimFit datacard_part6_combined_multiSignalModel.root {MH} -n .robustHesse.part6_multiSignalModel "
                 f"{disc} -P r_ggH -P r_VBF --setParameterRanges r_ggH=0.5,2.5:r_VBF=-1,2 --robustHesse 1 --robustHesseSave 1 --saveFitResult",
             ),
+            ("impacts_part6_initial", f"{imp6} --doInitialFit"),
+            ("impacts_part6_fits", f"{imp6} --doFits"),
+            ("impacts_part6_collect", f"{imp6} -o impacts_part6.json"),
         ],
     }
 

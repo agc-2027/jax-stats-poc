@@ -2,8 +2,8 @@
 
 A proof of concept that the CMS Combine
 [parametric-model exercise](https://cms-analysis.github.io/HiggsAnalysis-CombinedLimit/v11.1.0/tutorial2023/parametric_exercise/)
-(H→γγ: model building, fits and intervals, systematics and impacts, toys and bias studies,
-**discrete profiling** with `RooMultiPdf`, and a two-category multi-signal model with 1D/2D scans)
+(H→γγ: model building, fits and intervals, goodness of fit, systematics and impacts, toys and bias studies,
+**discrete profiling** with `RooMultiPdf`, and a two-category multi-signal model with 1D/2D scans and impacts)
 can be done entirely in JAX on top of evermore, paramore and everwillow, with every fit a pure, jittable function and
 every batch of fits a `vmap`.
 

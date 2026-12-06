@@ -36,7 +36,7 @@ def run_notebook() -> dict:
 
 # tasks whose result depends on DISCRETE_METHOD (stored as "<task>@<method>")
 DISCRETE_TASKS = {"envelope_bestfit_part5", "scan_part5_envelope", "bias_part5_envelope_1000", "envelope_bestfit_part6",
-                  "scan_part6_r_ggH", "scan_part6_r_VBF", "scan2d_part6", "hessian_part6"}
+                  "scan_part6_r_ggH", "scan_part6_r_VBF", "scan2d_part6", "hessian_part6", "impacts_part6"}
 
 
 def bench(fn, *args, repeat=5):
@@ -69,6 +69,8 @@ def main() -> None:
         "bestfit_part1_binned": (g["lik_p2"].fit, g["data_binned"]),
         "singles_part1": (g["singles_p2"], g["data_unbinned"], g["best_p2"]),
         "scan_part1": (g["scan_p2"], g["data_unbinned"], g["r_grid"], g["best_p2"]),
+        "gof_part2_data": (g["gof"], g["data_binned"]),
+        "gof_part2_toys_1000": (g["gof_toy_study"], jax.random.key(7)),
         "bestfit_part3": (g["lik_p3"].fit, g["data_unbinned"]),
         "scan_part3": (g["scan_p3"], g["data_unbinned"], g["r_grid3"], g["conds"]["total"], g["best_p3"]),
         "scan_part3_statonly": (g["scan_p3"], g["data_unbinned"], g["r_grid3"], g["conds"]["stat-only"], g["best_p3"]),
@@ -90,6 +92,7 @@ def main() -> None:
             g["data6"],
             g["best_p6"],
         ),
+        "impacts_part6": (g["impacts6"], g["data6"], g["best6"], g["sigmas6"]),
     }
     only = set(sys.argv[1].split(",")) if len(sys.argv) > 1 else None
     out = {

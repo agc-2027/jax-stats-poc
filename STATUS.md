@@ -54,12 +54,11 @@ with that method. The stored `.ipynb` is executed with `"exact"`.
 | part | status | agreement with native Combine |
 |---|---|---|
 | 1 model building | done (signal/MC fit with SumW2 errors, efficiency, sideband fit, binned vs unbinned) | dMH, σ, α to 10⁻⁴; our minima are lower (RooFit stops early with 10⁻⁸ weights) |
-| 2 fits, intervals, scans, Asimov | done | r = 1.5472, interval [1.3373, 1.7609] vs [1.3373, 1.7610], scan within 8·10⁻⁴ |
+| 2 fits, intervals, scans, Asimov, goodness of fit | done (incl. the binned and saturated goodness-of-fit extensions) | r = 1.5472, interval [1.3373, 1.7609] vs [1.3373, 1.7610], scan within 8·10⁻⁴; GoF q = 285.176 vs 285.175, toys p = 0.944 vs 0.940 |
 | 3 systematics, breakdown, impacts | done | total scan within 10⁻³; our minimum has the lower NLL (Combine's tolerance); impacts: same order and sizes as the exercise's plot; vs our Combine 11.1 run, its Δr are offset by ≈ +0.002 (its r̂ stops inside MIGRAD's tolerance) and its `alpha` interval has zero width |
 | 4 toys, bias study | done (3 fit functions × 1000 toys with singles) | consistent pulls (different toys) |
 | 5 discrete profiling | done (envelope, pdf index vs r, envelope toys) | exact envelope is *lower* than Combine's at the 2 lowest r points (see findings) |
-| 6 multi-signal, 2 categories | done (best fit, the three methods side by side, 1D scans, 2D scan, correlation) | scans/contours on top of Combine's; small shifts explained by RooFit's Tag1 signal fit |
-| GoF (part 2 extension), part-6 impacts | **not done** | – |
+| 6 multi-signal, 2 categories | done (best fit, the three methods side by side, 1D scans, 2D scan, correlation, impacts on both POIs) | scans/contours on top of Combine's; small shifts explained by RooFit's Tag1 signal fit; impacts: same parameters and rankings (Combine's `alpha_Tag1` interval has zero width) |
 | GPU / multi-GPU measurements | **not done** (no GPU here); code path exists (`benchmarks/bench_sharding.py`) | – |
 
 ## Findings worth knowing
@@ -102,7 +101,8 @@ per scan point. pyhs3: only the part-2 model exists in HS3 (see above); "best" =
 | part 2 best fit (unbinned, 3 parameters) | 0.47 s | 6.0 ms (1.7 s) | 6.1 ms numba · 8.2 ms JAX · 12.9 ms C (0.4–26 s) | **3.1 ms** (0.13 s) |
 | part 2 20-point scan | 0.50 s | 90 ms | 53 ms numba · 29 ms jaxify+optimistix+vmap | **23 ms** (0.26 s) |
 | part 2 68% interval (singles) | 0.44 s | – | – | **21 ms** (0.32 s) |
-| part 2 best fit, 320 bins* | 0.42 s | 0.9 ms (1.5 s) | – | **0.12 ms** (0.20 s) |
+| part 2 best fit, 320 bins | 0.45 s | 0.8 ms (2.3 s) | – | **0.12 ms** (0.20 s) |
+| part 2 goodness of fit: data / 1000 toys (generate + fit) | 0.45 s / 1.70 s | – | – | **0.15 ms / 0.67 s** (0.25 / 0.97 s) |
 | part 3 best fit (17 parameters) | 0.48 s | 11 ms (2.6 s) | not exportable | **5.2 ms** (0.38 s) |
 | part 3 20-point scan | 0.82 s | 171 ms (2.7 s) | not exportable | **51 ms** (0.87 s) |
 | part 3 impacts (16 parameters) | 21.5 s | – | – | **0.55 s** (1.4 s) |
@@ -113,6 +113,7 @@ per scan point. pyhs3: only the part-2 model exists in HS3 (see above); "best" =
 | part 6 best fit (2 cat. × 3 pdfs, 33 par.) | 0.51 s | – | – | **35 ms** (3.6 s) |
 | part 6 1D scans r_ggH / r_VBF | 0.98 / 1.06 s | – | – | **0.47 / 0.45 s** (2.8 s) |
 | part 6 2D scan, 29 × 29 | 16.5 s | – | – | **11.6 s** (4.9 s) |
+| part 6 impacts (21 parameters, 2 POIs) | 66.6 s | – | – | **3.6 s** (4.2 s) |
 
 The discrete-profiled rows use the exact method. By method (steady state; full + partial fits run):
 
@@ -125,11 +126,10 @@ The discrete-profiled rows use the exact method. By method (steady state; full +
 | 1D scans r_ggH / r_VBF (6) | 0.47 / 0.45 s (180 / 180) | 0.59 / 0.67 s (132 / 120) | 0.32 / 0.16 s (46 + 130 / 40 + 100) | 0.98 / 1.06 s |
 | 2D scan (6) | 11.6 s (7569) | 20.7 s (5417) | 10.6 s (1882 + 5205) | 16.5 s |
 
-\* Extensions of the exercise (not among its commands), run with native Combine and combine-jax on the same inputs
-(`bench_combine.py` steps `bestfit_part1_binned`, `bestfit_part5_envelope`; `bench_combine_jax.py part1_binned`).
-"–": combine-jax's own commands for singles, impacts and 2D grids run on Asimov data only, and it has
-no toy generation, post-fit snapshots (frozen-at-best-fit scans) or covariance output; part 6 was not tried; pyhs3 has no MultiPdf
-and the Combine models cannot be exported.
+\* Not a command of the exercise (part 5 only scans), run with native Combine and combine-jax on the same inputs
+(`bench_combine.py` step `bestfit_part5_envelope`). "–": combine-jax's own commands for singles, impacts and 2D grids
+run on Asimov data only, and it has no toy generation, goodness of fit, post-fit snapshots (frozen-at-best-fit
+scans) or covariance output; part 6 was not tried; pyhs3 has no MultiPdf and the Combine models cannot be exported.
 
 ## Why the 2D scan is only about as fast as Combine
 
@@ -176,5 +176,5 @@ GPU, where a batch of thousands of fits really runs in parallel.
 * Decide on the everwillow change (`UPSTREAM.md`) and the paramore/everwillow candidates.
 * GPU and multi-GPU timings (`pixi run -e cuda python benchmarks/bench_sharding.py`, `pixi run -e cuda bench-jax`).
 * Faster fits (Newton/trust-region), combination screening for the 2D envelope.
-* Not covered: goodness-of-fit (saturated) with toys, part-6 impacts, persistent compilation cache.
+* Not covered: persistent compilation cache.
 * Earlier session leftovers you may delete: `../combine-jax/.venv` (gitignored).

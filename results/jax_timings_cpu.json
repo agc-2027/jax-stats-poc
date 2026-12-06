@@ -6,7 +6,7 @@
     ],
     "jax": "0.12.1"
   },
-  "_notebook_seconds": 136.53806645900477,
+  "_notebook_seconds": 118.04238783405162,
   "bestfit_part1": {
     "compile": 0.13275354204233736,
     "steady": 0.0030884374864399433,
@@ -205,6 +205,21 @@
   "scan2d_part6@roofit": {
     "compile": 7.415563666028902,
     "steady": 20.685047541046515,
+    "repeat": 3
+  },
+  "gof_part2_data": {
+    "compile": 0.2507164169801399,
+    "steady": 0.0001547705032862723,
+    "repeat": 10
+  },
+  "gof_part2_toys_1000": {
+    "compile": 0.9698453749297187,
+    "steady": 0.6715277920011431,
+    "repeat": 3
+  },
+  "impacts_part6@exact": {
+    "compile": 4.219379625050351,
+    "steady": 3.615915499976836,
     "repeat": 3
   }
 }

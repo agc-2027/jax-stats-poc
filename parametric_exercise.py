@@ -18,8 +18,9 @@
 #
 # A proof of concept that reproduces CMS Combine's
 # [parametric-model exercise](https://cms-analysis.github.io/HiggsAnalysis-CombinedLimit/v11.1.0/tutorial2023/parametric_exercise/)
-# (H→γγ, parts 1–6: model building, fits, systematics, toys/bias studies,
-# **discrete profiling** and a multi-signal, two-category model) entirely in JAX,
+# (H→γγ, parts 1–6: model building, fits, systematics and impacts, toys/bias studies,
+# **discrete profiling** and a multi-signal, two-category model with impacts, plus the exercise's extensions:
+# binned fits, Asimov scans and the saturated goodness-of-fit test) entirely in JAX,
 # with the `ever*` stack:
 #
 # | package | provides |
@@ -611,16 +612,18 @@ class Likelihood:
         free, h = self.hessian(data, fit, cond, exclude)
         return free, jnp.linalg.inv(h)
 
-    def crossings(self, data, best, onehot, sigma, cond=None, iterations=5):
+    def crossings(self, data, best, onehot, sigma, cond=None, iterations=5, fit=None):
         """Both crossings 2ΔNLL = 1 of the profile likelihood of the parameter picked by `onehot`, found together
         (vmap over the two sides) by iterating the parabola through the minimum and the last point, starting at
-        ±`sigma`: one conditional fit per side and iteration. Returns (lower, upper, fits at the crossings)."""
+        ±`sigma`: one conditional fit per side and iteration. `fit(data, cond, init) -> Fit` defaults to `self.fit`
+        (pass e.g. a discrete-profiled fit). Returns (lower, upper, fits at the crossings)."""
+        fit = self.fit if fit is None else fit
         x0 = jnp.sum(jnp.where(onehot, jnp.array([best.values[n] for n in self.names]), 0.0))
         side = jnp.array([-1.0, 1.0])
 
         def step(s, _):
             x = x0 + side * s
-            fits = jax.vmap(lambda v: self.fit(data, self.fix_selected(cond, onehot, v), best.state))(x)
+            fits = jax.vmap(lambda v: fit(data, self.fix_selected(cond, onehot, v), best.state))(x)
             q = jnp.maximum(2.0 * (fits.nll - best.nll), 1e-12)
             return jnp.abs(x - x0) / jnp.sqrt(q), fits
 
@@ -641,17 +644,22 @@ class Likelihood:
         lo, hi, _ = self.crossings(data, best, self.onehot(poi), sigma, cond, iterations)
         return lo, hi
 
-    def impacts(self, data, best, poi, names, cond=None, iterations=5):
+    def impacts(self, data, best, pois, names, cond=None, iterations=5, fit=None, sigmas=None):
         """Combine's impacts (`--robustFit 1`): for every parameter θ in `names`, its ±1σ profile crossings and the
-        value of `poi` in the fits with θ fixed there. One vmap over the parameters (which one is fixed is data).
-        Returns (θ at the crossings, poi there), each of shape (len(names), 2)."""
+        values of the POIs in the fits with θ fixed there. One vmap over the parameters (which one is fixed is data).
+        `pois` is a name or a list of names; `fit` as in `crossings`; `sigmas` are the starting steps (default: the
+        Hessian uncertainties). Returns θ at the crossings, shape (len(names), 2), and the POI values there (one
+        such array, or a dict of them for a list of POIs)."""
+        poi_list = [pois] if isinstance(pois, str) else list(pois)
 
         def one(onehot, sigma):
-            lo, hi, fits = self.crossings(data, best, onehot, sigma, cond, iterations)
-            return jnp.stack([lo, hi]), fits.values[poi]
+            lo, hi, fits = self.crossings(data, best, onehot, sigma, cond, iterations, fit)
+            return jnp.stack([lo, hi]), {p: fits.values[p] for p in poi_list}
 
         onehots = jnp.stack([self.onehot(n) for n in names])
-        return jax.vmap(one)(onehots, self.sigmas(data, best, names, cond))
+        sigmas = self.sigmas(data, best, names, cond) if sigmas is None else sigmas
+        theta, values = jax.vmap(one)(onehots, sigmas)
+        return theta, (values[pois] if isinstance(pois, str) else values)
 
 
 def crossings(x, y, level=1.0):
@@ -1011,12 +1019,12 @@ plt.show()
 
 # %% [markdown]
 # ### Extensions: binned fit and expected (Asimov) scan
-# Binning the data in 320 bins (0.25 GeV) gives the same result as the unbinned fit: the NLL is
-# the same function evaluated at bin centres with counts as weights. The Asimov dataset is the
+# The exercise's "unbinned vs binned" extension: the data in 320 bins (0.25 GeV) give the same result as the
+# unbinned fit, since the NLL is the same function evaluated at bin centres with counts as weights. Native
+# Combine runs it on the exercise's binned workspace (`datacard_part1_binned.txt`, the card of the
+# goodness-of-fit extension below, written by `benchmarks/build_workspaces.py`). The Asimov dataset is the
 # expected bin content at $r=1$ (no statistical fluctuations). Combine generates its own Asimov
 # binning for unbinned models, so the expected curve agrees with Combine's only up to binning effects.
-# The binned fit is an extension of the exercise; native Combine runs it on the same 320 bins
-# (`datacard_part1_binned.txt`, written by `benchmarks/build_workspaces.py`).
 
 # %%
 data_binned = binned(data_unbinned)
@@ -1032,6 +1040,82 @@ r_grid_asimov = grid(0.5, 1.5, 20)
 fits = scan_p2(data_asimov, r_grid_asimov, best_asimov)
 plot_scans([(r_grid_asimov, 2 * (fits.nll - best_asimov.nll), "expected (Asimov, r = 1)")], ref_keys=["scan_part1_asimov"])
 plt.show()
+
+# %% [markdown]
+# ### Extension: goodness-of-fit test (saturated)
+# Combine's `GoodnessOfFit --algo saturated` on the exercise's binned datacard (`datacard_part1_binned.txt`:
+# the 320-bin data plus one `lumi_13TeV` lnN nuisance, which Combine's method needs). The statistic is
+# $q = 2\,[\mathrm{NLL}(\hat\theta) - \mathrm{NLL}_\mathrm{sat}]$: the saturated model predicts the observed count
+# in every bin (Combine: the data histogram as a pdf, normalised to the observed total). Both carry the same
+# constraint terms, which vanish for the saturated model (its nuisances sit at their prior means). The
+# distribution of $q$ comes from Combine's default toys (`-t 1000`: background only, i.e. `--expectSignal 0`,
+# nuisances drawn from their priors), each fitted like the data: generation and fits are one jitted program.
+
+# %%
+N_TOYS = 1000
+params_gof = params_p2 | {"lumi_13TeV": nuisance()}
+
+
+def model_gof(p):
+    (sig, bkg), (n_sig, n_bkg) = model_p2(p)
+    return [sig, bkg], [scaled(lnN(p, {"lumi_13TeV": 1.01}), n_sig), n_bkg]
+
+
+lik_gof = Likelihood(lambda p, d: extended_nll(*model_gof(p), d) + constraint_nll(p), params_gof)
+
+
+def saturated_nll(data, width=(HI - LO) / NBINS):
+    """NLL of the saturated model of a binned dataset, in `extended_nll`'s convention (density × total at the
+    bin centres): the density in a bin is its count / width."""
+    n = data["w"]
+    return jnp.sum(n) - jnp.sum(jnp.where(n > 0, n * jnp.log(jnp.where(n > 0, n, 1.0) / width), 0.0))
+
+
+def gof_saturated(lik, data):
+    """Saturated goodness-of-fit statistic: 2 (NLL at the best fit − NLL of the saturated model)."""
+    best = lik.fit(data)
+    return 2.0 * (best.nll - saturated_nll(data)), best.success
+
+
+gof = jax.jit(lambda d: gof_saturated(lik_gof, d))
+
+
+@jax.jit
+def gof_toy_study(key):
+    """Combine's `GoodnessOfFit -t N`: background-only toys with randomised nuisances, each fitted."""
+    toys = generate_toys(key, model_gof, with_values(params_gof, {"r": 0.0}), N_TOYS)
+    return jax.vmap(lambda d: gof_saturated(lik_gof, d))(toys)
+
+
+(q_obs, _), t_obs = timed(gof, data_binned)
+(q_toys, ok), t_toys = timed(gof_toy_study, jax.random.key(7), n=1)
+q_toys = np.asarray(q_toys)[np.asarray(ok)]
+p_value = float(np.mean(q_toys >= float(q_obs)))
+ref_gof = combine_ref.get("gof_part2")
+print(f"data: q = {float(q_obs):.3f}  ({t_obs * 1e3:.1f} ms)   [Combine: {ref_gof['data'] if ref_gof else '-'}]")
+print(f"{N_TOYS} toys (generate + fit) in {t_toys:.2f} s, {len(q_toys)} converged: mean q = {q_toys.mean():.1f}, "
+      f"p-value = {p_value:.3f}")
+
+fig, ax = plt.subplots()
+bins = np.linspace(np.percentile(q_toys, 0.1) - 10, np.percentile(q_toys, 99.9) + 10, 41)
+ax.hist(q_toys, bins, histtype="step", lw=2, color="C0", label=f"toys (JAX): p = {p_value:.3f}")
+ax.axvline(float(q_obs), color="C3", lw=2, label=f"data (JAX): q = {float(q_obs):.1f}")
+if ref_gof:
+    ct = np.asarray(ref_gof["toys"])
+    p_c = float(np.mean(ct >= ref_gof["data"]))
+    print(f"Combine: {len(ct)} toys, mean q = {ct.mean():.1f}, p-value = {p_c:.3f}")
+    ax.hist(ct, bins, histtype="step", lw=2, ls="--", color="k", label=f"toys (native Combine): p = {p_c:.3f}")
+    ax.axvline(ref_gof["data"], color="k", ls=":", lw=2, label=f"data (native Combine): q = {ref_gof['data']:.1f}")
+ax.set(xlabel="saturated test statistic $q$", ylabel="toys")
+ax.legend(fontsize=13)
+plt.show()
+
+# %% [markdown]
+# The statistic of the data agrees with Combine's to 10⁻³ (285.176 vs 285.175) and the toy distributions agree
+# (different toys): p ≈ 0.94, so the exponential background describes the binned data well. The toys' mean is ≈ 325
+# rather than the 317 of a χ² with 320 − 3 degrees of freedom: with a few events per bin at high mass the
+# asymptotic χ² does not hold, which is why the distribution is taken from toys. Combine needs 1.7 s for its 1000
+# toys (small binned fits are fast in RooFit too); here the generation and all 1000 fits are one compiled program.
 
 # %% [markdown]
 # ## Part 3: systematic uncertainties
@@ -1152,21 +1236,31 @@ impacts = jax.jit(lambda d, b: lik_p3.impacts(d, b, "r", impact_names))
 (theta, r_at), t = timed(impacts, data_unbinned, best_p3, n=2)
 print(f"impacts of {len(impact_names)} parameters: {t * 1e3:.0f} ms")
 
+def plot_impacts(ax, names, values, best, poi="r", ref=None, aliases=None):
+    """Impact plot: Δpoi with θ fixed at its −1σ (blue) and +1σ (red) crossings, ranked like `plotImpacts.py` (by
+    the larger |Δpoi|); native Combine's impacts (`ref`: its json `params` by name; `aliases`: our name -> Combine's)
+    as markers."""
+    delta = np.asarray(values) - float(best)
+    order = np.argsort(-np.max(np.abs(delta), axis=1))
+    ref, aliases, labelled = ref or {}, aliases or {}, False
+    y = np.arange(len(order))[::-1]
+    for k, i in enumerate(order):
+        ax.barh(y[k], delta[i, 1], color="C3", alpha=0.6, label=r"$+1\sigma$" if k == 0 else None)
+        ax.barh(y[k], delta[i, 0], color="C0", alpha=0.6, label=r"$-1\sigma$" if k == 0 else None)
+        rr = ref.get(aliases.get(names[i], names[i]), {}).get(poi)
+        if rr:
+            ax.plot([rr[2] - rr[1], rr[0] - rr[1]], [y[k], y[k]], "k|", ms=12, label=None if labelled else "native Combine")
+            labelled = True
+    ax.set_yticks(y, [names[i] for i in order], fontsize=12)
+    sub = poi.partition("_")[2]
+    ax.set_xlabel(rf"$\Delta r_{{\mathrm{{{sub}}}}}$" if sub else r"$\Delta r$")
+    ax.legend(fontsize=13)
+    return ax
+
+
 ref_imp = {p["name"]: p for p in combine_ref.get("impacts_part3", {}).get("params", [])}
-ref_imp["bkg_norm"] = ref_imp.get("shapeBkg_bkg_mass_Tag0__norm")  # Combine's name for the background yield
-order = np.argsort(-np.max(np.abs(np.asarray(r_at) - float(r0)), axis=1))  # plotImpacts.py: max(|Δr⁻|, |Δr⁺|)
 fig, ax = plt.subplots(figsize=(9, 9))
-y = np.arange(len(order))[::-1]
-for k, i in enumerate(order):
-    n = impact_names[i]
-    ax.barh(y[k], r_at[i, 1] - r0, color="C3", alpha=0.6, label=r"$+1\sigma$" if k == 0 else None)
-    ax.barh(y[k], r_at[i, 0] - r0, color="C0", alpha=0.6, label=r"$-1\sigma$" if k == 0 else None)
-    if ref_imp.get(n):
-        rr = ref_imp[n]["r"]
-        ax.plot([rr[2] - rr[1], rr[0] - rr[1]], [y[k], y[k]], "k|", ms=12, label="native Combine" if k == 0 else None)
-ax.set_yticks(y, [impact_names[i] for i in order], fontsize=12)
-ax.set_xlabel(r"$\Delta r$")
-ax.legend(fontsize=13)
+plot_impacts(ax, impact_names, r_at, r0, "r", ref_imp, {"bkg_norm": "shapeBkg_bkg_mass_Tag0__norm"})
 plt.show()
 
 # %% [markdown]
@@ -1270,7 +1364,6 @@ for k, lik in liks_p4.items():
 # `singles` gives the asymmetric uncertainty of each toy for the pull $(r_{truth} - r_{fit})/\sigma_{fit}$.
 
 # %%
-N_TOYS = 1000
 truth = "exp"
 toys = generate_toys(jax.random.key(123456), models_p4[truth], liks_p4[truth].params, N_TOYS)
 print(f"{N_TOYS} toys: mean total count = {float(toys['w'].sum(axis=1).mean()):.1f}")
@@ -1650,6 +1743,60 @@ ref_c = ref_corr["values"][ref_corr["labels"].index("r_ggH")][ref_corr["labels"]
 print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]")
 
 # %% [markdown]
+# ### Impacts
+# The part-3 procedure for both POIs at once (the exercise's `-P r_ggH -P r_VBF --robustFit 1`), with every fit
+# discrete-profiled (`fit_discrete_p6` with `DISCRETE_METHOD`): fixing a parameter at ±1σ may change the chosen
+# background functions. As in Combine, the parameters of the functions not chosen at the best fit do not take
+# part (they do not enter the likelihood there), which leaves 21 parameters. `Likelihood.impacts` takes the
+# discrete-profiled fit as its `fit` and the Hessian uncertainties of the active parameters as starting steps;
+# both POIs are read from the same fits. One vmap: 21 parameters × 2 sides × 5 iterations, each fit profiling
+# the 9 function combinations.
+
+# %%
+POIS6 = ["r_ggH", "r_VBF"]
+impact_names6 = [n for n in names6 if n not in POIS6]  # the parameters of the covariance above (active ones)
+sigmas6 = jnp.sqrt(jnp.diag(cov6))[jnp.array([names6.index(n) for n in impact_names6])]
+
+
+@jax.jit
+def impacts6(data, start, sigmas):
+    def profiled(d, cond, init):
+        return fit_discrete_p6(d, cond, start).fit
+
+    return lik_p6.impacts(data, start.fit, POIS6, impact_names6, fit=profiled, sigmas=sigmas)
+
+
+(theta6, poi_at6), t = timed(impacts6, data6, best6, sigmas6, n=1)
+print(f"impacts of {len(impact_names6)} parameters on r_ggH and r_VBF ({DISCRETE_METHOD}): {t:.2f} s")
+
+ref_imp6 = {p["name"]: p for p in combine_ref.get("impacts_part6", {}).get("params", [])}
+aliases6 = {f"bkg_norm_{c}": f"shapeBkg_bkg_mass_ch{i + 1}__norm" for i, c in enumerate(CATS)}  # combineCards names
+for poi in POIS6:
+    delta = np.asarray(poi_at6[poi]) - float(best_p6.values[poi])
+    top = np.argsort(-np.max(np.abs(delta), axis=1))[:5]
+    print(f"{poi} top 5 (Δ at −1σ / +1σ): " + ", ".join(f"{impact_names6[i]} {delta[i, 0]:+.3f}/{delta[i, 1]:+.3f}" for i in top))
+    if ref_imp6:
+        rr = [ref_imp6[aliases6.get(impact_names6[i], impact_names6[i])][poi] for i in top]
+        print("   [Combine, same parameters: " + ", ".join(f"{r[0] - r[1]:+.3f}/{r[2] - r[1]:+.3f}" for r in rr) + "]")
+
+fig, axes = plt.subplots(1, 2, figsize=(18, 11))
+for ax, poi in zip(axes, POIS6, strict=True):
+    plot_impacts(ax, impact_names6, poi_at6[poi], best_p6.values[poi], poi, ref_imp6, aliases6)
+plt.tight_layout()
+plt.show()
+
+# %% [markdown]
+# The rankings answer the exercise's question. `r_ggH` is limited by the ggH yield uncertainties (jet energy scale,
+# photon ID, QCD scale) and by the background normalisation of Tag0, where most ggH events are. `r_VBF` is limited by
+# the background normalisation of Tag1, the VBF-enriched category, by the jet energy scale (κ up to 0.84/1.16 for
+# VBF) and by the parton shower. The theory uncertainties of one process barely move the other POI.
+#
+# Native Combine (markers) agrees to ≈ 0.002 on every highly ranked impact: the same offsets as in part 3 (its r̂
+# stops within MIGRAD's tolerance) plus RooFit's Tag1 signal width. Its crossing search again returns a zero-width
+# interval for one unconstrained background slope (`alpha_Tag1`). `combineTool.py` runs one Combine process per
+# parameter (66.6 s); here the 21 parameters, both sides and all their discrete-profiled fits are one program (3.6 s).
+
+# %% [markdown]
 # ## Scaling to many devices
 #
 # Every batched workload above (toys, envelope toys, scans) is a `vmap` over a leading batch axis, so
@@ -1695,9 +1842,11 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 # | task (exercise part) | native Combine | combine-jax | this notebook |
 # |---|---|---|---|
 # | best fit, unbinned 10k events (2) | 0.47 s | 6.0 ms (1.7 s) | **3.1 ms** (0.13 s) |
-# | same, 320 bins (2)* | 0.42 s | 0.9 ms (1.5 s) | **0.12 ms** (0.20 s) |
+# | same, 320 bins (2) | 0.45 s | 0.8 ms (2.3 s) | **0.12 ms** (0.20 s) |
 # | 68% interval, `--algo singles` (2) | 0.44 s | – | **21 ms** (0.32 s) |
 # | 20-point scan (2) | 0.50 s | 90 ms (1.5 s) | **23 ms** (0.26 s) |
+# | goodness of fit (saturated), data (2) | 0.45 s | – | **0.15 ms** (0.25 s) |
+# | goodness of fit, 1000 toys: generate + fit (2) | 1.70 s | – | **0.67 s** (0.97 s) |
 # | best fit with 14 nuisances (3) | 0.48 s | 11 ms (2.6 s) | **5.2 ms** (0.38 s) |
 # | 20-point scan with systematics (3) | 0.82 s | 171 ms (2.7 s) | **51 ms** (0.87 s) |
 # | stat-only scan, frozen at best fit (3) | 0.48 s | – | **30 ms** (0.94 s) |
@@ -1711,10 +1860,11 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 # | profiled 1D scans r_ggH / r_VBF (6) | 0.98 / 1.06 s | – | **0.47 / 0.45 s** (2.8 s) |
 # | 2D scan, 29 × 29 points (6) | 16.5 s | – | **11.6 s** (4.9 s) |
 # | covariance (`--robustHesse` / AD Hessian) (6) | 0.55 s | – | **0.4 ms** (1.4 s) |
+# | impacts of 21 parameters on r_ggH and r_VBF (6) | 66.6 s | – | **3.6 s** (4.2 s) |
 #
-# \* Extensions of the exercise, run with native Combine and combine-jax on the same inputs and options
-# (`bench_combine.py`, steps `bestfit_part1_binned` and `bestfit_part5_envelope`). "–" for combine-jax: its own
-# commands for singles, impacts and 2D grids run on Asimov data only, and it has no toy generation, post-fit
+# \* Not a command of the exercise (part 5 only scans), run with native Combine and combine-jax on the same inputs
+# and options (`bench_combine.py`, step `bestfit_part5_envelope`). "–" for combine-jax: its own commands for
+# singles, impacts and 2D grids run on Asimov data only, and it has no toy generation, goodness of fit, post-fit
 # snapshots (frozen-at-best-fit scans) or covariance output; part 6 was not tried.
 #
 # The discrete-profiled rows above use `DISCRETE_METHOD = "exact"`. The same tasks with the three methods
@@ -1758,7 +1908,8 @@ print(f"corr(r_ggH, r_VBF) = {float(corr):.3f}   [Combine robustHesse: {ref_c}]"
 # * The model is tiny (≤ 33 parameters, 10k events or 640 bins) and Combine is fast: a fit is a few ms in
 #   either implementation, and a Combine command is dominated by process start-up and I/O.
 # * The gains are in *batched* work, because a batch is one compiled program instead of a loop over fits or
-#   processes: impacts 39×, toy fits 4.5×, discrete-profiled toys 3.7×, single-category scans 6–22×. The part-6
+#   processes: impacts 39× (part 3) and 18× (part 6), toy fits 4.5×, goodness-of-fit toys 2.5×, discrete-profiled
+#   toys 3.7×, single-category scans 6–22×. The part-6
 #   scans gain least (1D 2×, 2D 1.4×): 33 parameters and up to 9 fits per point, and on a CPU a batch of fits runs
 #   no faster than the fits one by one (one fit: 1.4 ms; 7569 one by one ≈ 10.4 s; batched 11.6 s), since every
 #   batch waits for its slowest fit.

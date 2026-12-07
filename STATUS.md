@@ -217,6 +217,10 @@ GPU, where a batch of thousands of fits really runs in parallel.
 ## Open items / next steps
 
 * Decide on the everwillow change (`UPSTREAM.md`) and the paramore/everwillow candidates.
+* Binned likelihood: exact bin integrals instead of the bin-centre density (iminuit's default, zfit; RooFit's
+  `IntegrateBins`), keeping Combine's bin-centre convention as an option for closure tests. Measured on the part-2
+  binned model: r moves by +5.8·10⁻⁴ (0.3% of σ), the goodness-of-fit q from 285.176 to 285.042 (Combine: 285.175,
+  i.e. Combine uses bin centres).
 * GPU and multi-GPU timings (`pixi run -e cuda python benchmarks/bench_sharding.py`, `pixi run -e cuda bench-jax`);
   the framework notebook's CPU scaling was measured with 1 and 8 devices only (2 and 4: original notebook).
 * Faster fits (Newton/trust-region), combination screening for the 2D envelope.

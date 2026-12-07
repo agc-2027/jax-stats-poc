@@ -9,3 +9,6 @@ benchmarks/cjax_shim/cms_combine/_lib/
 !results/*.log
 combine_logger.out
 .DS_Store
+
+# personal notes
+notes/

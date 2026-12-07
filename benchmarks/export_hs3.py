@@ -26,8 +26,13 @@ def main() -> None:
     f = ROOT.TFile(str(HERE / "data" / "data_part1.root"))
     mass = ROOT.RooRealVar("CMS_hgg_mass", "CMS_hgg_mass", 125, 100, 180)
     weight = ROOT.RooRealVar("weight", "weight", 0, 0, 1)
-    data = ROOT.RooDataSet("data_obs", "data_obs", ROOT.RooArgSet(mass, weight),
-                           ROOT.RooFit.Import(f.Get("data_Tag0")), ROOT.RooFit.WeightVar("weight"))
+    data = ROOT.RooDataSet(
+        "data_obs",
+        "data_obs",
+        ROOT.RooArgSet(mass, weight),
+        ROOT.RooFit.Import(f.Get("data_Tag0")),
+        ROOT.RooFit.WeightVar("weight"),
+    )
     mean = ROOT.RooRealVar("mean", "mean", 125.0 + DMH)
     sigma = ROOT.RooRealVar("sigma", "sigma", SIGMA)
     mean.setConstant(True)
@@ -53,8 +58,9 @@ def main() -> None:
     getattr(w, "import")(mc)
 
     # RooFit's own best fit as the reference
-    res = w.pdf("model").fitTo(w.data("data_obs"), ROOT.RooFit.Save(), ROOT.RooFit.PrintLevel(-1),
-                               ROOT.RooFit.Extended(True))
+    res = w.pdf("model").fitTo(
+        w.data("data_obs"), ROOT.RooFit.Save(), ROOT.RooFit.PrintLevel(-1), ROOT.RooFit.Extended(True)
+    )
     print(f"RooFit: r = {w.var('r').getVal():.5f}, alpha = {w.var('alpha').getVal():.6f}, status {res.status()}")
     for v, x in [("r", 1.0), ("alpha", -0.050599), ("bkg_norm", 10000.0)]:
         w.var(v).setVal(x)

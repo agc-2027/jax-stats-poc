@@ -39,8 +39,26 @@ def import_model(name: str) -> tuple[Path, float]:
     if out.exists():
         return out, float("nan")
     out.parent.mkdir(exist_ok=True)
-    cmd = ["combine-jax", "import", ws, "--data", "data_obs", "--analysis", "synthetic", "--dataset-kind",
-           "observed", "--poi", "r", "--freeze", "MH", "--mass", "125", "-o", str(out), *extra]
+    cmd = [
+        "combine-jax",
+        "import",
+        ws,
+        "--data",
+        "data_obs",
+        "--analysis",
+        "synthetic",
+        "--dataset-kind",
+        "observed",
+        "--poi",
+        "r",
+        "--freeze",
+        "MH",
+        "--mass",
+        "125",
+        "-o",
+        str(out),
+        *extra,
+    ]
     env = os.environ | {"PYTHONPATH": str(SHIM)}
     t0 = time.perf_counter()
     subprocess.run(cmd, cwd=WORK, env=env, check=True, capture_output=True)
@@ -59,19 +77,30 @@ def bench_model(path: Path, scan_range, npoints=20, repeat=5) -> dict:
     model = TensorBundle.load(path)
     info = model_parameter_info(model)
     names = info.metadata["names"]
-    options = dict(return_matrices=False, inverse_update_block_size=128, max_iterations=10000,
-                   stopping_criterion="edm", edm_tolerance=1e-4, edm_validation="directional", gradient_tolerance=1e-7)
+    options = {
+        "return_matrices": False,
+        "inverse_update_block_size": 128,
+        "max_iterations": 10000,
+        "stopping_criterion": "edm",
+        "edm_tolerance": 1e-4,
+        "edm_validation": "directional",
+        "gradient_tolerance": 1e-7,
+    }
     profiled = bool(model.metadata.get("discrete_profile"))
     if profiled:
         from combine_jax.tensor.discrete_fit import make_discrete_fit_function
 
-        function = make_discrete_fit_function(model, _full_function=make_model_function(model, binned_gradient="structural"),
-                                              **options)
+        function = make_discrete_fit_function(
+            model, _full_function=make_model_function(model, binned_gradient="structural"), **options
+        )
         union = model.arrays["discrete_profile__parameter_union"].copy()
     else:
-        function = make_fit_function(make_model_function(model, binned_gradient="structural"), covariance=False,
-                                     edm_curvature_function=make_model_function(model, binned_gradient="structural_sequential"),
-                                     **options)
+        function = make_fit_function(
+            make_model_function(model, binned_gradient="structural"),
+            covariance=False,
+            edm_curvature_function=make_model_function(model, binned_gradient="structural_sequential"),
+            **options,
+        )
     arrays = jax.device_put({n: a for n, a in model.arrays.items() if not n.startswith("parameter_info__")})
     point = info.arrays["initial"].copy()
     fixed = {"MH": float(point[names.index("MH")])} if "MH" in names else {}
@@ -81,7 +110,9 @@ def bench_model(path: Path, scan_range, npoints=20, repeat=5) -> dict:
         c = fit_coordinates(info, initial=start, fixed=fix)
         out = [jax.device_put({n: c[n] for n in COORDINATE_FIELDS})]
         if profiled:
-            short = fit_coordinates(info, initial=start, fixed={**{n: float(start[i]) for i, n in enumerate(names) if not union[i]}, **fix})
+            short = fit_coordinates(
+                info, initial=start, fixed={**{n: float(start[i]) for i, n in enumerate(names) if not union[i]}, **fix}
+            )
             out.append(jax.device_put({n: short[n] for n in COORDINATE_FIELDS}))
         return [*out, arrays]
 
@@ -122,14 +153,17 @@ def bench_model(path: Path, scan_range, npoints=20, repeat=5) -> dict:
 def main() -> None:
     results = HERE / "results" / "combine_jax_timings.json"
     out = json.loads(results.read_text()) if results.exists() else {}
-    for name in (sys.argv[1].split(",") if len(sys.argv) > 1 else MODELS):
+    for name in sys.argv[1].split(",") if len(sys.argv) > 1 else MODELS:
         path, t_import = import_model(name)
         res = bench_model(path, MODELS[name][2])
         res["import_seconds"] = t_import
         out[name] = res
-        print(f"{name}: r = {res['r']:.4f} status {res['status']}  bestfit {res['bestfit']['steady'] * 1e3:.1f} ms "
-              f"(first {res['bestfit']['first_call']:.2f} s)  scan20 {res['scan20']['steady'] * 1e3:.1f} ms "
-              f"(first {res['scan20']['first_call']:.2f} s)", flush=True)
+        print(
+            f"{name}: r = {res['r']:.4f} status {res['status']}  bestfit {res['bestfit']['steady'] * 1e3:.1f} ms "
+            f"(first {res['bestfit']['first_call']:.2f} s)  scan20 {res['scan20']['steady'] * 1e3:.1f} ms "
+            f"(first {res['scan20']['first_call']:.2f} s)",
+            flush=True,
+        )
     results.write_text(json.dumps(out, indent=2))
     print(f"wrote {results}")
 

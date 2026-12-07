@@ -21,7 +21,8 @@ def tree(name: str, branches: list[str]) -> dict[str, list[float]] | None:
     if not path.exists():
         return None
     t = uproot.open(path)["limit"]
-    keep = [b for b in branches if b in t.keys()]
+    names = set(t.keys())
+    keep = [b for b in branches if b in names]
     return {b: np.asarray(t[b].array(library="np"), dtype=float).tolist() for b in keep}
 
 
@@ -31,8 +32,10 @@ def main() -> None:
     ref["singles_part1"] = tree("singles.MultiDimFit.mH125", ["r", "quantileExpected"])
     ref["scan_part1"] = tree("scan.MultiDimFit.mH125", ["r", "deltaNLL"])
     ref["bestfit_part1_binned"] = tree("bestfit.binned.MultiDimFit.mH125", ["r", "deltaNLL"])
-    gof_data, gof_toys = tree("goodnessOfFit_data.GoodnessOfFit.mH125", ["limit"]), tree(
-        "goodnessOfFit_toys.GoodnessOfFit.mH125.123456", ["limit"])
+    gof_data, gof_toys = (
+        tree("goodnessOfFit_data.GoodnessOfFit.mH125", ["limit"]),
+        tree("goodnessOfFit_toys.GoodnessOfFit.mH125.123456", ["limit"]),
+    )
     if gof_data and gof_toys:
         ref["gof_part2"] = {"data": gof_data["limit"][0], "toys": gof_toys["limit"]}
     ref["scan_part1_asimov"] = tree("scan.asimov.MultiDimFit.mH125", ["r", "deltaNLL"])

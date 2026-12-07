@@ -27,6 +27,7 @@ jupytext = "*"
 nbconvert = "*"
 tqdm = "*"
 pytest = "*"
+ruff = ">=0.17.6,<0.18"
 
 [pypi-dependencies]
 jax = ">=0.10.2"
@@ -55,6 +56,9 @@ execute-original = { cmd = "jupytext --sync parametric_exercise_original.py && j
 bench-jax = { cmd = "python benchmarks/bench_jax.py", depends-on = ["patch", "fetch-data"] }
 bench-sharding = { cmd = "python benchmarks/bench_sharding.py", depends-on = ["patch", "fetch-data"] }
 extract-reference = "python benchmarks/extract_reference.py"
+# code style (ruff.toml): sort imports and format, then lint
+fmt = "ruff check --select I --fix . && ruff format ."
+lint = "ruff check ."
 
 # ---------------------------------------------------------------------------
 # `combine` environment: native CMS Combine (ROOT) + combine-jax, used only to

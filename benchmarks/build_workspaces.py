@@ -104,9 +104,13 @@ def binned_datacard():
     """The exercise's goodness-of-fit extension: datacard_part1_with_norm.txt picking up the binned workspace and its
     RooDataHist, with one lnN nuisance appended (GoodnessOfFit needs at least one)."""
     card = Path("datacard_part1_with_norm.txt").read_text()
-    card = card.replace("workspace_bkg.root ", "workspace_bkg_binned.root ").replace("workspace_bkg:data_Tag0", "workspace_bkg:data_hist_Tag0")
+    card = card.replace("workspace_bkg.root ", "workspace_bkg_binned.root ").replace(
+        "workspace_bkg:data_Tag0", "workspace_bkg:data_hist_Tag0"
+    )
     card = card.rstrip("\n") + "\nlumi_13TeV      lnN          1.01         -\n"
-    Path("datacard_part1_binned.txt").write_text("# the exercise's part-2 goodness-of-fit datacard (320 bins + lumi_13TeV)\n" + card)
+    Path("datacard_part1_binned.txt").write_text(
+        "# the exercise's part-2 goodness-of-fit datacard (320 bins + lumi_13TeV)\n" + card
+    )
 
 
 def part3():
@@ -174,7 +178,9 @@ def part4_5():
         norm = ROOT.RooRealVar(f"model_{key}_bkg_Tag0_norm", "", n, 0, 3 * n)
         save(f"workspace_bkg_{key}.root", ["workspace_bkg", data_hist, norm, pdf])
     cat = ROOT.RooCategory("pdfindex_Tag0", "pdfindex_Tag0")
-    multipdf = ROOT.RooMultiPdf("multipdf_Tag0", "multipdf_Tag0", cat, ROOT.RooArgList(pdfs["exp"], pdfs["poly"], pdfs["pow"]))
+    multipdf = ROOT.RooMultiPdf(
+        "multipdf_Tag0", "multipdf_Tag0", cat, ROOT.RooArgList(pdfs["exp"], pdfs["poly"], pdfs["pow"])
+    )
     norm = ROOT.RooRealVar("multipdf_Tag0_norm", "", n, 0, 3 * n)
     save("workspace_bkg_multipdf.root", ["workspace_bkg", data_hist, cat, norm, multipdf])
     return keep
@@ -274,7 +280,10 @@ if __name__ == "__main__":
 
     WORK.mkdir(exist_ok=True)
     os.chdir(WORK)
-    if all(Path(f).exists() for f in ("workspace_bkg_part6.root", "workspace_bkg_binned.root")) and "--force" not in sys.argv:
+    if (
+        all(Path(f).exists() for f in ("workspace_bkg_part6.root", "workspace_bkg_binned.root"))
+        and "--force" not in sys.argv
+    ):
         print(f"workspaces exist in {WORK} (use --force to rebuild); datacards refreshed")
     else:
         part1()

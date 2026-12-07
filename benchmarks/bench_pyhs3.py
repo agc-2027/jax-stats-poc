@@ -64,11 +64,20 @@ def bench_backend(ws, label, **options):
     scan_values = scan()
     scan_s = timeit(scan, repeat=3)
     r = dict(zip(nll.parameter_names, best, strict=True))["r"]
-    print(f"{label:14s} compile {compile_s:7.2f} s  value+grad {call * 1e6:8.1f} µs  migrad {fit_s * 1e3:8.1f} ms  "
-          f"scan20 {scan_s * 1e3:8.1f} ms  r = {r:.4f}", flush=True)
+    print(
+        f"{label:14s} compile {compile_s:7.2f} s  value+grad {call * 1e6:8.1f} µs  migrad {fit_s * 1e3:8.1f} ms  "
+        f"scan20 {scan_s * 1e3:8.1f} ms  r = {r:.4f}",
+        flush=True,
+    )
     del pyhs3
-    return {"compile": compile_s, "value_and_grad": call, "fit": fit_s, "scan20": scan_s, "r": r,
-            "scan_2dnll": [2 * (v - m.fval) for v in scan_values]}
+    return {
+        "compile": compile_s,
+        "value_and_grad": call,
+        "fit": fit_s,
+        "scan20": scan_s,
+        "r": r,
+        "scan_2dnll": [2 * (v - m.fval) for v in scan_values],
+    }
 
 
 def bench_jaxify(ws):
@@ -112,8 +121,16 @@ def bench_jaxify(ws):
     values = scan(grid)
     scan_s = timeit(lambda: jax.block_until_ready(scan(grid)), repeat=5)
     best = float(best_fit())
-    print(f"{'jaxify+optx':14s} compile {compile_s:7.2f} s  fit {fit_s * 1e3:8.1f} ms  vmapped scan20 {scan_s * 1e3:8.1f} ms", flush=True)
-    return {"compile": compile_s, "fit": fit_s, "scan20": scan_s, "scan_2dnll": (2 * (np.asarray(values) - best)).tolist()}
+    print(
+        f"{'jaxify+optx':14s} compile {compile_s:7.2f} s  fit {fit_s * 1e3:8.1f} ms  vmapped scan20 {scan_s * 1e3:8.1f} ms",
+        flush=True,
+    )
+    return {
+        "compile": compile_s,
+        "fit": fit_s,
+        "scan20": scan_s,
+        "scan_2dnll": (2 * (np.asarray(values) - best)).tolist(),
+    }
 
 
 def main() -> None:
@@ -134,7 +151,7 @@ def main() -> None:
     }.items():
         try:
             out[label] = bench_backend(ws, label, **options)
-        except Exception as e:  # noqa: BLE001 - record and continue with the other backends
+        except Exception as e:
             print(f"{label}: failed: {type(e).__name__}: {e}"[:300], flush=True)
             out[label] = {"error": f"{type(e).__name__}: {e}"[:300]}
     out["jaxify+optimistix"] = bench_jaxify(ws)

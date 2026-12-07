@@ -1,0 +1,20 @@
+# Formatting and linting of the notebooks' .py sources and the scripts: `pixi run fmt`, `pixi run lint`.
+line-length = 120
+extend-exclude = ["external", "combine", "*.ipynb"]
+
+[lint]
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # pyflakes
+    "I",       # import sorting
+    "B",       # bugbear (e.g. late-binding closures)
+    "UP",      # modern syntax
+    "C4",      # comprehensions
+    "SIM",     # simplifications
+    "PIE", "PERF", "NPY", "RET",
+    "RUF",     # ruff-specific (incl. unused noqa)
+]
+ignore = [
+    "E501",                          # the formatter keeps code within 120 columns; longer lines are markdown comments
+    "RUF001", "RUF002", "RUF003",    # "ambiguous" unicode: σ, θ, −, × in docstrings and markdown are intended notation
+]

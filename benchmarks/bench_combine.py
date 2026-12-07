@@ -28,15 +28,20 @@ MH = "-m 125 --freezeParameters MH"
 def steps(ntoys: int) -> dict[str, list[tuple[str, str]]]:
     p3 = "--setParameterRanges r=0.5,2.5"
     disc = "--cminDefaultMinimizerStrategy 0"
-    imp6 = (f"combineTool.py -M Impacts -d datacard_part6_combined_multiSignalModel.root {MH} -n .impacts_part6_multiSignal "
-            f"--robustFit 1 {disc} -P r_ggH -P r_VBF")
+    imp6 = (
+        f"combineTool.py -M Impacts -d datacard_part6_combined_multiSignalModel.root {MH} -n .impacts_part6_multiSignal "
+        f"--robustFit 1 {disc} -P r_ggH -P r_VBF"
+    )
     return {
         "part2": [
             ("t2w_part1", "text2workspace.py datacard_part1_with_norm.txt -m 125"),
             # the exercise's extensions: binned data (320 bins) and the saturated goodness-of-fit test on it
             ("t2w_part1_binned", "text2workspace.py datacard_part1_binned.txt -m 125"),
             ("bestfit_part1_binned", f"combine -M MultiDimFit datacard_part1_binned.root {MH} -n .bestfit.binned"),
-            ("gof_part2_data", f"combine -M GoodnessOfFit datacard_part1_binned.root --algo saturated {MH} -n .goodnessOfFit_data"),
+            (
+                "gof_part2_data",
+                f"combine -M GoodnessOfFit datacard_part1_binned.root --algo saturated {MH} -n .goodnessOfFit_data",
+            ),
             (
                 "gof_part2_toys",
                 f"combine -M GoodnessOfFit datacard_part1_binned.root --algo saturated {MH} -n .goodnessOfFit_toys -t {ntoys}",
@@ -59,7 +64,10 @@ def steps(ntoys: int) -> dict[str, list[tuple[str, str]]]:
                 f"combine -M MultiDimFit datacard_part3.root {MH} -n .bestfit.with_syst {p3} --saveWorkspace "
                 "--saveSpecifiedNuis CMS_scale_j,CMS_hgg_phoIdMva,nuisance_scale,nuisance_smear",
             ),
-            ("scan_part3", f"combine -M MultiDimFit datacard_part3.root {MH} -n .scan.with_syst --algo grid --points 20 {p3}"),
+            (
+                "scan_part3",
+                f"combine -M MultiDimFit datacard_part3.root {MH} -n .scan.with_syst --algo grid --points 20 {p3}",
+            ),
             (
                 "scan_part3_statonly",
                 f"combine -M MultiDimFit higgsCombine.bestfit.with_syst.MultiDimFit.mH125.root {MH},allConstrainedNuisances "
@@ -70,9 +78,18 @@ def steps(ntoys: int) -> dict[str, list[tuple[str, str]]]:
                 f"combine -M MultiDimFit higgsCombine.bestfit.with_syst.MultiDimFit.mH125.root {MH} --freezeNuisanceGroups theory "
                 f"-n .scan.with_syst.freezeTheory --algo grid --points 20 {p3} --snapshotName MultiDimFit",
             ),
-            ("impacts_initial", f"combineTool.py -M Impacts -d datacard_part3.root {MH} -n .impacts {p3} --doInitialFit --robustFit 1"),
-            ("impacts_fits", f"combineTool.py -M Impacts -d datacard_part3.root {MH} -n .impacts {p3} --doFits --robustFit 1"),
-            ("impacts_collect", f"combineTool.py -M Impacts -d datacard_part3.root {MH} -n .impacts {p3} -o impacts_part3.json"),
+            (
+                "impacts_initial",
+                f"combineTool.py -M Impacts -d datacard_part3.root {MH} -n .impacts {p3} --doInitialFit --robustFit 1",
+            ),
+            (
+                "impacts_fits",
+                f"combineTool.py -M Impacts -d datacard_part3.root {MH} -n .impacts {p3} --doFits --robustFit 1",
+            ),
+            (
+                "impacts_collect",
+                f"combineTool.py -M Impacts -d datacard_part3.root {MH} -n .impacts {p3} -o impacts_part3.json",
+            ),
         ],
         "part4": [
             *[(f"t2w_part4_{f}", f"text2workspace.py datacard_part4_{f}.txt -m 125") for f in ("exp", "poly", "pow")],
@@ -123,7 +140,10 @@ def steps(ntoys: int) -> dict[str, list[tuple[str, str]]]:
             ),
         ],
         "part6": [
-            ("combine_cards", "combineCards.py datacard_part6_Tag0.txt datacard_part6_Tag1.txt > datacard_part6_combined.txt"),
+            (
+                "combine_cards",
+                "combineCards.py datacard_part6_Tag0.txt datacard_part6_Tag1.txt > datacard_part6_combined.txt",
+            ),
             (
                 "t2w_part6",
                 "text2workspace.py datacard_part6_combined.txt -m 125 -P HiggsAnalysis.CombinedLimit.PhysicsModel:multiSignalModel "

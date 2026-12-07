@@ -32,13 +32,18 @@ def main():
         for name, (lo, hi) in RANGES.items():
             integral = pdf.createIntegral(ROOT.RooArgSet(x), ROOT.RooFit.Range(name)).getVal()
             records.append({"p": value, "lower": lo, "upper": hi, "integral": integral})
-    OUT.write_text(json.dumps({
-        "root": ROOT.gROOT.GetVersion(),
-        "integrator": str(config.method1D().getCurrentLabel()),
-        "eps_abs": config.epsAbs(),
-        "eps_rel": config.epsRel(),
-        "integrals": records,
-    }, indent=1))
+    OUT.write_text(
+        json.dumps(
+            {
+                "root": ROOT.gROOT.GetVersion(),
+                "integrator": str(config.method1D().getCurrentLabel()),
+                "eps_abs": config.epsAbs(),
+                "eps_rel": config.epsRel(),
+                "integrals": records,
+            },
+            indent=1,
+        )
+    )
     print(f"wrote {OUT} ({len(records)} integrals, {records and config.method1D().getCurrentLabel()})")
 
 

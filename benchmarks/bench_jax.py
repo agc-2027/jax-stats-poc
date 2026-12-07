@@ -23,7 +23,7 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
 HERE = Path(__file__).resolve().parents[1]
 os.chdir(HERE)
@@ -146,15 +146,22 @@ def main() -> None:
     tasks = (tasks_original if SUFFIX else tasks_framework)(g)
     only = set(sys.argv[1].split(",")) if len(sys.argv) > 1 else None
     out = {
-        "_machine": {"platform": platform.platform(), "devices": [str(d) for d in jax.devices()], "jax": jax.__version__},
+        "_machine": {
+            "platform": platform.platform(),
+            "devices": [str(d) for d in jax.devices()],
+            "jax": jax.__version__,
+        },
         "_notebook_seconds": notebook_seconds,
     }
     for name, (fn, *args) in tasks.items():
         if only and name.split("@")[0] not in only:
             continue
         out[name] = bench(fn, *args)
-        print(f"{name:34s} compile {out[name]['compile']:7.2f} s   steady {out[name]['steady'] * 1e3:10.2f} ms "
-              f"({out[name]['calls']} calls)", flush=True)
+        print(
+            f"{name:34s} compile {out[name]['compile']:7.2f} s   steady {out[name]['steady'] * 1e3:10.2f} ms "
+            f"({out[name]['calls']} calls)",
+            flush=True,
+        )
     path = HERE / "results" / f"jax_timings_{jax.default_backend()}{SUFFIX}.json"
     previous = json.loads(path.read_text()) if path.exists() else {}
     path.write_text(json.dumps(previous | out, indent=2))

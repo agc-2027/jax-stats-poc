@@ -1,4 +1,5 @@
 """combine-jax assumes Linux CPU-affinity APIs; provide trivial ones on macOS (benchmarks only)."""
+
 import os
 
 if not hasattr(os, "sched_getaffinity"):

@@ -12,7 +12,7 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
 HERE = Path(__file__).resolve().parents[1]
 os.chdir(HERE)
@@ -49,17 +49,30 @@ def breakdown(g, t_exact=None):
 
     one = jax.jit(lambda d, x, y, s: lik.fit(d, lik.cond(r_ggH=x, r_VBF=y), s).nll)
     t_one = timeit(one, d0, 1.2, 0.8, s0, n=20)
-    print(f"one fit, unbatched: {t_one * 1e3:.2f} ms -> {len(combos) * 841} one after another = {t_one * len(combos) * 841:.1f} s")
+    print(
+        f"one fit, unbatched: {t_one * 1e3:.2f} ms -> {len(combos) * 841} one after another = {t_one * len(combos) * 841:.1f} s"
+    )
 
     def steps(index, x, y):
-        res = ew.fit(lik.fn, lik._inside(s0), (data6 | {"index": index}, lik.cond(r_ggH=x, r_VBF=y)),
-                     bounds=lik.bounds, solver=lik.solver, max_steps=lik.max_steps, throw=False)
+        res = ew.fit(
+            lik.fn,
+            lik._inside(s0),
+            (data6 | {"index": index}, lik.cond(r_ggH=x, r_VBF=y)),
+            bounds=lik.bounds,
+            solver=lik.solver,
+            max_steps=lik.max_steps,
+            throw=False,
+        )
         return res.solver_result.stats["num_steps"]
 
-    st = np.asarray(jax.jit(jax.vmap(lambda i: jax.vmap(lambda x, y: steps(i, x, y))(pts["r_ggH"], pts["r_VBF"])))(combos))
-    work = sum(st[:, b:b + 128].max() * st[:, b:b + 128].size for b in range(0, 841, 128))
-    print(f"optimiser steps per fit: {st.min()}-{st.max()} (mean {st.mean():.0f}); "
-          f"executed lane-steps / useful steps in batches of 128 points = {work / st.sum():.2f}")
+    st = np.asarray(
+        jax.jit(jax.vmap(lambda i: jax.vmap(lambda x, y: steps(i, x, y))(pts["r_ggH"], pts["r_VBF"])))(combos)
+    )
+    work = sum(st[:, b : b + 128].max() * st[:, b : b + 128].size for b in range(0, 841, 128))
+    print(
+        f"optimiser steps per fit: {st.min()}-{st.max()} (mean {st.mean():.0f}); "
+        f"executed lane-steps / useful steps in batches of 128 points = {work / st.sum():.2f}"
+    )
 
     scan1 = jax.jit(lambda d, s: jax.lax.map(lambda pt: lik.fit(d, lik.cond(**pt), s).nll, pts, batch_size=128))
     print(f"2D scan with one function combination (841 fits): {timeit(scan1, d0, s0):.2f} s")

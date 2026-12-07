@@ -1,6 +1,63 @@
-# benchmarks of the framework notebook, 2026-12-07 (Apple M4 Max, CPU); extracted from the run's log
+# benchmarks of the framework notebook (optimistix BFGS), 2026-12-07 (Apple M4 Max, CPU); extracted from the run logs
 
-## original notebook, back to back with the framework (results/abstraction_cost_original.json)
+## bench_jax.py: all tasks, the three discrete methods, the 2D-scan breakdown (results/jax_timings_cpu.json)
+bestfit_part1                      compile    0.16 s   steady       2.09 ms (10 calls)
+bestfit_part1_binned               compile    0.21 s   steady       0.15 ms (10 calls)
+singles_part1                      compile    0.33 s   steady      22.10 ms (10 calls)
+scan_part1                         compile    0.28 s   steady      22.87 ms (10 calls)
+gof_part2_data                     compile    0.26 s   steady       0.17 ms (10 calls)
+gof_part2_toys_1000                compile    0.90 s   steady     318.02 ms (4 calls)
+bestfit_part3                      compile    0.40 s   steady       6.30 ms (10 calls)
+scan_part3                         compile    0.81 s   steady      50.02 ms (10 calls)
+scan_part3_statonly                compile    0.84 s   steady      18.96 ms (10 calls)
+impacts_part3                      compile    1.31 s   steady     596.50 ms (2 calls)
+toys_generate_1000                 compile    0.94 s   steady      81.26 ms (10 calls)
+bias_fit_poly_1000_singles         compile    2.23 s   steady    2455.17 ms (1 calls)
+hessian_part6@exact                compile    1.06 s   steady       0.32 ms (10 calls)
+impacts_part6@exact                compile    4.29 s   steady    3818.88 ms (1 calls)
+envelope_bestfit_part5@exact       compile    1.60 s   steady       3.62 ms (10 calls)
+scan_part5_envelope@exact          compile    1.45 s   steady     103.02 ms (10 calls)
+bias_part5_envelope_1000@exact     compile    1.42 s   steady    1831.42 ms (1 calls)
+envelope_bestfit_part6@exact       compile    3.59 s   steady      40.67 ms (10 calls)
+scan_part6_r_ggH@exact             compile    2.85 s   steady     506.61 ms (2 calls)
+scan_part6_r_VBF@exact             compile    2.89 s   steady     476.48 ms (3 calls)
+scan2d_part6@exact                 compile    5.08 s   steady   12748.32 ms (1 calls)
+envelope_bestfit_part5@roofit      compile    1.31 s   steady       2.29 ms (10 calls)
+scan_part5_envelope@roofit         compile    2.37 s   steady     183.91 ms (6 calls)
+bias_part5_envelope_1000@roofit    compile    2.01 s   steady    3671.54 ms (1 calls)
+envelope_bestfit_part6@roofit      compile    2.73 s   steady      11.12 ms (10 calls)
+scan_part6_r_ggH@roofit            compile    4.47 s   steady     701.01 ms (2 calls)
+scan_part6_r_VBF@roofit            compile    4.29 s   steady     646.03 ms (2 calls)
+scan2d_part6@roofit                compile    8.29 s   steady   24268.81 ms (1 calls)
+envelope_bestfit_part5@combine     compile    1.97 s   steady       1.86 ms (10 calls)
+scan_part5_envelope@combine        compile    3.23 s   steady     113.09 ms (9 calls)
+bias_part5_envelope_1000@combine   compile    3.06 s   steady    2765.55 ms (1 calls)
+envelope_bestfit_part6@combine     compile    4.14 s   steady       8.58 ms (10 calls)
+scan_part6_r_ggH@combine           compile    6.17 s   steady     354.72 ms (3 calls)
+scan_part6_r_VBF@combine           compile    6.30 s   steady     159.45 ms (7 calls)
+scan2d_part6@combine               compile   11.56 s   steady   11029.16 ms (1 calls)
+one fit, unbatched: 1.62 ms -> 7569 one after another = 12.3 s
+optimiser steps per fit: 104-290 (mean 169); executed lane-steps / useful steps in batches of 128 points = 1.68
+2D scan with one function combination (841 fits): 1.75 s
+2D scan, exact envelope (7569 fits): 12.75 s
+
+## bench_sharding.py (reported strategies; results/sharding_cpu_{1,8}.json)
+1 devices  bias_fit_poly_1000_singles   spmd       steady    2.94 s  (first 4.4 s)
+1 devices  bias_part5_envelope_1000     spmd       steady    1.82 s  (first 2.4 s)
+1 devices  scan2d_part6                 per_device steady   11.86 s  (first 14.4 s)
+8 devices  bias_fit_poly_1000_singles   spmd       steady    1.47 s  (first 3.4 s)
+8 devices  bias_part5_envelope_1000     spmd       steady    1.40 s  (first 2.0 s)
+8 devices  scan2d_part6                 per_device steady   14.49 s  (first 26.6 s)
+
+## bench_pyhs3.py (results/pyhs3_timings.json)
+c (CVM)        compile    0.97 s  value+grad    264.0 µs  migrad     12.9 ms  scan20    111.2 ms  r = 1.5472
+c (fused)      compile    0.10 s  value+grad    272.2 µs  migrad     13.0 ms  scan20    112.3 ms  r = 1.5472
+numba          compile    0.83 s  value+grad    143.2 µs  migrad      6.6 ms  scan20     57.5 ms  r = 1.5472
+jax            compile    0.37 s  value+grad    168.0 µs  migrad      8.2 ms  scan20     71.5 ms  r = 1.5472
+jaxify+optx    compile    0.21 s  fit      6.0 ms  vmapped scan20     27.8 ms
+
+## abstraction cost, measured with DFP in both notebooks (back to back)
+### original notebook (results/abstraction_cost_original.json)
 bestfit_part1                  compile     0.14 s   steady       3.03 ms
 bestfit_part1_binned           compile     0.20 s   steady       0.14 ms
 singles_part1                  compile     0.33 s   steady      20.42 ms
@@ -22,8 +79,7 @@ scan_part6_r_VBF@exact         compile     2.86 s   steady     432.46 ms
 scan2d_part6@exact             compile     5.04 s   steady   12875.15 ms
 hessian_part6@exact            compile     1.41 s   steady       0.44 ms
 impacts_part6@exact            compile     4.00 s   steady    3825.66 ms
-
-## framework notebook, exact (results/jax_timings_cpu.json)
+### framework notebook (results/abstraction_cost_framework.json)
 bestfit_part1                  compile     0.14 s   steady       3.08 ms
 bestfit_part1_binned           compile     0.20 s   steady       0.12 ms
 singles_part1                  compile     0.32 s   steady      20.29 ms
@@ -45,39 +101,3 @@ scan_part6_r_VBF@exact         compile     2.95 s   steady     426.10 ms
 scan2d_part6@exact             compile     4.89 s   steady   11362.66 ms
 hessian_part6@exact            compile     1.09 s   steady       0.30 ms
 impacts_part6@exact            compile     4.12 s   steady    3460.57 ms
-
-## framework notebook, DISCRETE_METHOD=combine
-envelope_bestfit_part5@combine compile     1.87 s   steady       1.94 ms
-scan_part5_envelope@combine    compile     3.12 s   steady      91.35 ms
-bias_part5_envelope_1000@combine compile     3.03 s   steady    2597.71 ms
-envelope_bestfit_part6@combine compile     4.23 s   steady       6.64 ms
-scan_part6_r_ggH@combine       compile     6.11 s   steady     288.29 ms
-scan_part6_r_VBF@combine       compile     6.27 s   steady     145.21 ms
-scan2d_part6@combine           compile    11.67 s   steady    9364.80 ms
-
-## framework notebook, DISCRETE_METHOD=roofit
-envelope_bestfit_part5@roofit  compile     1.32 s   steady       2.05 ms
-scan_part5_envelope@roofit     compile     2.20 s   steady     157.24 ms
-bias_part5_envelope_1000@roofit compile     1.82 s   steady    3325.73 ms
-envelope_bestfit_part6@roofit  compile     2.75 s   steady       9.79 ms
-scan_part6_r_ggH@roofit        compile     4.31 s   steady     582.26 ms
-scan_part6_r_VBF@roofit        compile     4.41 s   steady     667.49 ms
-scan2d_part6@roofit            compile     8.25 s   steady   19218.55 ms
-
-## 2D-scan breakdown (why_2d_scan.py)
-one fit, unbatched: 1.33 ms -> 7569 one after another = 10.1 s
-optimiser steps per fit: 82-253 (mean 138); executed lane-steps / useful steps in batches of 128 points = 1.79
-2D scan with one function combination (841 fits): 1.38 s
-2D scan, exact envelope (7569 fits): 11.05 s
-
-## sharding (bench_sharding.py, reported strategies only)
-1 devices  bias_fit_poly_1000_singles   spmd       steady    2.65 s  (first 4.1 s)
-1 devices  bias_part5_envelope_1000     spmd       steady    1.74 s  (first 2.2 s)
-1 devices  scan2d_part6                 per_device steady   10.37 s  (first 12.6 s)
-8 devices  bias_fit_poly_1000_singles   spmd       steady    1.36 s  (first 3.2 s)
-8 devices  bias_part5_envelope_1000     spmd       steady    1.24 s  (first 1.8 s)
-8 devices  scan2d_part6                 per_device steady   12.08 s  (first 23.1 s)
-
-## goodness-of-fit toys: framework fits on the original notebook's toys vs its own toys
-original notebook's toys: fits 0.59 s, converged 1000, steps median 54, 99th pct 159, max 824
-framework toys          : fits 1.39 s, converged 996, steps median 54, 99th pct 245, max 2000

@@ -57,8 +57,10 @@ with that method. The stored `.ipynb` is executed with `"exact"`.
    discrete profiling; the NLL, Asimov data, toys via evermore's prior sampling and the saturated model derive from
    the model; `Likelihood` with all inference methods, discrete-profiled automatically when the model has envelopes),
    and the exercise only declares models and calls methods. Same results; no speed cost (see Performance). The
-   benchmark harness now runs the notebook once per process and times the compiled executable (≈ 8 min instead of
+   benchmark harness now runs the notebook once per process and times the compiled executable (≈ 6 min instead of
    ≈ 50); sharding is an occasional run.
+9. Back to optimistix BFGS in the framework notebook (plain DFP stalled on some toys; MIGRAD itself switches DFP →
+   BFGS, combine-jax uses BFGS); re-ran the notebook and its benchmarks.
 
 ## Status per part
 
@@ -87,11 +89,13 @@ with that method. The stored `.ipynb` is executed with `"exact"`.
   combine-jax and this notebook (with any of the three methods, including Combine's own loop) agree on the lower
   envelope. On exponential-truth toys native Combine keeps the starting function in 97% of toys; here the
   polynomial is picked in about a third of them (32–35% depending on the toys and the method; ≈ P(χ²₃ > 3)).
-* **MIGRAD is not plain DFP, and plain DFP is less robust.** Minuit2's `DavidonErrorUpdator` applies the DFP
-  update of the inverse Hessian but adds the BFGS term whenever δᵀγ > γᵀVγ (Fletcher's switching rule). With plain
-  DFP (optimistix's, our default since the switch "to MIGRAD's update") 4 of the framework notebook's 1000
-  goodness-of-fit toys do not converge (still not after 10 000 steps); BFGS converges them in 56–75 steps, to an NLL
-  up to 0.095 lower. Since a vmapped batch waits for its slowest fit, the stalls also cost time (1.5 s vs 1.0 s).
+* **MIGRAD is not plain DFP, and plain DFP is less robust; the framework notebook uses BFGS.** Minuit2's
+  `DavidonErrorUpdator` applies the DFP update of the inverse Hessian but adds the BFGS term whenever δᵀγ > γᵀVγ
+  (Fletcher's switching rule). With plain DFP (optimistix's, our default for a while, "MIGRAD's update") 4 of the
+  framework notebook's 1000 goodness-of-fit toys did not converge (still not after 10 000 steps); BFGS converges
+  them in 56–75 steps, to an NLL up to 0.095 lower, and since a vmapped batch waits for its slowest fit the stalls
+  also cost time. combine-jax uses BFGS too (with Minuit's EDM stopping rule). The framework notebook is back on
+  BFGS (2026-12-07); the original notebook keeps DFP and its benchmarks.
 * **RooFit with tiny MC weights stops early** (NLL O(10⁻³) vs Minuit's absolute EDM threshold). For ggH/Tag1
   its signal width is 6.1 NLL units from the minimum; substituting RooFit's shapes reproduces Combine's
   r_VBF = 0.547 exactly. Rescaling weights to unit mean fixes it (minimum and SumW2 errors unchanged).
@@ -105,39 +109,39 @@ with that method. The stored `.ipynb` is executed with `"exact"`.
 ## Performance: all four implementations
 
 Steady-state wall time; one-off compilation in parentheses. JAX numbers: the framework notebook
-(`pixi run bench-jax`, ≈ 8 min; optimistix DFP, numerically normalised power law), 2026-12-07. Native Combine: wall
+(`pixi run bench-jax`, ≈ 6 min; optimistix BFGS, numerically normalised power law), 2026-12-07. Native Combine: wall
 time of the exercise's command, ≈ 0.2 s of which is process start-up. combine-jax: its fit function with its CLI's
 options, one call per scan point. pyhs3: only the part-2 model exists in HS3 (see above).
 
 | task | native Combine | combine-jax | pyhs3 | this notebook |
 |---|---|---|---|---|
-| part 2 best fit (unbinned, 3 parameters) | 0.47 s | 6.0 ms (1.7 s) | 6.1 ms numba · 8.2 ms JAX · 12.9 ms C (0.4–26 s) | **3.1 ms** (0.14 s) |
-| part 2 20-point scan | 0.50 s | 90 ms | 53 ms numba · 29 ms jaxify+optimistix+vmap | **22 ms** (0.28 s) |
-| part 2 68% interval (singles) | 0.44 s | – | – | **20 ms** (0.32 s) |
-| part 2 best fit, 320 bins | 0.45 s | 0.8 ms (2.3 s) | – | **0.12 ms** (0.20 s) |
-| part 2 goodness of fit: data / 1000 toys (generate + fit) | 0.45 s / 1.70 s | – | – | **0.15 ms / 1.5 s** (0.26 / 1.0 s) |
-| part 3 best fit (17 parameters) | 0.48 s | 11 ms (2.6 s) | not exportable | **5.0 ms** (0.39 s) |
-| part 3 20-point scan | 0.82 s | 171 ms (2.7 s) | not exportable | **36 ms** (0.83 s) |
-| part 3 impacts (16 parameters) | 21.5 s | – | – | **0.53 s** (1.4 s) |
-| part 4 1000 toys: fit + singles | 10.7 s | – | – | **2.2 s** (2.2 s) |
-| part 5 discrete-profiled best fit* | 0.47 s | 5.2 ms (15 s) | no MultiPdf | **3.4 ms** (1.7 s) |
-| part 5 discrete-profiled 20-point scan | 0.56 s | 133 ms (16 s) | no MultiPdf | **86 ms** (1.4 s) |
-| part 5 1000 toys with discrete profiling | 6.3 s | – | – | **1.7 s** (1.3 s) |
-| part 6 best fit (2 cat. × 3 pdfs, 33 par.) | 0.51 s | – | – | **36 ms** (3.7 s) |
-| part 6 1D scans r_ggH / r_VBF | 0.98 / 1.06 s | – | – | **0.45 / 0.43 s** (2.8 s) |
-| part 6 2D scan, 29 × 29 | 16.5 s | – | – | **11.4 s** (4.9 s) |
-| part 6 impacts (21 parameters, 2 POIs) | 66.6 s | – | – | **3.5 s** (4.1 s) |
+| part 2 best fit (unbinned, 3 parameters) | 0.47 s | 6.0 ms (1.7 s) | 6.6 ms numba · 8.2 ms JAX · 12.9 ms C (0.4–26 s) | **2.1 ms** (0.16 s) |
+| part 2 20-point scan | 0.50 s | 90 ms | 58 ms numba · 28 ms jaxify+optimistix+vmap | **23 ms** (0.28 s) |
+| part 2 68% interval (singles) | 0.44 s | – | – | **22 ms** (0.33 s) |
+| part 2 best fit, 320 bins | 0.45 s | 0.8 ms (2.3 s) | – | **0.15 ms** (0.21 s) |
+| part 2 goodness of fit: data / 1000 toys (generate + fit) | 0.45 s / 1.70 s | – | – | **0.17 ms / 0.32 s** (0.26 / 0.90 s) |
+| part 3 best fit (17 parameters) | 0.48 s | 11 ms (2.6 s) | not exportable | **6.3 ms** (0.40 s) |
+| part 3 20-point scan | 0.82 s | 171 ms (2.7 s) | not exportable | **50 ms** (0.81 s) |
+| part 3 impacts (16 parameters) | 21.5 s | – | – | **0.60 s** (1.3 s) |
+| part 4 1000 toys: fit + singles | 10.7 s | – | – | **2.5 s** (2.2 s) |
+| part 5 discrete-profiled best fit* | 0.47 s | 5.2 ms (15 s) | no MultiPdf | **3.6 ms** (1.6 s) |
+| part 5 discrete-profiled 20-point scan | 0.56 s | 133 ms (16 s) | no MultiPdf | **103 ms** (1.5 s) |
+| part 5 1000 toys with discrete profiling | 6.3 s | – | – | **1.8 s** (1.4 s) |
+| part 6 best fit (2 cat. × 3 pdfs, 33 par.) | 0.51 s | – | – | **41 ms** (3.6 s) |
+| part 6 1D scans r_ggH / r_VBF | 0.98 / 1.06 s | – | – | **0.51 / 0.48 s** (2.9 s) |
+| part 6 2D scan, 29 × 29 | 16.5 s | – | – | **12.7 s** (5.1 s) |
+| part 6 impacts (21 parameters, 2 POIs) | 66.6 s | – | – | **3.8 s** (4.3 s) |
 
 The discrete-profiled rows use the exact method. By method (steady state; full + partial fits run):
 
 | task | exact | roofit | combine | native Combine |
 |---|---|---|---|---|
-| best fit (5) | 3.4 ms (3) | 2.0 ms (4) | 1.9 ms (2 + 3) | 0.47 s |
-| 20-point scan (5) | 86 ms (60) | 157 ms (80) | 91 ms (42 + 66) | 0.56 s |
-| 1000 toys (5) | 1.7 s (3000) | 3.3 s (4000) | 2.6 s (2306 + 3918) | 6.3 s |
-| best fit (6) | 36 ms (9) | 9.8 ms (6) | 6.6 ms (2 + 5) | 0.51 s |
-| 1D scans r_ggH / r_VBF (6) | 0.45 / 0.43 s (180 / 180) | 0.58 / 0.67 s (132 / 120) | 0.29 / 0.15 s (46 + 130 / 40 + 100) | 0.98 / 1.06 s |
-| 2D scan (6) | 11.4 s (7569) | 19.2 s (5417) | 9.4 s (1882 + 5205) | 16.5 s |
+| best fit (5) | 3.6 ms (3) | 2.3 ms (4) | 1.9 ms (2 + 3) | 0.47 s |
+| 20-point scan (5) | 103 ms (60) | 184 ms (80) | 113 ms (42 + 66) | 0.56 s |
+| 1000 toys (5) | 1.8 s (3000) | 3.7 s (4000) | 2.8 s (2306 + 3918) | 6.3 s |
+| best fit (6) | 41 ms (9) | 11 ms (6) | 8.6 ms (2 + 5) | 0.51 s |
+| 1D scans r_ggH / r_VBF (6) | 0.51 / 0.48 s (180 / 180) | 0.70 / 0.65 s (132 / 120) | 0.35 / 0.16 s (46 + 130 / 40 + 100) | 0.98 / 1.06 s |
+| 2D scan (6) | 12.7 s (7569) | 24.3 s (5417) | 11.0 s (1882 + 5205) | 16.5 s |
 
 \* Not a command of the exercise (part 5 only scans), run with native Combine and combine-jax on the same inputs
 (`bench_combine.py` step `bestfit_part5_envelope`). "–": combine-jax's own commands for singles, impacts and 2D grids
@@ -146,7 +150,8 @@ scans) or covariance output; part 6 was not tried; pyhs3 has no MultiPdf and the
 
 ### The framework's cost: none
 
-Both notebooks measured back to back (`results/abstraction_cost_original.json` and `results/jax_timings_cpu.json`):
+Both notebooks measured back to back with the same minimiser, DFP (before the framework notebook went back to BFGS;
+`results/abstraction_cost_original.json` and `results/abstraction_cost_framework.json`):
 
 | task | original | framework | framework / original |
 |---|---|---|---|
@@ -155,7 +160,7 @@ Both notebooks measured back to back (`results/abstraction_cost_original.json` a
 | singles (2) | 20 ms | 20 ms | 0.99 |
 | 20-point scan (2) | 22 ms | 22 ms | 1.00 |
 | goodness of fit, data (2) | 0.14 ms | 0.15 ms | 1.05 |
-| goodness of fit, 1000 toys (2) | 0.65 s | 1.5 s | 2.27 (DFP stalls on 4 of the framework's toys, see findings) |
+| goodness of fit, 1000 toys (2) | 0.65 s | 1.5 s | 2.27 (DFP stalled on 4 of the framework's toys, see findings; BFGS: 0.32 s) |
 | best fit, 17 parameters (3) | 5.3 ms | 5.0 ms | 0.95 |
 | 20-point scan (3) | 50 ms | 36 ms | 0.73 |
 | stat-only scan (3) | 31 ms | 29 ms | 0.93 |
@@ -184,36 +189,33 @@ Measured (part 6: 841 points, 33 parameters, 640 bins):
 | measurement | value |
 |---|---|
 | exact method: fits | 841 points × 9 function combinations = 7569 full fits |
-| one fit, unbatched (jitted) | 1.33 ms → 7569 one after another ≈ 10.1 s |
-| exact method, all fits batched (`lax.map`, batches of 128 points) | 11.0–11.4 s |
-| only the combination Combine ends up using (841 fits) | **1.38 s** |
-| Combine's loop in JAX (`DISCRETE_METHOD = "combine"`) | 1882 full + 5205 partial fits, **9.4 s** |
-| RooFit's loop in JAX | 5417 full fits, 19.2 s |
-| DFP steps per fit | 82–253 (mean 138) |
-| executed lane-steps / useful steps in the batches | 1.79 |
+| one fit, unbatched (jitted) | 1.62 ms → 7569 one after another ≈ 12.3 s |
+| exact method, all fits batched (`lax.map`, batches of 128 points) | 12.7 s |
+| only the combination Combine ends up using (841 fits) | **1.75 s** |
+| Combine's loop in JAX (`DISCRETE_METHOD = "combine"`) | 1882 full + 5205 partial fits, **11.0 s** |
+| RooFit's loop in JAX | 5417 full fits, 24.3 s |
+| BFGS steps per fit | 104–290 (mean 169) |
+| executed lane-steps / useful steps in the batches | 1.68 |
 | native Combine | 16.5 s ≈ 20 ms per point |
 
 1. **The exact envelope does more fits** (9 full per point). Combine's loop (`DISCRETE_PROFILING.md`) does about
    2 full + 6 small ones per point, a quarter of the full fits; with many categories the gap grows
    (∏Nₖ vs 1 + Σ(Nₖ − 1) per pass).
-2. **But on a CPU fewer fits are not much faster when batched.** Combine's loop in JAX takes 9.4 s, against the
-   exact envelope's 11.4 s: its fits run in stages one after the other (candidates, full fit, a confirming pass), and every
+2. **But on a CPU fewer fits are not much faster when batched.** Combine's loop in JAX takes 11.0 s, against the
+   exact envelope's 12.7 s: its fits run in stages one after the other (candidates, full fit, a confirming pass), and every
    batched stage lasts as long as its slowest lane; the exact envelope runs all 9 fits of a point in one stage.
    RooFit's loop is fully sequential (each candidate starts where the previous ended) and takes almost twice as long.
-3. **On a CPU, batching buys nothing here anyway:** all 7569 fits batched take as long as one by one (11.4 s vs
-   ≈ 10.1 s; XLA uses ~4 cores), and a batch waits for its slowest fit (1.8× wasted lane-steps).
+3. **On a CPU, batching buys nothing here anyway:** all 7569 fits batched take as long as one by one (12.7 s vs
+   ≈ 12.3 s; XLA uses ~4 cores), and a batch waits for its slowest fit (1.7× wasted lane-steps).
 
-So per point we are ~12× faster than Combine (1.38 s for the 841 fits of one combination), but the discrete search
-costs 7–8× that on a CPU, whichever method. Ways to make it faster (not tried yet): fewer optimiser iterations
+So per point we are ~9× faster than Combine (1.75 s for the 841 fits of one combination), but the discrete search
+costs 6–7× that on a CPU, whichever method. Ways to make it faster (not tried yet): fewer optimiser iterations
 (Newton/trust-region steps with the exact AD Hessian, cheap at 33 parameters); screening combinations that are
 far above the minimum everywhere (the power law: 17.5 NLL); grouping fits of similar difficulty into a batch; a
 GPU, where a batch of thousands of fits really runs in parallel.
 
 ## Open items / next steps
 
-* **Decide the minimiser.** Plain DFP stalls on 4 of the 1000 goodness-of-fit toys of the framework notebook (BFGS
-  fits them in ≈ 60 steps). MIGRAD is not plain DFP: Minuit2's `DavidonErrorUpdator` switches to the BFGS update
-  whenever δᵀγ > γᵀVγ. Options: back to BFGS, or MIGRAD's switch as an optimistix solver.
 * Decide on the everwillow change (`UPSTREAM.md`) and the paramore/everwillow candidates.
 * GPU and multi-GPU timings (`pixi run -e cuda python benchmarks/bench_sharding.py`, `pixi run -e cuda bench-jax`);
   the framework notebook's CPU scaling was measured with 1 and 8 devices only (2 and 4: original notebook).

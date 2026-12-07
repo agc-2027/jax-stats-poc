@@ -64,7 +64,7 @@ pixi run -e combine bench-combine        # builds the workspaces into combine/, 
 pixi run extract-reference               # -> results/combine_reference.json (overlaid in the notebook)
 pixi run -e combine roofit-integrals     # -> results/roofit_integrals.json (numerical-integration reference)
 pixi run -e combine bench-combine-jax    # combine-jax on the same workspaces
-pixi run bench-jax                       # this notebook, all tasks and the 3 discrete methods (≈ 8 min; `-e cuda` for GPU)
+pixi run bench-jax                       # this notebook, all tasks and the 3 discrete methods (≈ 6 min; `-e cuda` for GPU)
 NOTEBOOK=parametric_exercise_original pixi run bench-jax   # the pre-framework notebook (-> *_original.json, ≈ 4 min)
 pixi run -e combine export-hs3 && pixi run -e hs3 bench-pyhs3
 pixi run bench-sharding 8                # occasional: multi-device (8 forced host devices, ≈ 3 min per count)

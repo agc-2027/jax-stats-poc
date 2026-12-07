@@ -4,15 +4,15 @@
   ],
   "n_devices": 1,
   "bias_fit_poly_1000_singles/spmd": {
-    "first_call": 4.134916958049871,
-    "steady": 2.6513220829656348
+    "first_call": 4.387652541976422,
+    "steady": 2.9380407499847934
   },
   "bias_part5_envelope_1000/spmd": {
-    "first_call": 2.2234142910456285,
-    "steady": 1.7389427910093218
+    "first_call": 2.3887282500509173,
+    "steady": 1.8150085830129683
   },
   "scan2d_part6/per_device": {
-    "first_call": 12.620605791104026,
-    "steady": 10.371134542045183
+    "first_call": 14.358751500025392,
+    "steady": 11.860199250048026
   }
 }

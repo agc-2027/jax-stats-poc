@@ -5,7 +5,7 @@ task is then timed as compile time (a fresh lower + compile) and steady-state ti
 call for a task over a second, otherwise the median of up to 10 calls). For the framework notebook the three
 discrete-profiling methods and the 2D-scan breakdown (why_2d_scan.py) run in the same process.
 
-    pixi run bench-jax                                          # framework notebook, CPU (~8 min)
+    pixi run bench-jax                                          # framework notebook, CPU (~6 min)
     NOTEBOOK=parametric_exercise_original pixi run bench-jax    # the pre-framework notebook (-> *_original.json)
     pixi run -e cuda bench-jax                                  # NVIDIA GPU
 """
@@ -102,6 +102,7 @@ def tasks_framework(g):
 
     model4 = g["models_p4"]["exp"]
     lik6, best6 = g["lik_p6"], g["best6"]
+    inactive6 = lik6.inactive(best6)  # needs the concrete fit: outside the jitted function
     tasks = {
         "bestfit_part1": (g["lik_p2"].fit, g["data_p2"]),
         "bestfit_part1_binned": (g["lik_p2"].fit, g["data_p2_binned"]),
@@ -115,7 +116,7 @@ def tasks_framework(g):
         "impacts_part3": (g["impacts"], g["data_p2"], g["best_p3"]),
         "toys_generate_1000": (jax.jit(lambda k: model4.toys(k, model4.params, 1000)), jax.random.key(0)),
         "bias_fit_poly_1000_singles": (g["bias_fit"](g["liks_p4"]["poly"]), g["toys"]),
-        "hessian_part6@exact": (jax.jit(lambda d, b: lik6.hessian(d, b, exclude=lik6.inactive(best6))[1]), g["data6"], best6),
+        "hessian_part6@exact": (jax.jit(lambda d, b: lik6.hessian(d, b, exclude=inactive6)[1]), g["data6"], best6),
         "impacts_part6@exact": (g["impacts6"], g["data6"], best6, g["sigmas6"]),
     }
     for m in METHODS:

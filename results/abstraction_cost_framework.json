@@ -1,0 +1,87 @@
+{
+  "_note": "framework notebook with optimistix DFP, measured back to back with abstraction_cost_original.json (2026-12-07)",
+  "bestfit_part1": {
+    "compile": 0.14,
+    "steady": 0.0030800000000000003
+  },
+  "bestfit_part1_binned": {
+    "compile": 0.2,
+    "steady": 0.00011999999999999999
+  },
+  "singles_part1": {
+    "compile": 0.32,
+    "steady": 0.02029
+  },
+  "scan_part1": {
+    "compile": 0.28,
+    "steady": 0.02244
+  },
+  "gof_part2_data": {
+    "compile": 0.26,
+    "steady": 0.00015
+  },
+  "gof_part2_toys_1000": {
+    "compile": 1.0,
+    "steady": 1.4773
+  },
+  "bestfit_part3": {
+    "compile": 0.39,
+    "steady": 0.00501
+  },
+  "scan_part3": {
+    "compile": 0.83,
+    "steady": 0.03621
+  },
+  "scan_part3_statonly": {
+    "compile": 0.83,
+    "steady": 0.0285
+  },
+  "impacts_part3": {
+    "compile": 1.36,
+    "steady": 0.53201
+  },
+  "toys_generate_1000": {
+    "compile": 0.96,
+    "steady": 0.08092
+  },
+  "bias_fit_poly_1000_singles": {
+    "compile": 2.21,
+    "steady": 2.2411
+  },
+  "envelope_bestfit_part5@exact": {
+    "compile": 1.66,
+    "steady": 0.0034100000000000003
+  },
+  "scan_part5_envelope@exact": {
+    "compile": 1.4,
+    "steady": 0.08565
+  },
+  "bias_part5_envelope_1000@exact": {
+    "compile": 1.34,
+    "steady": 1.71756
+  },
+  "envelope_bestfit_part6@exact": {
+    "compile": 3.66,
+    "steady": 0.0362
+  },
+  "scan_part6_r_ggH@exact": {
+    "compile": 2.84,
+    "steady": 0.45077
+  },
+  "scan_part6_r_VBF@exact": {
+    "compile": 2.95,
+    "steady": 0.42610000000000003
+  },
+  "scan2d_part6@exact": {
+    "compile": 4.89,
+    "steady": 11.36266
+  },
+  "hessian_part6@exact": {
+    "compile": 1.09,
+    "steady": 0.0003
+  },
+  "impacts_part6@exact": {
+    "compile": 4.12,
+    "steady": 3.46057
+  }
+}

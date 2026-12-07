@@ -38,7 +38,11 @@ uses `.flat` on a `jax.Array`).
   can round onto a bound; re-using it as a starting point fails in `unwrap` (`eqx.error_if`, which also
   kills a whole vmapped batch). The notebook clips starting values into the open interval.
 * Discrete profiling as library functions with one signature: `fit_discrete_exact` / `_roofit` / `_combine`
-  (`DiscreteFit` results; jittable and vmappable), plus `MultiPdf` in paramore.
+  (jittable and vmappable); in the framework notebook `Likelihood.fit` calls them whenever the model has envelopes
+  and the data carry no index, so scans, intervals, impacts and toy fits are discrete-profiled with no extra code.
+* **MIGRAD's update.** optimistix's `DFP` is plain DFP; MIGRAD (Minuit2's `DavidonErrorUpdator`) switches to the
+  BFGS update whenever δᵀγ > γᵀVγ. Plain DFP stalls on some fits that BFGS converges in ≈ 60 steps (4 of 1000
+  goodness-of-fit toys here). A solver with MIGRAD's switch would belong in optimistix or everwillow.
 * `Likelihood.crossings` / `singles` / `impacts`: profile-likelihood intervals (both crossings at once) and
   Combine-style impacts (one `vmap` over the parameters, via `fix_selected`) are generic
   and fully vectorised; they would fit next to `everwillow.uncertainty`.
@@ -61,7 +65,14 @@ uses `.flat` on a `jax.Array`).
 
 ### evermore
 * Nothing needed changing; `scale_log_asymmetric` reproduces Combine's `ProcessNormalization`
-  interpolation exactly and `Compose` handled 12 lnN modifiers per process.
+  interpolation exactly and `Compose` handled 12 lnN modifiers per process; `evm.sample.sample_from_priors` draws
+  the toys' nuisances in the framework notebook.
+
+### The merged package
+* The framework notebook's model layer: `Observable`, `Model` = `Channel`s of `Process`es (a shape and a `Rate`:
+  nominal × POI or normalisation × lnN), `Envelope` (RooMultiPdf); the NLL, Asimov data (`expected`), toys and the
+  saturated model derive from it for any number of channels. Nothing of it exists in the three packages; it costs
+  no speed (the compiled programs are the hand-written ones).
 
 ## Found in other tools (for reference)
 * **Combine v11.1**: `combineTool.py -M Impacts` fails with ROOT 6.40's PyROOT

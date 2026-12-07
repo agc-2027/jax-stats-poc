@@ -7,8 +7,13 @@ A proof of concept that the CMS Combine
 can be done entirely in JAX on top of evermore, paramore and everwillow, with every fit a pure, jittable function and
 every batch of fits a `vmap`.
 
-* `parametric_exercise.py` / `.ipynb` (jupytext pair, the `.py` is the source): the exercise, with
-  everything not provided by the `ever*` packages implemented in section 0 and native Combine results overlaid.
+* `parametric_exercise.py` / `.ipynb` (jupytext pair, the `.py` is the source): the exercise written the way a
+  framework would be. Section 0 is generic library code: a `Model` of channels and processes (shapes, rates with
+  POIs and lnN, envelopes for discrete profiling) from which the likelihood, Asimov data, toys and the saturated
+  model derive, and a `Likelihood` with fits, scans, intervals, impacts, covariances, goodness of fit and discrete
+  profiling. The exercise only declares models and calls methods. Native Combine results are overlaid.
+* `parametric_exercise_original.py` / `.ipynb`: the pre-framework version (same results), with its own benchmarks
+  (`results/*_original.json`).
 * `benchmarks/`: scripts that build the exercise's RooFit workspaces, run native Combine, combine-jax,
   pyhs3 and this implementation, and write `results/*.json`.
 * `external/`: the dependencies as git submodules at pinned commits, `patches/<name>/*.patch`: our changes to
@@ -48,6 +53,7 @@ pixi run execute                                   # applies the patches, fetche
 ```bash
 pixi run lab             # open parametric_exercise.ipynb
 pixi run execute         # re-run the notebook and store its outputs
+pixi run execute-original                  # the same for parametric_exercise_original.ipynb
 DISCRETE_METHOD=combine pixi run execute   # parts 5-6 with Combine's discrete-profiling loop (or roofit)
 ```
 
@@ -58,7 +64,8 @@ pixi run -e combine bench-combine        # builds the workspaces into combine/, 
 pixi run extract-reference               # -> results/combine_reference.json (overlaid in the notebook)
 pixi run -e combine roofit-integrals     # -> results/roofit_integrals.json (numerical-integration reference)
 pixi run -e combine bench-combine-jax    # combine-jax on the same workspaces
-pixi run bench-jax                       # this implementation (CPU; `-e cuda` for GPU)
+pixi run bench-jax                       # this notebook, all tasks and the 3 discrete methods (≈ 8 min; `-e cuda` for GPU)
+NOTEBOOK=parametric_exercise_original pixi run bench-jax   # the pre-framework notebook (-> *_original.json, ≈ 4 min)
 pixi run -e combine export-hs3 && pixi run -e hs3 bench-pyhs3
-pixi run bench-sharding 8                # multi-device (8 forced host devices)
+pixi run bench-sharding 8                # occasional: multi-device (8 forced host devices, ≈ 3 min per count)
 ```

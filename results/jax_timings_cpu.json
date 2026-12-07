@@ -6,220 +6,180 @@
     ],
     "jax": "0.12.1"
   },
-  "_notebook_seconds": 118.04238783405162,
+  "_notebook_seconds": 174.30127175000962,
   "bestfit_part1": {
-    "compile": 0.13275354204233736,
-    "steady": 0.0030884374864399433,
+    "compile": 0.14150162495207042,
+    "steady": 0.003080937487538904,
     "repeat": 10
   },
   "bestfit_part1_binned": {
-    "compile": 0.19772341602947563,
-    "steady": 0.00012070848606526852,
+    "compile": 0.19851954199839383,
+    "steady": 0.00012275000335648656,
     "repeat": 10
   },
   "singles_part1": {
-    "compile": 0.3150656670331955,
-    "steady": 0.02113206248031929,
+    "compile": 0.32029137504287064,
+    "steady": 0.02028872905066237,
     "repeat": 10
   },
   "scan_part1": {
-    "compile": 0.2563494580099359,
-    "steady": 0.02342014602618292,
+    "compile": 0.28353566699661314,
+    "steady": 0.022435666469391435,
     "repeat": 10
-  },
-  "bestfit_part3": {
-    "compile": 0.37769345799461007,
-    "steady": 0.0052374585648067296,
-    "repeat": 10
-  },
-  "scan_part3": {
-    "compile": 0.8707425000611693,
-    "steady": 0.050537791510578245,
-    "repeat": 10
-  },
-  "scan_part3_statonly": {
-    "compile": 0.9431013750145212,
-    "steady": 0.030461499991361052,
-    "repeat": 10
-  },
-  "impacts_part3": {
-    "compile": 1.3533332910155877,
-    "steady": 0.5477135420078412,
-    "repeat": 3
-  },
-  "toys_generate_1000": {
-    "compile": 0.714966082945466,
-    "steady": 0.07746270799543709,
-    "repeat": 3
-  },
-  "bias_fit_poly_1000_singles": {
-    "compile": 1.9682885409565642,
-    "steady": 2.3783634160645306,
-    "repeat": 3
-  },
-  "envelope_bestfit_part5": {
-    "compile": 1.475733708939515,
-    "steady": 0.003495937504339963,
-    "repeat": 10
-  },
-  "scan_part5_envelope": {
-    "compile": 1.322438457980752,
-    "steady": 0.059920187981333584,
-    "repeat": 10
-  },
-  "bias_part5_envelope_1000": {
-    "compile": 1.1821577919181436,
-    "steady": 1.531170458998531,
-    "repeat": 1
-  },
-  "envelope_bestfit_part6": {
-    "compile": 3.3179084160365164,
-    "steady": 0.039592624991200864,
-    "repeat": 10
-  },
-  "scan_part6_r_ggH": {
-    "compile": 2.4534030000213534,
-    "steady": 0.4353341464884579,
-    "repeat": 10
-  },
-  "scan_part6_r_VBF": {
-    "compile": 2.579279499943368,
-    "steady": 0.3878010625485331,
-    "repeat": 10
-  },
-  "scan2d_part6": {
-    "compile": 5.465825250023045,
-    "steady": 14.295396624947898,
-    "repeat": 3
-  },
-  "hessian_part6": {
-    "compile": 1.2546725420979783,
-    "steady": 0.0005332915461622179,
-    "repeat": 10
-  },
-  "envelope_bestfit_part5@exact": {
-    "compile": 1.6456298340344802,
-    "steady": 0.003357207984663546,
-    "repeat": 10
-  },
-  "scan_part5_envelope@exact": {
-    "compile": 1.5185867079999298,
-    "steady": 0.0876273955218494,
-    "repeat": 10
-  },
-  "bias_part5_envelope_1000@exact": {
-    "compile": 1.3099302080227062,
-    "steady": 1.6933660840149969,
-    "repeat": 3
-  },
-  "envelope_bestfit_part6@exact": {
-    "compile": 3.644707208033651,
-    "steady": 0.0350742710288614,
-    "repeat": 10
-  },
-  "scan_part6_r_ggH@exact": {
-    "compile": 2.752688125008717,
-    "steady": 0.4672135419677943,
-    "repeat": 10
-  },
-  "scan_part6_r_VBF@exact": {
-    "compile": 2.8192207500105724,
-    "steady": 0.45184420800069347,
-    "repeat": 10
-  },
-  "scan2d_part6@exact": {
-    "compile": 4.899729042081162,
-    "steady": 11.602562874904834,
-    "repeat": 3
-  },
-  "hessian_part6@exact": {
-    "compile": 1.4153221669839695,
-    "steady": 0.0004148959997110069,
-    "repeat": 10
-  },
-  "envelope_bestfit_part5@combine": {
-    "compile": 1.8661765420110896,
-    "steady": 0.001648770528845489,
-    "repeat": 10
-  },
-  "scan_part5_envelope@combine": {
-    "compile": 2.9914911669911817,
-    "steady": 0.09857062547234818,
-    "repeat": 10
-  },
-  "bias_part5_envelope_1000@combine": {
-    "compile": 2.992468375014141,
-    "steady": 2.737257375032641,
-    "repeat": 3
-  },
-  "envelope_bestfit_part6@combine": {
-    "compile": 4.002493082894944,
-    "steady": 0.0064669164712540805,
-    "repeat": 10
-  },
-  "scan_part6_r_ggH@combine": {
-    "compile": 5.547064375015907,
-    "steady": 0.3171499375021085,
-    "repeat": 10
-  },
-  "scan_part6_r_VBF@combine": {
-    "compile": 5.820553041063249,
-    "steady": 0.1585110414889641,
-    "repeat": 10
-  },
-  "scan2d_part6@combine": {
-    "compile": 10.954677875037305,
-    "steady": 10.600709207938053,
-    "repeat": 3
-  },
-  "envelope_bestfit_part5@roofit": {
-    "compile": 1.227983208023943,
-    "steady": 0.0019147495040670037,
-    "repeat": 10
-  },
-  "scan_part5_envelope@roofit": {
-    "compile": 2.143397332984023,
-    "steady": 0.15995733306044713,
-    "repeat": 10
-  },
-  "bias_part5_envelope_1000@roofit": {
-    "compile": 1.6412189160473645,
-    "steady": 3.290225541917607,
-    "repeat": 3
-  },
-  "envelope_bestfit_part6@roofit": {
-    "compile": 2.5893861659569666,
-    "steady": 0.009749791992362589,
-    "repeat": 10
-  },
-  "scan_part6_r_ggH@roofit": {
-    "compile": 3.9441892920294777,
-    "steady": 0.5852137084584683,
-    "repeat": 10
-  },
-  "scan_part6_r_VBF@roofit": {
-    "compile": 3.903815084020607,
-    "steady": 0.6690676460275427,
-    "repeat": 10
-  },
-  "scan2d_part6@roofit": {
-    "compile": 7.415563666028902,
-    "steady": 20.685047541046515,
-    "repeat": 3
   },
   "gof_part2_data": {
-    "compile": 0.2507164169801399,
-    "steady": 0.0001547705032862723,
+    "compile": 0.26117170799989253,
+    "steady": 0.00015199999324977398,
     "repeat": 10
   },
   "gof_part2_toys_1000": {
-    "compile": 0.9698453749297187,
-    "steady": 0.6715277920011431,
+    "compile": 0.9990781669039279,
+    "steady": 1.4772961670532823,
     "repeat": 3
   },
+  "bestfit_part3": {
+    "compile": 0.39456262497697026,
+    "steady": 0.005010021035559475,
+    "repeat": 10
+  },
+  "scan_part3": {
+    "compile": 0.8260908749653026,
+    "steady": 0.03621343744453043,
+    "repeat": 10
+  },
+  "scan_part3_statonly": {
+    "compile": 0.832740499987267,
+    "steady": 0.028501104039605707,
+    "repeat": 10
+  },
+  "impacts_part3": {
+    "compile": 1.3647807909874246,
+    "steady": 0.532005041022785,
+    "repeat": 3
+  },
+  "toys_generate_1000": {
+    "compile": 0.9564238330349326,
+    "steady": 0.08092008298262954,
+    "repeat": 3
+  },
+  "bias_fit_poly_1000_singles": {
+    "compile": 2.2111144160153344,
+    "steady": 2.2411012499360368,
+    "repeat": 3
+  },
+  "envelope_bestfit_part5@exact": {
+    "compile": 1.6593425000319257,
+    "steady": 0.0034061874612234533,
+    "repeat": 10
+  },
+  "scan_part5_envelope@exact": {
+    "compile": 1.3961200829362497,
+    "steady": 0.08565293747233227,
+    "repeat": 10
+  },
+  "bias_part5_envelope_1000@exact": {
+    "compile": 1.343530207988806,
+    "steady": 1.7175564160570502,
+    "repeat": 3
+  },
+  "envelope_bestfit_part6@exact": {
+    "compile": 3.655119000002742,
+    "steady": 0.036199416557792574,
+    "repeat": 10
+  },
+  "scan_part6_r_ggH@exact": {
+    "compile": 2.8412070829654112,
+    "steady": 0.45076718751806766,
+    "repeat": 10
+  },
+  "scan_part6_r_VBF@exact": {
+    "compile": 2.95391425001435,
+    "steady": 0.4260994580690749,
+    "repeat": 10
+  },
+  "scan2d_part6@exact": {
+    "compile": 4.893893833970651,
+    "steady": 11.362659165984951,
+    "repeat": 3
+  },
+  "hessian_part6@exact": {
+    "compile": 1.0943569160299376,
+    "steady": 0.00030141655588522553,
+    "repeat": 10
+  },
   "impacts_part6@exact": {
-    "compile": 4.219379625050351,
-    "steady": 3.615915499976836,
+    "compile": 4.118552917032503,
+    "steady": 3.460571500007063,
+    "repeat": 3
+  },
+  "envelope_bestfit_part5@combine": {
+    "compile": 1.866021457943134,
+    "steady": 0.001942395989317447,
+    "repeat": 10
+  },
+  "scan_part5_envelope@combine": {
+    "compile": 3.1178003340028226,
+    "steady": 0.09135418746154755,
+    "repeat": 10
+  },
+  "bias_part5_envelope_1000@combine": {
+    "compile": 3.0267754580127075,
+    "steady": 2.5977077080169693,
+    "repeat": 3
+  },
+  "envelope_bestfit_part6@combine": {
+    "compile": 4.2335781659930944,
+    "steady": 0.006636395468376577,
+    "repeat": 10
+  },
+  "scan_part6_r_ggH@combine": {
+    "compile": 6.114998374949209,
+    "steady": 0.2882924170116894,
+    "repeat": 10
+  },
+  "scan_part6_r_VBF@combine": {
+    "compile": 6.269025749992579,
+    "steady": 0.1452109375386499,
+    "repeat": 10
+  },
+  "scan2d_part6@combine": {
+    "compile": 11.665539667010307,
+    "steady": 9.364796249894425,
+    "repeat": 3
+  },
+  "envelope_bestfit_part5@roofit": {
+    "compile": 1.3188319590408355,
+    "steady": 0.002049416536465287,
+    "repeat": 10
+  },
+  "scan_part5_envelope@roofit": {
+    "compile": 2.20190075004939,
+    "steady": 0.15724095847690478,
+    "repeat": 10
+  },
+  "bias_part5_envelope_1000@roofit": {
+    "compile": 1.8186811249470338,
+    "steady": 3.325733583071269,
+    "repeat": 3
+  },
+  "envelope_bestfit_part6@roofit": {
+    "compile": 2.7460234160535038,
+    "steady": 0.009788041526917368,
+    "repeat": 10
+  },
+  "scan_part6_r_ggH@roofit": {
+    "compile": 4.310785457957536,
+    "steady": 0.5822601874824613,
+    "repeat": 10
+  },
+  "scan_part6_r_VBF@roofit": {
+    "compile": 4.41404370800592,
+    "steady": 0.6674938540090807,
+    "repeat": 10
+  },
+  "scan2d_part6@roofit": {
+    "compile": 8.253473750082776,
+    "steady": 19.218552083009854,
     "repeat": 3
   }
 }

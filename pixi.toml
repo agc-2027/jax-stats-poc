@@ -49,6 +49,8 @@ sync = { cmd = "jupytext --sync parametric_exercise.py", depends-on = ["patch"] 
 # run the notebook top to bottom and store outputs in the .ipynb
 execute = { cmd = "jupytext --sync parametric_exercise.py && jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 parametric_exercise.ipynb", depends-on = ["patch", "fetch-data"] }
 lab = { cmd = "jupyter lab", depends-on = ["patch", "fetch-data"] }
+# the pre-framework version of the notebook (parametric_exercise_original.py / .ipynb)
+execute-original = { cmd = "jupytext --sync parametric_exercise_original.py && jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 parametric_exercise_original.ipynb", depends-on = ["patch", "fetch-data"] }
 # benchmarks of this implementation (results land in results/)
 bench-jax = { cmd = "python benchmarks/bench_jax.py", depends-on = ["patch", "fetch-data"] }
 bench-sharding = { cmd = "python benchmarks/bench_sharding.py", depends-on = ["patch", "fetch-data"] }

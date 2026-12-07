@@ -1,0 +1,76 @@
+# re-benchmark 2026-12-05 (DFP + numerically normalised power law), extracted from the run's log
+== pixi run bench-jax [08:34:41]
+bestfit_part1                  compile     0.13 s   steady       3.09 ms
+bestfit_part1_binned           compile     0.20 s   steady       0.12 ms
+singles_part1                  compile     0.32 s   steady      21.13 ms
+scan_part1                     compile     0.26 s   steady      23.42 ms
+bestfit_part3                  compile     0.38 s   steady       5.24 ms
+scan_part3                     compile     0.87 s   steady      50.54 ms
+scan_part3_statonly            compile     0.94 s   steady      30.46 ms
+impacts_part3                  compile     1.35 s   steady     547.71 ms
+toys_generate_1000             compile     0.71 s   steady      77.46 ms
+bias_fit_poly_1000_singles     compile     1.97 s   steady    2378.36 ms
+envelope_bestfit_part5@exact   compile     1.65 s   steady       3.36 ms
+scan_part5_envelope@exact      compile     1.52 s   steady      87.63 ms
+bias_part5_envelope_1000@exact compile     1.31 s   steady    1693.37 ms
+envelope_bestfit_part6@exact   compile     3.64 s   steady      35.07 ms
+scan_part6_r_ggH@exact         compile     2.75 s   steady     467.21 ms
+scan_part6_r_VBF@exact         compile     2.82 s   steady     451.84 ms
+scan2d_part6@exact             compile     4.90 s   steady   11602.56 ms
+hessian_part6@exact            compile     1.42 s   steady       0.41 ms
+== pixi run python -u benchmarks/bench_jax.py envelope_bestfit_part5,scan_part5_envelope,bias_part5_envelope_1000,envelope_bestfit_part6,scan_part6_r_ggH,scan_part6_r_VBF,scan2d_part6 [08:38:14]
+envelope_bestfit_part5@combine compile     1.87 s   steady       1.65 ms
+scan_part5_envelope@combine    compile     2.99 s   steady      98.57 ms
+bias_part5_envelope_1000@combine compile     2.99 s   steady    2737.26 ms
+envelope_bestfit_part6@combine compile     4.00 s   steady       6.47 ms
+scan_part6_r_ggH@combine       compile     5.55 s   steady     317.15 ms
+scan_part6_r_VBF@combine       compile     5.82 s   steady     158.51 ms
+scan2d_part6@combine           compile    10.95 s   steady   10600.71 ms
+== pixi run python -u benchmarks/bench_jax.py envelope_bestfit_part5,scan_part5_envelope,bias_part5_envelope_1000,envelope_bestfit_part6,scan_part6_r_ggH,scan_part6_r_VBF,scan2d_part6 [08:41:48]
+envelope_bestfit_part5@roofit  compile     1.23 s   steady       1.91 ms
+scan_part5_envelope@roofit     compile     2.14 s   steady     159.96 ms
+bias_part5_envelope_1000@roofit compile     1.64 s   steady    3290.23 ms
+envelope_bestfit_part6@roofit  compile     2.59 s   steady       9.75 ms
+scan_part6_r_ggH@roofit        compile     3.94 s   steady     585.21 ms
+scan_part6_r_VBF@roofit        compile     3.90 s   steady     669.07 ms
+scan2d_part6@roofit            compile     7.42 s   steady   20685.05 ms
+== pixi run -e hs3 bench-pyhs3 [08:46:21]
+c (CVM)        compile   23.97 s  value+grad    269.0 µs  migrad     12.9 ms  scan20    111.8 ms  r = 1.5472
+c (fused)      compile    5.60 s  value+grad    281.0 µs  migrad     13.1 ms  scan20    114.5 ms  r = 1.5472
+numba          compile    1.29 s  value+grad    121.7 µs  migrad      6.1 ms  scan20     53.1 ms  r = 1.5472
+jax            compile    0.44 s  value+grad    166.1 µs  migrad      8.2 ms  scan20     73.1 ms  r = 1.5472
+jaxify+optx    compile    0.21 s  fit      6.6 ms  vmapped scan20     28.8 ms
+== why_2d_scan [08:46:57]
+== pixi run bench-sharding 1 [08:49:41]
+1 devices  bias_fit_poly_1000_singles   per_device steady    2.90 s  (first 4.3 s)
+1 devices  bias_fit_poly_1000_singles   spmd       steady    2.90 s  (first 4.2 s)
+1 devices  bias_part5_envelope_1000     per_device steady    1.73 s  (first 2.3 s)
+1 devices  bias_part5_envelope_1000     spmd       steady    1.73 s  (first 2.4 s)
+1 devices  scan2d_part6                 per_device steady   10.57 s  (first 14.1 s)
+1 devices  scan2d_part6                 spmd       steady   11.33 s  (first 14.4 s)
+== pixi run bench-sharding 2 [08:53:14]
+2 devices  bias_fit_poly_1000_singles   per_device steady    3.30 s  (first 6.7 s)
+2 devices  bias_fit_poly_1000_singles   spmd       steady    1.99 s  (first 3.7 s)
+2 devices  bias_part5_envelope_1000     per_device steady    1.77 s  (first 3.2 s)
+2 devices  bias_part5_envelope_1000     spmd       steady    1.23 s  (first 2.0 s)
+2 devices  scan2d_part6                 per_device steady   11.01 s  (first 16.6 s)
+2 devices  scan2d_part6                 spmd       steady   16.09 s  (first 16.7 s)
+== pixi run bench-sharding 4 [08:56:30]
+4 devices  bias_fit_poly_1000_singles   per_device steady    3.84 s  (first 9.9 s)
+4 devices  bias_fit_poly_1000_singles   spmd       steady    1.59 s  (first 3.3 s)
+4 devices  bias_part5_envelope_1000     per_device steady    1.99 s  (first 4.6 s)
+4 devices  bias_part5_envelope_1000     spmd       steady    1.04 s  (first 1.8 s)
+4 devices  scan2d_part6                 per_device steady   10.48 s  (first 21.0 s)
+4 devices  scan2d_part6                 spmd       steady   31.94 s  (first 33.3 s)
+== pixi run bench-sharding 8 [09:00:27]
+8 devices  bias_fit_poly_1000_singles   per_device steady    4.49 s  (first 16.6 s)
+8 devices  bias_fit_poly_1000_singles   spmd       steady    1.39 s  (first 3.3 s)
+8 devices  bias_part5_envelope_1000     per_device steady    2.20 s  (first 7.5 s)
+8 devices  bias_part5_envelope_1000     spmd       steady    1.40 s  (first 2.0 s)
+8 devices  scan2d_part6                 per_device steady   11.93 s  (first 24.7 s)
+8 devices  scan2d_part6                 spmd       steady   67.63 s  (first 69.5 s)
+# why_2d_scan.py
+one fit, unbatched: 1.37 ms -> 7569 one after another = 10.4 s
+optimiser steps per fit: 82-253 (mean 138); executed lane-steps / useful steps in batches of 128 points = 1.79
+2D scan with one function combination (841 fits): 1.45 s
+2D scan, exact envelope (7569 fits): 11.79 s

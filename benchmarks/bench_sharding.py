@@ -1,11 +1,11 @@
-"""Multi-device scaling of the batched workloads (toys, envelope toys, 2D scan).
+"""Multi-device scaling of the batched workloads (toys, envelope toys, 2D scan); an occasional study, not part of
+the routine benchmark (each device count is a process that runs the notebook first).
 
-The batch (toys or scan points) is split over a 1D device mesh with `jax.shard_map`;
-every device runs its own vmapped fits (independent while-loops, no cross-device
-synchronisation per optimiser iteration). On a laptop the devices are forced host
-CPU devices; on a GPU node the same code runs over the visible GPUs.
+The batch (toys or scan points) is split over a 1D device mesh: SPMD (`jit` with the batch axis sharded) for the
+toys, per-device dispatch (one jitted call per device on its chunk, independent while-loops) for the 2D scan. On a
+laptop the devices are forced host CPU devices; on a GPU node the same code runs over the visible GPUs.
 
-    pixi run python benchmarks/bench_sharding.py 8          # 8 host-CPU devices
+    pixi run bench-sharding 8                               # 8 host-CPU devices (~3 min)
     pixi run -e cuda python benchmarks/bench_sharding.py    # all visible GPUs
 """
 
@@ -31,9 +31,14 @@ os.chdir(HERE)
 plt.show = lambda *a, **k: plt.close("all")
 
 
+# NOTEBOOK=parametric_exercise_original runs the pre-framework notebook (results get its suffix)
+NOTEBOOK = os.environ.get("NOTEBOOK", "parametric_exercise")
+SUFFIX = NOTEBOOK.removeprefix("parametric_exercise")
+
+
 def main() -> None:
     g: dict = {"__name__": "notebook"}
-    exec(compile((HERE / "parametric_exercise.py").read_text(), "parametric_exercise.py", "exec"), g)
+    exec(compile((HERE / f"{NOTEBOOK}.py").read_text(), f"{NOTEBOOK}.py", "exec"), g)
     import jax
     import jax.numpy as jnp
     from jax.sharding import NamedSharding
@@ -65,41 +70,48 @@ def main() -> None:
     lik4, lik5, lik6 = g["liks_p4"]["poly"], g["lik_p5"], g["lik_p6"]
 
     def bias_one(toy):
-        best = lik4.fit(toy, lik4.cond(), lik4.init)
+        best = lik4.fit(toy)
         lo, hi = lik4.singles(toy, "r", best, iterations=4)
         return jnp.stack([best.values["r"], lo, hi])
 
-    def envelope_one(toy):
-        res = g["fit_discrete_p5"](toy)
-        return jnp.stack([res.fit.values["r"], res.index[0].astype(float)])
+    if SUFFIX:  # the pre-framework notebook: discrete-profiled fits are separate functions
 
-    def point2d(pt):
-        return g["fit_discrete_p6"](g["data6"], lik6.cond(**pt), g["best6"]).fit.nll
+        def envelope_one(toy):
+            res = g["fit_discrete_p5"](toy)
+            return jnp.stack([res.fit.values["r"], res.index[0].astype(float)])
 
+        def point2d(pt):
+            return g["fit_discrete_p6"](g["data6"], lik6.cond(**pt), g["best6"]).fit.nll
+
+    else:  # framework: the likelihood's fit profiles the envelopes
+
+        def envelope_one(toy):
+            res = lik5.fit(toy)
+            return jnp.stack([res.values["r"], res.index[0].astype(float)])
+
+        def point2d(pt):
+            return lik6.fit(g["data6"], lik6.cond(**pt), g["best6"]).nll
+
+    # the strategy the notebook's table reports for each workload (SPMD for toys, per-device dispatch for the 2D scan)
     tasks = {
-        "bias_fit_poly_1000_singles": (jax.vmap(bias_one), g["toys"]),
-        "bias_part5_envelope_1000": (jax.vmap(envelope_one), g["toys5"]),
-        "scan2d_part6": (lambda pts: jax.lax.map(point2d, pts, batch_size=128), g["points2d"]),
+        "bias_fit_poly_1000_singles": (jax.vmap(bias_one), g["toys"], spmd),
+        "bias_part5_envelope_1000": (jax.vmap(envelope_one), g["toys5"], spmd),
+        "scan2d_part6": (lambda pts: jax.lax.map(point2d, pts, batch_size=128), g["points2d"], per_device),
     }
     out = {"devices": [str(d) for d in devices], "n_devices": n}
-    for name, (fn, batch) in tasks.items():
+    for name, (fn, batch, wrap) in tasks.items():
         size = jax.tree.leaves(batch)[0].shape[0]
         padded = pad(batch, -(-size // n) * n)
-        for strategy, wrap in [("per_device", per_device), ("spmd", spmd)]:
-            f = wrap(fn)
-            try:
-                t0 = time.perf_counter()
-                jax.block_until_ready(f(padded))
-                first = time.perf_counter() - t0
-                t0 = time.perf_counter()
-                jax.block_until_ready(f(padded))
-                steady = time.perf_counter() - t0
-            except Exception as e:  # noqa: BLE001
-                print(f"{n} devices  {name:28s} {strategy:10s} failed: {type(e).__name__}: {str(e)[:200]}", flush=True)
-                continue
-            out[f"{name}/{strategy}"] = {"first_call": first, "steady": steady}
-            print(f"{n} devices  {name:28s} {strategy:10s} steady {steady:7.2f} s  (first {first:.1f} s)", flush=True)
-    path = HERE / "results" / f"sharding_{jax.default_backend()}_{n}.json"
+        f, strategy = wrap(fn), wrap.__name__
+        t0 = time.perf_counter()
+        jax.block_until_ready(f(padded))  # compiles
+        first = time.perf_counter() - t0
+        t0 = time.perf_counter()
+        jax.block_until_ready(f(padded))
+        steady = time.perf_counter() - t0
+        out[f"{name}/{strategy}"] = {"first_call": first, "steady": steady}
+        print(f"{n} devices  {name:28s} {strategy:10s} steady {steady:7.2f} s  (first {first:.1f} s)", flush=True)
+    path = HERE / "results" / f"sharding_{jax.default_backend()}_{n}{SUFFIX}.json"
     path.write_text(json.dumps(out, indent=2))
 
 

@@ -10,28 +10,16 @@
     "cpu:7"
   ],
   "n_devices": 8,
-  "bias_fit_poly_1000_singles/per_device": {
-    "first_call": 16.6235561670037,
-    "steady": 4.48943712504115
-  },
   "bias_fit_poly_1000_singles/spmd": {
-    "first_call": 3.3189588750246912,
-    "steady": 1.389097374980338
-  },
-  "bias_part5_envelope_1000/per_device": {
-    "first_call": 7.517727958969772,
-    "steady": 2.1994712910382077
+    "first_call": 3.2205623750342056,
+    "steady": 1.3552241249708459
   },
   "bias_part5_envelope_1000/spmd": {
-    "first_call": 1.9965780840720981,
-    "steady": 1.3950600000098348
+    "first_call": 1.776902792043984,
+    "steady": 1.2382576250238344
   },
   "scan2d_part6/per_device": {
-    "first_call": 24.689148583915085,
-    "steady": 11.93245574994944
-  },
-  "scan2d_part6/spmd": {
-    "first_call": 69.46105874993373,
-    "steady": 67.62658258306328
+    "first_call": 23.059273416991346,
+    "steady": 12.081748124910519
   }
 }

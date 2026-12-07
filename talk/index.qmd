@@ -2,7 +2,7 @@
 title: "JAX for CMS statistics: a proof of concept"
 subtitle: "Combine's parametric exercise on the ever\\* stack"
 author: "Iason Krommydas"
-date: today
+date: 2026-12-08
 format:
   revealjs:
     theme: default
@@ -81,11 +81,12 @@ Test case: Combine's official tutorial on parametric models (next slides).
 ## Terms used in the results
 
 - **Nuisance parameter**: an uncertain model parameter with a prior, fitted together with r
-- **Profile likelihood scan**: −2ΔlnL as a function of r, with every other parameter refitted at each point; the 68% interval is where it is below 1
+- **NLL**: the negative log-likelihood, which every fit minimises
+- **Profile likelihood scan**: −2ΔlnL (twice the NLL above its minimum) as a function of r, with every other parameter refitted at each point; the 68% interval is where it is below 1
 - **Asimov dataset**: the expected data without statistical fluctuations, for expected results
 - **Toys**: pseudo-datasets generated from the model
 - **Impact** of a nuisance parameter: the shift of r when it is fixed at its −1σ or +1σ value and everything else is refitted
-- **Discrete profiling**: the choice of background function is a discrete nuisance parameter; at each point the function with the lowest −2lnL + penalty wins (the "envelope")
+- **Discrete profiling**: the choice of background function is a discrete nuisance parameter; at each point the function with the lowest NLL + penalty wins (the "envelope")
 - **Saturated goodness of fit**: the fit compared with a model that reproduces every bin exactly; toys give its distribution and a p-value
 
 # Long-term plan
@@ -99,7 +100,7 @@ Test case: Combine's official tutorial on parametric models (next slides).
 | parameters, priors, modifiers | nuisances and their effects |
 | model | channels × processes, each a shape and a rate (a datacard) |
 | inference | fits, scans, intervals, impacts, goodness of fit, limits, toys |
-| input/output | datacards, workspaces |
+| input/output | a model format, to be decided (e.g. HS3 only) |
 | execution | CPU, GPU, sharding over devices |
 
 ## Design principles
@@ -109,7 +110,6 @@ Test case: Combine's official tutorial on parametric models (next slides).
 - Every batch of fits (toys, scan points, impacts) is a `vmap`
 - Exact AD gradients and Hessians
 - No ROOT at runtime
-- Reproducible: pixi, pinned submodules, patches as files
 - Continuous closure tests against native Combine
 
 # What was built
@@ -152,12 +152,16 @@ No speed cost: `jit` traces through the classes (framework / hand-written code: 
 | signal strength r, simple fit (part 2) | 1.5472 | 1.5472 | < 10⁻⁴ |
 | 68% interval on r (part 2) | [1.3373, 1.7609] | [1.3373, 1.7610] | 10⁻⁴ |
 | goodness-of-fit statistic on the data (part 2) | 285.176 | 285.175 | 10⁻³ |
-| goodness-of-fit p-value, 1000 toys (part 2) | 0.942 | 0.940 | different toys |
+| goodness-of-fit p-value, 1000 toys (part 2) | 0.942 | 0.940 | 0.002 † |
 | impact of the jet energy scale on r, −1σ / +1σ (part 3) | +0.080 / −0.083 | +0.082 / −0.080 | 0.002 |
 | impact of the jet energy scale on r_ggH (part 6) | +0.075 / −0.078 | +0.074 / −0.079 | ≤ 0.001 |
 | impact of the VBF-category background yield on r_VBF (part 6) | +0.100 / −0.101 | +0.100 / −0.100 | ≤ 0.001 |
-| r_ggH / r_VBF (part 6) | 1.4826 / 0.5501 | 1.4822 / 0.5477 | signal fit, see next slide |
-| correlation of r_ggH and r_VBF (part 6) | −0.194 | −0.199 | signal fit, see next slide |
+| r_ggH / r_VBF (part 6) | 1.4826 / 0.5501 | 1.4822 / 0.5477 | 4·10⁻⁴ / 2.4·10⁻³ \* |
+| correlation of r_ggH and r_VBF (part 6) | −0.194 | −0.199 | 0.005 \* |
+
+\* RooFit's fit stops early: the ggH signal Gaussian, fitted to simulation in the VBF-like category (weights of O(10⁻⁸)), ends at a width of 2.466 GeV instead of the minimum at 2.493 GeV that our fit reaches. Combine's workspace has RooFit's values; with them we get 1.4830 / 0.5473 and −0.196.
+
+† Different toys (each generates its own); the statistical uncertainty of a p-value from 1000 toys is ±0.008.
 
 ## Scans and the remaining differences {.smaller}
 
@@ -172,11 +176,11 @@ Power-law normalisation with RooFit's integrator ported to JAX: 1.82072696295961
 
 Every remaining difference is understood:
 
-- Combine's fits stop within Minuit's tolerance; our minima have the lower −lnL
-- RooFit's fit of the ggH signal shape in the VBF-like category stops early (simulation weights of O(10⁻⁸)); with
-  RooFit's shapes we get r_ggH = 1.4830, r_VBF = 0.5473, correlation −0.196
+- Combine's fits stop within Minuit's tolerance; our minima have the lower NLL
+- RooFit's fit of the ggH signal Gaussian in the VBF-like category stops early (simulation weights of O(10⁻⁸)); with
+  RooFit's fitted values we get r_ggH = 1.4830, r_VBF = 0.5473, correlation −0.196
 - Combine's choice of background function stops early at the two lowest-r points of part 5: all three methods here,
-  and combine-jax, find a lower envelope (by 0.94 in −lnL)
+  and combine-jax, find a lower envelope (NLL lower by 0.94)
 
 ## Impacts on both signal strengths (part 6)
 
@@ -203,7 +207,7 @@ Left: 68% and 95% regions of (r_ggH, r_VBF) (part 6), red = native Combine. Righ
 
 ![](figures/envelope_part5.png){fig-align="center" width="95%"}
 
-Right: −2ΔlnL of r for each background function (+ penalty); left: the envelope (black), which takes the lowest at
+Right: −2ΔlnL vs r for each background function (+ penalty); left: the envelope (black), which takes the lowest at
 every r. At r = 0.55 and 0.65 it switches to the polynomial; native Combine (circles) keeps the exponential.
 
 ## Preliminary performance {.smaller}
@@ -232,18 +236,6 @@ Laptop CPU (Apple M4 Max), float64:
 
 # Outlook
 
-## Where the abstractions should live {.smaller}
-
-| piece | where it would live | status |
-|---|---|---|
-| parameters, priors, lnN modifiers, prior sampling | evermore | exists |
-| analytic Exponential, Chebychev, MultiPdf, GenericPdf + numerical integration | paramore | new |
-| weighted and binned extended likelihoods | paramore | upstream candidate |
-| Model: channels × processes, rates, envelopes; likelihood, expected data, toys, goodness-of-fit model | new model layer of the merged package | new |
-| fixed parameters as data; fits, scans, intervals, impacts, covariance, goodness of fit | everwillow | new |
-| discrete profiling (3 methods) | everwillow | new |
-| flat parameter vector (compile time linear instead of quadratic in the number of parameters) | everwillow | patch |
-
 ## How far from a real analysis {.smaller}
 
 The exercise's full catalogue of methods and shapes is covered and matched to Combine. But:
@@ -262,10 +254,11 @@ The exercise's full catalogue of methods and shapes is covered and matched to Co
 ## Next steps
 
 1. GPU and multi-GPU: same benchmarks on GPUs, then sharding across them
-2. Move this into the ever\* stack, following the table, and clean it up to framework quality, with tests
-3. Full coverage for combinations: more pdfs (Crystal Ball, Bernstein, splines), template morphing, bin-by-bin statistical uncertainties, gmN and rateParam, physics models, limits and significances, datacard and workspace import
-4. Scale tests: a real STXS-sized card and a combination (compile time, memory, runtime)
-5. Closure tests against Combine in CI
+2. Build the framework: one package from the ever\* pieces and this PoC's abstractions, at framework quality, with tests
+3. Full coverage for combinations: more pdfs (Crystal Ball, Bernstein, splines), template morphing, bin-by-bin statistical uncertainties, gmN and rateParam, physics models, limits and significances
+4. Decide the input format: e.g. HS3 only, rather than Combine datacards and ROOT workspaces
+5. Scale tests: a real STXS-sized card and a combination (compile time, memory, runtime)
+6. Closure tests against Combine in CI
 
 ## Backup: other JAX implementations {.smaller}
 
@@ -276,3 +269,15 @@ The exercise's full catalogue of methods and shapes is covered and matched to Co
 
 - combine-jax translates existing ROOT workspaces; its intervals, impacts and 2D scans run on Asimov data only
 - pyhs3 needs an HS3 export, which Combine workspaces do not support
+
+## Backup: where the pieces fit in the current packages {.smaller}
+
+| piece | where it would live | status |
+|--------------------------------------|------------------|----------|
+| parameters, priors, lnN modifiers, prior sampling | evermore | exists |
+| analytic Exponential, Chebychev, MultiPdf, GenericPdf + numerical integration | paramore | new |
+| weighted and binned extended likelihoods | paramore | upstream candidate |
+| Model: channels × processes, rates, envelopes; likelihood, expected data, toys, goodness-of-fit model | new model layer of the merged package | new |
+| fixed parameters as data; fits, scans, intervals, impacts, covariance, goodness of fit | everwillow | new |
+| discrete profiling (3 methods) | everwillow | new |
+| flat parameter vector (compile time linear instead of quadratic in the number of parameters) | everwillow | patch |

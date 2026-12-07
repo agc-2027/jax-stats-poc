@@ -1,0 +1,240 @@
+---
+title: "JAX for CMS statistics: a proof of concept"
+subtitle: "Combine's parametric exercise on the ever\\* stack"
+author: "Iason Krommydas"
+date: today
+format:
+  revealjs:
+    theme: default
+    transition: none
+    slide-number: true
+    hash-type: number
+    history: false
+    embed-resources: true
+    controls: false
+    code-line-numbers: false
+    width: 1600
+    height: 900
+---
+
+# Context
+
+## Why JAX for statistics
+
+- Combine (RooFit/ROOT) is the CMS statistics workhorse
+  - Minuit with numerical gradients, one process per fit
+  - large toy studies, scans and combinations scale out over batch farms
+- JAX offers
+  - exact gradients and Hessians by automatic differentiation
+  - the whole likelihood and fit compiled to native code (`jit`)
+  - many fits as one batched program (`vmap`)
+  - GPUs and multiple devices
+
+## The JAX statistics landscape
+
+| package | role |
+|---|---|
+| evermore | parameters, priors, modifiers |
+| paramore | parametric pdfs |
+| everwillow | fits, parameter bounds, uncertainties |
+| combine-jax | Combine workspaces translated to JAX |
+| pyhs3 | HS3 JSON → PyTensor / JAX |
+
+The ever\* packages exist, but separately and partially.
+
+## The question
+
+- Can a pure-JAX stack reproduce a complete Combine workflow, including the hard parts?
+  - discrete profiling, numerical integration, impacts, toys, goodness of fit
+- Does it match Combine's numbers, and is it faster?
+- What would the framework look like?
+
+Test case: Combine's 2023 parametric H→γγ exercise, parts 1–6 and its extensions.
+
+# Long-term plan
+
+## One framework, in layers
+
+| layer | contents |
+|---|---|
+| data and observables | datasets, ranges, binning |
+| pdfs | parametric shapes |
+| parameters, priors, modifiers | nuisances and their effects |
+| model | channels × processes, each a shape and a rate (a datacard) |
+| inference | fits, scans, intervals, impacts, goodness of fit, limits, toys |
+| input/output | datacards, workspaces |
+| execution | CPU, GPU, sharding over devices |
+
+## Design principles
+
+- Every fit is a pure, jittable function
+- Fixing parameters is data (a runtime mask): one compiled program serves fits, scans, stat-only scans and impacts
+- Every batch of fits (toys, scan points, impacts) is a `vmap`
+- Exact AD gradients and Hessians
+- No ROOT at runtime
+- Reproducible: pixi, pinned submodules, patches as files
+- Continuous closure tests against native Combine
+
+# What was built
+
+## The whole exercise in JAX
+
+- Signal and background modelling, fits, intervals, scans, Asimov
+- Systematics, uncertainty breakdown, impacts
+- Toys and bias studies
+- Discrete profiling (`RooMultiPdf`), three methods: exact envelope, RooFit's loop, Combine's loop
+- Two categories, two POIs: 1D/2D scans, correlation, impacts
+- Extensions: binned fit, saturated goodness of fit with toys
+- Numerical integration: RooFit's Romberg integrator in JAX, differentiable, identical to RooFit's integrals
+
+## A framework sketch
+
+```python
+# part 6: two categories, ggH and VBF signals, a background envelope in each
+bkg = lambda c: Process("bkg_mass", envelope(f"_{c}"), Rate(1.0, f"bkg_norm_{c}"))
+model = Model(
+    [Channel(c, MASS, [signal_process("ggH", c), signal_process("VBF", c), bkg(c)]) for c in CATS],
+    params,
+)
+lik = model.likelihood(method="exact")   # envelopes profiled in every fit
+
+best = lik.fit(data)                                     # MultiDimFit
+grid = lik.scan(data, {"r_ggH": x, "r_VBF": y}, init=best)  # --algo grid
+_, r_at = lik.impacts(data, best, ["r_ggH", "r_VBF"], names)  # Impacts
+toys = model.toys(key, params, 1000)                     # -t 1000
+q, _ = goodness_of_fit(lik, model, data)                 # GoodnessOfFit
+```
+
+The model is declared like a datacard; likelihood, Asimov data, toys and the saturated model derive from it. No speed
+cost: `jit` traces through the classes (framework / hand-written code: median 0.99 over 21 tasks).
+
+# Results
+
+## Closure tests vs native Combine 11.1 {.smaller}
+
+| check | JAX | Combine | difference |
+|---|---|---|---|
+| part 2 best fit r | 1.5472 | 1.5472 | < 10⁻⁴ |
+| part 2 68% interval | [1.3373, 1.7609] | [1.3373, 1.7610] | 10⁻⁴ |
+| goodness of fit q, data | 285.176 | 285.175 | 10⁻³ |
+| goodness-of-fit p-value, 1000 toys | 0.942 | 0.940 | different toys |
+| part 3 impact of CMS_scale_j on r (−1σ / +1σ) | +0.080 / −0.083 | +0.082 / −0.080 | 0.002 |
+| part 6 impact of CMS_scale_j on r_ggH | +0.075 / −0.078 | +0.074 / −0.079 | ≤ 0.001 |
+| part 6 impact of bkg_norm_Tag1 on r_VBF | +0.100 / −0.101 | +0.100 / −0.100 | ≤ 0.001 |
+| part 6 r_ggH / r_VBF | 1.4826 / 0.5501 | 1.4822 / 0.5477 | Tag1 signal fit* |
+| part 6 correlation(r_ggH, r_VBF) | −0.194 | −0.199 | Tag1 signal fit* |
+
+## Scans and the remaining differences {.smaller}
+
+| likelihood scan | points | max difference in −2ΔlnL |
+|---|---|---|
+| part 2, r | 20 | 8·10⁻⁴ |
+| part 3, total | 20 | 1.0·10⁻³ |
+| part 3, theory frozen | 20 | 0.011 |
+| part 3, stat-only | 20 | 0.031 |
+
+Power-law normalisation with RooFit's integrator ported to JAX: 1.8207269629596183·10⁻¹² in both.
+
+Every remaining difference is understood:
+
+- Combine's fits stop within MIGRAD's tolerance; our minima have the lower NLL
+- \* RooFit's fit of the Tag1 signal to MC weights of O(10⁻⁸) stops early; with its shapes we get r_ggH = 1.4830,
+  r_VBF = 0.5473, correlation −0.196
+- Combine's discrete search stops early at the two lowest-r points of part 5: all three methods here, and
+  combine-jax, find an envelope 0.94 lower in NLL
+
+## Impacts on two POIs (part 6)
+
+![](figures/impacts_part6.png){fig-align="center" width="95%"}
+
+21 parameters, both POIs, every fit discrete-profiled: one program, 3.8 s (combineTool: 66.6 s).
+
+## 2D scan and goodness of fit
+
+:::: {.columns}
+::: {.column width="50%"}
+![](figures/scan2d_part6.png){width="100%"}
+:::
+::: {.column width="50%"}
+![](figures/gof.png){width="100%"}
+:::
+::::
+
+Left: part-6 68%/95% contours, red = native Combine. Right: saturated test, 1000 toys, dashed = native Combine.
+
+## Discrete profiling (part 5)
+
+![](figures/envelope_part5.png){fig-align="center" width="95%"}
+
+At r = 0.55 and 0.65 the envelope switches to the polynomial; native Combine (circles) keeps the exponential.
+
+## Preliminary performance {.smaller}
+
+Laptop CPU (Apple M4 Max), float64:
+
+| task | native Combine | JAX | speed-up |
+|---|---|---|---|
+| part 2 best fit | 0.47 s | 2.1 ms | ≈ 220× (Combine: mostly start-up) |
+| part 2 20-point scan | 0.50 s | 23 ms | 22× |
+| part 3 20-point scan | 0.82 s | 50 ms | 16× |
+| part 5 discrete-profiled 20-point scan | 0.56 s | 103 ms | 5.4× |
+| part-3 impacts (16 parameters) | 21.5 s | 0.60 s | 36× |
+| part-6 impacts (21 parameters, 2 POIs) | 66.6 s | 3.8 s | 18× |
+| 1000 toys, fit + interval | 10.7 s | 2.5 s | 4.3× |
+| goodness of fit, 1000 toys | 1.7 s | 0.32 s | 5.3× |
+| 1000 toys with discrete profiling | 6.3 s | 1.8 s | 3.5× |
+| part-6 2D scan, 29 × 29 | 16.5 s | 12.7 s | 1.3× |
+
+## Reading the numbers
+
+- A single fit takes milliseconds in both; the gains are in batched work
+- The 2D scan is the weak spot: on a CPU a batch of fits is no faster than the fits one by one, a batch waits for its slowest fit, and the exact envelope does 9 fits per point. A GPU should change this (not measured yet)
+- Compilation: 0.1–5 s per program; the whole notebook runs in ≈ 2.5 min
+- Lesson: optimistix's plain DFP stalled on some fits; MIGRAD switches between the DFP and BFGS updates. We use BFGS, as combine-jax does
+
+# Outlook
+
+## Where the abstractions should live {.smaller}
+
+| piece | where it would live | status |
+|---|---|---|
+| parameters, priors, lnN modifiers, prior sampling | evermore | exists |
+| analytic Exponential, Chebychev, MultiPdf, GenericPdf + Romberg | paramore | new |
+| weighted and binned extended likelihoods | paramore | upstream candidate |
+| Model: channels × processes, rates, envelopes; likelihood, Asimov, toys, saturated model | new model layer of the merged package | new |
+| fixed parameters as data; fits, scans, intervals, impacts, covariance, goodness of fit | everwillow | new |
+| discrete profiling (3 methods) | everwillow | new |
+| flat parameter vector (compile time quadratic → linear) | everwillow | patch |
+
+## How far from a real analysis {.smaller}
+
+The exercise's full catalogue of methods and shapes is covered and matched to Combine. But:
+
+| | the exercise | a real analysis |
+|---|---|---|
+| signal shape | one Gaussian per process and category | sums of Gaussians or double-sided Crystal Ball |
+| categories | 2 | tens of STXS categories, many processes |
+| parameters | ≈ 33 | hundreds; thousands in combinations |
+| functions per envelope | 3 | ≈ 10 |
+| shape systematics | 2 | many |
+
+- Main fear: compile time for full analyses and combinations (one quadratic blow-up already found and fixed). Mitigations: stack and vmap similar channels, scan over channels, persistent compilation cache
+- The exact envelope needs ∏Nₖ fits per point; Combine's loop (implemented) needs ≈ 1 + Σ(Nₖ − 1) per pass
+
+## Next steps
+
+1. GPU and multi-GPU: same benchmarks on GPUs, then sharding across them
+2. Move this into the ever\* stack, following the table, and clean it up to framework quality, with tests
+3. Full coverage for combinations: more pdfs (Crystal Ball, Bernstein, splines), template morphing, bin-by-bin statistical uncertainties, gmN and rateParam, physics models, limits and significances, datacard and workspace import
+4. Scale tests: a real STXS-sized card and a combination (compile time, memory, runtime)
+5. Closure tests against Combine in CI
+
+## Backup: other JAX implementations {.smaller}
+
+| task (part 2) | this PoC | combine-jax | pyhs3 (numba / JAX / C) |
+|---|---|---|---|
+| best fit | 2.1 ms (compile 0.16 s) | 6.0 ms (compile 1.7 s) | 6.6 / 8.2 / 12.9 ms |
+| 20-point scan | 23 ms | 90 ms | 58 / 72 / 111 ms |
+
+- combine-jax translates existing ROOT workspaces; its intervals, impacts and 2D grids run on Asimov data only
+- pyhs3 needs an HS3 export, which Combine workspaces do not support

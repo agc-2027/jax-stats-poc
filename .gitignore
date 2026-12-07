@@ -8,3 +8,4 @@ benchmarks/cjax_shim/cms_combine/_lib/
 *.log
 !results/*.log
 combine_logger.out
+.DS_Store

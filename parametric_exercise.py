@@ -78,7 +78,18 @@ from everwillow.uncertainty import hessian_matrix  # noqa: E402
 from flax import nnx  # noqa: E402
 
 hep.style.use("CMS")
-plt.rcParams["figure.figsize"] = (8, 6)
+# the CMS style's fonts are sized for 10 x 10 inch figures: scale them to ours
+plt.rcParams.update(
+    {
+        "figure.figsize": (8, 6),
+        "font.size": 14,
+        "axes.labelsize": 16,
+        "axes.titlesize": 16,
+        "xtick.labelsize": 13,
+        "ytick.labelsize": 13,
+        "legend.fontsize": 12,
+    }
+)
 
 # How parts 5 and 6 profile the discrete background-function choice (DISCRETE_PROFILING.md):
 #   "exact"   - fit every combination of functions fully and take the minimum (the method's definition)
@@ -1092,7 +1103,7 @@ def plot_scans(curves, poi="r", ref_keys=(), ax=None, ylim=8):
     ax.axhline(1, color="gray", ls="--")
     ax.axhline(4, color="gray", ls=":")
     ax.set(xlabel=poi, ylabel=r"$-2\Delta\ln L$", ylim=(0, ylim))
-    ax.legend(fontsize=14)
+    ax.legend()
     return ax
 
 
@@ -1116,7 +1127,7 @@ def plot_impacts(ax, names, values, best, poi="r", ref=None, aliases=None):
     ax.set_yticks(y, [names[i] for i in order], fontsize=12)
     sub = poi.partition("_")[2]
     ax.set_xlabel(rf"$\Delta r_{{\mathrm{{{sub}}}}}$" if sub else r"$\Delta r$")
-    ax.legend(fontsize=13)
+    ax.legend()
     return ax
 
 
@@ -1159,9 +1170,9 @@ for mh, c in [(125.0, "r"), (120.0, "C2"), (130.0, "C0")]:
 for ax in (ax1, ax2):
     ax.set_xlabel(r"$m_{\gamma\gamma}$ [GeV]")
     ax.set_xlim(110, 140)
-    ax.legend()
+    ax.legend(loc="upper left")
 ax1.set_ylabel("Events / 0.5 GeV")
-ax2.set_title("model is parametric in $m_H$", fontsize=16)
+ax2.set_title("model is parametric in $m_H$")
 plt.show()
 
 # %% [markdown]
@@ -1364,7 +1375,8 @@ if ref_gof:
     ax.hist(ct, bins, histtype="step", lw=2, ls="--", color="k", label=f"toys (native Combine): p = {p_c:.3f}")
     ax.axvline(ref_gof["data"], color="k", ls=":", lw=2, label=f"data (native Combine): q = {ref_gof['data']:.1f}")
 ax.set(xlabel="saturated test statistic $q$", ylabel="toys")
-ax.legend(fontsize=13)
+ax.set_ylim(0, 1.45 * ax.get_ylim()[1])
+ax.legend(loc="upper right")
 plt.show()
 
 # %% [markdown]
@@ -1686,7 +1698,8 @@ if "bias_truth_exp_fit_poly" in combine_ref:
         label=f"Combine, fit poly: μ = {cp.mean():+.2f}, σ = {cp.std():.2f}",
     )
 ax.set(xlabel=r"pull $(r_{truth}-r_{fit})/\sigma_{fit}$", ylabel="toys", title=f"truth: {truth}")
-ax.legend(fontsize=13)
+ax.set_ylim(0, 1.4 * ax.get_ylim()[1])
+ax.legend(loc="upper right")
 plt.show()
 
 # %% [markdown]
@@ -1766,7 +1779,7 @@ for i, (k, c) in enumerate(zip(BKG, ["tab:blue", "tab:orange", "tab:red"], stric
     ax2.plot(r_grid5, curves[i], color=c, lw=2, label=f"{k} (+ penalty {0.5 * N_PARAMS[i]:g})")
 ax2.plot(r_grid5, env, "k--", lw=2, label=f"envelope ({DISCRETE_METHOD})")
 ax2.set(xlabel="r", ylabel=r"$-2\Delta\ln L$", ylim=(-1, 60))
-ax2.legend(fontsize=14)
+ax2.legend()
 plt.show()
 
 # %% [markdown]
@@ -2049,7 +2062,7 @@ ax.plot(1, 1, "rD", label="SM")
 ax.plot([], [], "w", lw=5, label=f"JAX ({DISCRETE_METHOD}): 68% / 95% CL")
 fig.colorbar(pc, label=r"$-2\Delta\ln L$")
 ax.set(xlabel=r"$r_{ggH}$", ylabel=r"$r_{VBF}$")
-ax.legend(fontsize=13, loc="upper right")
+ax.legend(loc="lower right")
 plt.show()
 
 # %%

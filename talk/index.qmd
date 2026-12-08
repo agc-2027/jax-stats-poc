@@ -114,6 +114,24 @@ Test case: Combine's official tutorial on parametric models (next slides).
 
 # What was built
 
+## Previous work: the paramore examples {.smaller}
+
+Two scripts in paramore by M. Galli, with M. Aly (2025): `examples/combine_gammagamma.py` and
+`examples/combine_gammagamma_toys.py`
+
+| exercise part | what the examples cover |
+|------------------------|--------------------------------------------------------------|
+| 1. Model building | the expected signal yield from simulation; the signal mean and width taken from the exercise's fit (no shape or sideband fits) |
+| 2. Simple fits | the unbinned fit of r, with uncertainties from the BFGS inverse-Hessian estimate (no intervals or scans) |
+| 3. Systematic uncertainties | the full model (photon ID and jet energy scale yield uncertainties, photon energy scale and resolution shape nuisances) and its best fit (no breakdown or impacts) |
+| 4. Toys and bias studies | 1000 unbinned toys with nuisances drawn from their priors, generated and fitted with `vmap` (events padded to a fixed size and masked); no bias study |
+| 5. Discrete profiling | not covered |
+| 6. Two categories | not covered |
+
+Same stack as here: evermore parameters and modifiers, paramore pdfs, optimistix BFGS, `vmap` over toys. This PoC
+builds on it and adds intervals, scans, breakdown and impacts (parts 2–3), the bias study (part 4), parts 5 and 6, the
+closure tests against Combine and the framework.
+
 ## The whole exercise in JAX
 
 - All six parts and the tutorial's extensions (binned fit, expected results, goodness of fit with toys)

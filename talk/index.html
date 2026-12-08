@@ -1447,6 +1447,49 @@ Iason Krommydas
 <h1>What was built</h1>
 
 </section>
+<section class="slide level2 smaller">
+<h2>Previous work: the paramore examples</h2>
+<p>Two scripts in paramore by M. Galli, with M. Aly (2025): <code>examples/combine_gammagamma.py</code> and <code>examples/combine_gammagamma_toys.py</code></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 72%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>exercise part</th>
+<th>what the examples cover</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. Model building</td>
+<td>the expected signal yield from simulation; the signal mean and width taken from the exercise’s fit (no shape or sideband fits)</td>
+</tr>
+<tr class="even">
+<td>2. Simple fits</td>
+<td>the unbinned fit of r, with uncertainties from the BFGS inverse-Hessian estimate (no intervals or scans)</td>
+</tr>
+<tr class="odd">
+<td>3. Systematic uncertainties</td>
+<td>the full model (photon ID and jet energy scale yield uncertainties, photon energy scale and resolution shape nuisances) and its best fit (no breakdown or impacts)</td>
+</tr>
+<tr class="even">
+<td>4. Toys and bias studies</td>
+<td>1000 unbinned toys with nuisances drawn from their priors, generated and fitted with <code>vmap</code> (events padded to a fixed size and masked); no bias study</td>
+</tr>
+<tr class="odd">
+<td>5. Discrete profiling</td>
+<td>not covered</td>
+</tr>
+<tr class="even">
+<td>6. Two categories</td>
+<td>not covered</td>
+</tr>
+</tbody>
+</table>
+<p>Same stack as here: evermore parameters and modifiers, paramore pdfs, optimistix BFGS, <code>vmap</code> over toys. This PoC builds on it and adds intervals, scans, breakdown and impacts (parts 2–3), the bias study (part 4), parts 5 and 6, the closure tests against Combine and the framework.</p>
+</section>
 <section class="slide level2">
 <h2>The whole exercise in JAX</h2>
 <ul>

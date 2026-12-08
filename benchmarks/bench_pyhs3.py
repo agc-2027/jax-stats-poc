@@ -1,17 +1,29 @@
-"""Time pyhs3 on the HS3 export of the part-2 likelihood (see export_hs3.py), for each backend.
+"""Time pyhs3, for each backend, on HS3 exports of the exercise's likelihoods.
 
-For every PyTensor backend we time the compilation of the NLL (+ gradient), one value-and-gradient
-call, a MIGRAD fit (iminuit, with the analytic gradient) and a 20-point profile scan done the
-usual way (one conditional fit per point). The JAX transpilation (`pyhs3.jaxify`) is also used the
-way this notebook uses JAX: jitted, minimised with optimistix BFGS and vmapped over the scan.
+Part 2 (`main`): the part-2 likelihood rebuilt from standard RooFit classes (export_hs3.py). For every pyhs3 backend
+we time the compilation of the NLL (+ gradient), one value-and-gradient call, a MIGRAD fit (iminuit, with the
+analytic gradient) and a 20-point profile scan done the usual way (one conditional fit per point). The JAX
+transpilation (`pyhs3.jaxify`) is also used the way this notebook uses JAX: jitted, minimised with optimistix BFGS
+and vmapped over the scan.
 
-    pixi run -e hs3 python benchmarks/bench_pyhs3.py
+Combine's own workspaces (`bench_parts`): exported with Combine PR #1297 (export_hs3_combine.py; results/hs3/), the
+tasks of bench_jax.py that pyhs3 can run, with every backend: the 68% interval of r (MINOS), the binned best fit,
+goodness of fit on the data, and in part 3 the best fit, the 20-point scans (all nuisances floating, and frozen at
+the best fit) and the impacts of the 16 other parameters (MINOS crossings + a fit at each); the fits and scans also
+with jaxify + optimistix + vmap. Not possible in pyhs3: toys of these models (pyhs3 generates toys and swaps data
+only for HistFactory channels; the weights of the binned data are baked in), part 4's polynomial (no Chebychev) and
+parts 5-6 (no RooMultiPdf, and Combine's RooMultiPdf has no HS3 export).
+
+    pixi run -e hs3 python benchmarks/bench_pyhs3.py          # everything
+    pixi run -e hs3 python benchmarks/bench_pyhs3.py parts    # only Combine's workspaces (merged into the json)
 """
 
 from __future__ import annotations
 
 import json
+import math
 import statistics
+import sys
 import time
 from pathlib import Path
 
@@ -20,6 +32,14 @@ import numpy as np
 HERE = Path(__file__).resolve().parents[1]
 SPEC = HERE / "results" / "part2_hs3.json"
 R_GRID = 1.0 + (np.arange(20) + 0.5) * (2.0 - 1.0) / 20
+R_GRID3 = 0.5 + (np.arange(20) + 0.5) * (2.5 - 0.5) / 20  # the notebook's / Combine's part-3 grid
+EXPORTS = HERE / "results" / "hs3"
+BACKENDS = {
+    "c (CVM)": {"backend": "c"},
+    "c (fused)": {"backend": "c", "fuse": True},
+    "numba": {"backend": "c", "mode": "NUMBA"},
+    "jax": {"backend": "jax"},
+}
 
 
 def timeit(fn, repeat=20):
@@ -133,8 +153,202 @@ def bench_jaxify(ws):
     }
 
 
+def measure(fn, budget=1.0, max_calls=10):
+    """Run `fn` once (warm-up, result returned), then time it: once for a task slower than `budget` seconds, otherwise
+    the median of up to `max_calls` calls within the budget (as bench_jax.py)."""
+    result = fn()
+    times = []
+    while len(times) < max_calls and sum(times) < budget:
+        t0 = time.perf_counter()
+        fn()
+        times.append(time.perf_counter() - t0)
+    return statistics.median(times), result
+
+
+def load(part):
+    import pyhs3
+
+    spec = json.loads((EXPORTS / f"{part}.json").read_text())
+    ws = pyhs3.Workspace(**spec)
+    return spec, ws.model(ws.analyses["model_s_data_obs"], parameter_set="default_values", progress=False)
+
+
+def constraints(spec):
+    """The nuisance parameters with a Gaussian constraint (Combine names the term `<nuisance>_Pdf`)."""
+    return [d["x"] for d in spec["distributions"] if d["type"] == "gaussian_dist" and d["name"].endswith("_Pdf")]
+
+
+def saturated(spec, nll_value):
+    """Goodness of fit q = 2 (NLL_fit - NLL_saturated) on bin-centre data (Combine's saturated test). pyhs3's NLL
+    carries 1/2 ln 2pi per Gaussian constraint, which the saturated model's (and Combine's) NLL does not."""
+    (d,) = spec["data"]
+    n = np.asarray(d["weights"])
+    ax = d["axes"][0]
+    width = (ax["max"] - ax["min"]) / len(n)
+    sat = n.sum() - np.sum(np.where(n > 0, n * np.log(np.where(n > 0, n, 1.0) / width), 0.0))
+    return 2.0 * (nll_value - 0.5 * math.log(2 * math.pi) * len(constraints(spec)) - sat)
+
+
+def parts_backend(label, options):
+    """The tasks on Combine's exported workspaces with one compiled backend + iminuit."""
+    out = {}
+
+    def compiled(part):
+        t0 = time.perf_counter()
+        spec, model = load(part)
+        nll = model.compile_nll(**options)
+        x0 = np.asarray(nll.initial, dtype=float)
+        nll.value_and_grad(x0)
+        out.setdefault("compile", {})[part] = time.perf_counter() - t0
+        return spec, nll, x0
+
+    # part 2, unbinned: 68% interval of r (MIGRAD + MINOS from the best fit; Combine's --algo singles)
+    spec, nll, x0 = compiled("part2")
+    best = np.array(migrad(nll, x0).values)
+
+    def singles():
+        m = migrad(nll, best)
+        m.minos("r")
+        return m.values["r"] + m.merrors["r"].lower, m.values["r"] + m.merrors["r"].upper
+
+    t, interval = measure(singles)
+    out["singles_part1"] = {"steady": t, "interval": interval}
+
+    # part 2, 320 bins (the goodness-of-fit card, with lumi_13TeV): best fit, and goodness of fit on the data
+    spec, nll, x0 = compiled("part2_binned")
+    t, m = measure(lambda: migrad(nll, x0))
+    out["bestfit_part1_binned"] = {"steady": t, "r": m.values["r"]}
+    t, q = measure(lambda: saturated(spec, migrad(nll, x0).fval))
+    out["gof_part2_data"] = {"steady": t, "q": q}
+
+    # part 3: best fit, scans (all nuisances floating / frozen at the best fit), impacts
+    spec, nll, x0 = compiled("part3")
+    t, m = measure(lambda: migrad(nll, x0))
+    out["bestfit_part3"] = {"steady": t, "r": m.values["r"]}
+    best, fbest = np.array(m.values), m.fval
+    values = dict(zip(nll.parameter_names, best, strict=True))
+    frozen = {n: values[n] for n in constraints(spec)}
+    for task, fixed in {"scan_part3": {}, "scan_part3_statonly": frozen}.items():
+        t, fvals = measure(lambda fixed=fixed: [migrad(nll, best, {**fixed, "r": float(v)}).fval for v in R_GRID3])
+        out[task] = {"steady": t, "scan_2dnll": [2 * (f - fbest) for f in fvals]}
+    names = [n for n in nll.parameter_names if n != "r"]
+
+    def impacts():
+        result = {}
+        for n in names:
+            m = migrad(nll, best)
+            m.minos(n)
+            lo, hi = m.values[n] + m.merrors[n].lower, m.values[n] + m.merrors[n].upper
+            result[n] = [migrad(nll, best, {n: lo}).values["r"], migrad(nll, best, {n: hi}).values["r"]]
+        return result
+
+    t, r_at = measure(impacts)
+    out["impacts_part3"] = {"steady": t, "parameters": len(names), "r_at_crossings": r_at}
+    print(
+        f"{label:10s} compile {' / '.join(f'{c:.1f}' for c in out['compile'].values())} s | singles "
+        f"{out['singles_part1']['steady'] * 1e3:.1f} ms | binned fit {out['bestfit_part1_binned']['steady'] * 1e3:.1f} ms"
+        f" | gof {out['gof_part2_data']['steady'] * 1e3:.1f} ms (q = {q:.3f}) | p3 fit "
+        f"{out['bestfit_part3']['steady'] * 1e3:.1f} ms (r = {values['r']:.4f}) | scans "
+        f"{out['scan_part3']['steady'] * 1e3:.0f} / {out['scan_part3_statonly']['steady'] * 1e3:.0f} ms | impacts "
+        f"{out['impacts_part3']['steady']:.2f} s",
+        flush=True,
+    )
+    return out
+
+
+def parts_jaxify():
+    """The fits and scans on Combine's exported workspaces with pyhs3.jaxify: jit + optimistix BFGS + vmap."""
+    import jax
+    import jax.numpy as jnp
+    import optimistix as optx
+    import pyhs3
+
+    jax.config.update("jax_enable_x64", True)
+    out = {"compile": {}}
+
+    def setup(part):
+        spec, model = load(part)
+        graph = pyhs3.jaxify(-model.log_prob)
+        data = {k: jnp.asarray(v) for k, v in model.data.items()}
+        names = list(model.free_params)
+        (analysis,) = [a for a in spec["analyses"] if a["name"] == "model_s_data_obs"]
+        domains = {d["name"]: d for d in spec["domains"]}
+        bounds = {x["name"]: (x["min"], x["max"]) for d in analysis["domains"] for x in domains[d]["axes"]}
+        lo = jnp.array([bounds[n][0] for n in names])
+        hi = jnp.array([bounds[n][1] for n in names])
+        x0 = jnp.array([float(model.free_params[n]) for n in names])
+
+        def fit(mask, value, start):
+            to_x = lambda u: lo + (hi - lo) * 0.5 * (jnp.sin(u) + 1)  # noqa: E731
+            f = lambda u, _: graph(**data, **dict(zip(names, jnp.where(mask, value, to_x(u)), strict=True)))[0]  # noqa: E731
+            u0 = jnp.arcsin(jnp.clip(2 * (start - lo) / (hi - lo) - 1, -1, 1))
+            sol = optx.minimise(f, optx.BFGS(rtol=1e-6, atol=1e-6), u0, max_steps=2000, throw=False)
+            return f(sol.value, None), jnp.where(mask, value, to_x(sol.value))
+
+        return spec, names, x0, fit
+
+    def timed_compile(part, fn, *args):
+        t0 = time.perf_counter()
+        result = jax.block_until_ready(fn(*args))
+        out["compile"][part] = out["compile"].get(part, 0.0) + time.perf_counter() - t0
+        return result
+
+    spec, names, x0, fit = setup("part2_binned")
+    no_fix = jnp.zeros(len(names), bool)
+    best_fit = jax.jit(lambda: fit(no_fix, x0, x0))
+    nll_best, x_best = timed_compile("part2_binned", best_fit)
+    t, _ = measure(lambda: jax.block_until_ready(best_fit()))
+    out["bestfit_part1_binned"] = {"steady": t, "r": float(x_best[names.index("r")])}
+    t, q = measure(lambda: saturated(spec, float(jax.block_until_ready(best_fit())[0])))
+    out["gof_part2_data"] = {"steady": t, "q": q}
+
+    spec, names, x0, fit = setup("part3")
+    no_fix = jnp.zeros(len(names), bool)
+    best_fit = jax.jit(lambda: fit(no_fix, x0, x0))
+    nll_best, x_best = timed_compile("part3", best_fit)
+    t, _ = measure(lambda: jax.block_until_ready(best_fit()))
+    ir = names.index("r")
+    out["bestfit_part3"] = {"steady": t, "r": float(x_best[ir])}
+    grid = jnp.asarray(R_GRID3)
+    frozen = no_fix.at[jnp.array([names.index(n) for n in constraints(spec)])].set(True)
+    for task, mask in {"scan_part3": no_fix, "scan_part3_statonly": frozen}.items():
+        mask = mask.at[ir].set(True)
+        scan = jax.jit(jax.vmap(lambda v, mask=mask: fit(mask, x_best.at[ir].set(v), x_best)[0]))
+        timed_compile("part3", scan, grid)
+        t, values = measure(lambda scan=scan: jax.block_until_ready(scan(grid)))
+        out[task] = {"steady": t, "scan_2dnll": (2 * (np.asarray(values) - float(nll_best))).tolist()}
+    print(
+        f"{'jaxify+optx':10s} compile {' / '.join(f'{c:.1f}' for c in out['compile'].values())} s | binned fit "
+        f"{out['bestfit_part1_binned']['steady'] * 1e3:.1f} ms | gof {out['gof_part2_data']['steady'] * 1e3:.1f} ms "
+        f"(q = {out['gof_part2_data']['q']:.3f}) | p3 fit {out['bestfit_part3']['steady'] * 1e3:.1f} ms "
+        f"(r = {out['bestfit_part3']['r']:.4f}) | vmapped scans {out['scan_part3']['steady'] * 1e3:.0f} / "
+        f"{out['scan_part3_statonly']['steady'] * 1e3:.0f} ms",
+        flush=True,
+    )
+    return out
+
+
+def bench_parts():
+    out = {}
+    for label, options in BACKENDS.items():
+        try:
+            out[label] = parts_backend(label, options)
+        except Exception as e:
+            print(f"{label}: failed: {type(e).__name__}: {e}"[:300], flush=True)
+            out[label] = {"error": f"{type(e).__name__}: {e}"[:300]}
+    out["jaxify+optimistix"] = parts_jaxify()
+    return out
+
+
 def main() -> None:
     import pyhs3
+
+    path = HERE / "results" / "pyhs3_timings.json"
+    if sys.argv[1:] == ["parts"]:  # only Combine's workspaces; keep the part-2 results
+        out = json.loads(path.read_text())
+        out["combine_exports"] = bench_parts()
+        path.write_text(json.dumps(out, indent=2))
+        return
 
     spec = json.loads(SPEC.read_text())
     # ROOT 6.40 writes generic functions as type "generic"; pyhs3 only accepts "generic_function"
@@ -155,7 +369,8 @@ def main() -> None:
             print(f"{label}: failed: {type(e).__name__}: {e}"[:300], flush=True)
             out[label] = {"error": f"{type(e).__name__}: {e}"[:300]}
     out["jaxify+optimistix"] = bench_jaxify(ws)
-    (HERE / "results" / "pyhs3_timings.json").write_text(json.dumps(out, indent=2))
+    out["combine_exports"] = bench_parts()
+    path.write_text(json.dumps(out, indent=2))
 
 
 if __name__ == "__main__":

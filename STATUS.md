@@ -11,7 +11,7 @@ Apple M4 Max, CPU only, float64.*
 | `parametric_exercise_original.py` / `.ipynb` | the pre-framework version (same results), with its own benchmarks (`results/*_original.*`) |
 | `pixi.toml` | envs: `default` (notebook), `combine` (Combine 11.1 + combine-jax), `hs3` (pyhs3), `cuda` (linux GPU) |
 | `benchmarks/` | build the RooFit workspaces, run Combine / combine-jax / pyhs3 / this notebook, sharding test |
-| `results/` | timings (`*_timings*.json`), Combine reference outputs (`combine_reference.json`), HS3 export, `final_pass.log` |
+| `results/` | timings (`*_timings*.json`), Combine reference outputs (`combine_reference.json`), HS3 exports (`part2_hs3.json`, `hs3/`), `final_pass.log` |
 | `UPSTREAM.md` | the everwillow change and upstream candidates (paramore, everwillow), issues found in other tools |
 | `README.md` | how to run everything |
 | `DISCRETE_PROFILING.md` | the exact discrete-profiling algorithm vs Combine's and ROOT's sweeps |
@@ -49,7 +49,8 @@ with that method. The stored `.ipynb` is executed with `"exact"`.
    part (section 0) is separate from the exercise and written to be portable into a package.
 5. Found that everwillow's `fit` compiled in time quadratic in the number of parameters; fixed it (see below).
 6. Benchmarked native Combine, combine-jax (through its Python API: its CLI is Linux-only), pyhs3 (all
-   backends, on an HS3 export of the part-2 model) and this notebook; tried multi-device sharding on CPU.
+   backends; parts 2-3 on HS3 exports, Combine's own workspaces via Combine PR #1297) and this notebook; tried
+   multi-device sharding on CPU.
 7. Completed the tutorial: the saturated goodness-of-fit test (part 2 extension, with toys) and part-6 impacts on
    both POIs (every fit discrete-profiled), with native Combine references.
 8. Rewrote the notebook as a framework sketch (the pre-framework version is kept as `parametric_exercise_original`):
@@ -101,36 +102,42 @@ with that method. The stored `.ipynb` is executed with `"exact"`.
   r_VBF = 0.547 exactly. Rescaling weights to unit mean fixes it (minimum and SumW2 errors unchanged).
 * **float32 trap:** ROOT branches are float32; with weakly-typed parameter values JAX computes the pdfs in
   float32 (−∞ log densities). Data are cast to float64.
-* **HS3:** Combine workspaces cannot be exported (ROOT has no serialiser for `ProcessNormalization`); ROOT
-  6.40 writes `"generic"` where pyhs3 expects `"generic_function"`, and no `init` parameter set.
+* **HS3:** released Combine workspaces cannot be exported (ROOT has no serialiser for `ProcessNormalization`).
+  Combine [PR #1297](https://github.com/cms-analysis/HiggsAnalysis-CombinedLimit/pull/1297) (draft) adds the
+  serialisers: built against ROOT 6.40 (it does not compile with the ROOT 6.34 its branch pins), it exports parts 2-4;
+  parts 5-6 not (`RooMultiPdf` has none). pyhs3 then needs patches (`benchmarks/export_hs3_combine.py`): the PR's type
+  name, its asymmetric-lnN kappas (written as the names `"first"`/`"second"`), free parameters missing from the
+  analysis domains, and binned data as weighted bin centres (HS3 leaves a continuous pdf on binned data undefined).
+  pyhs3 smooths asymmetric lnN over |θ| < 1, Combine over |θ| < 0.5 (`UPSTREAM.md`). ROOT 6.40 writes `"generic"`
+  where pyhs3 expects `"generic_function"`, and no `init` parameter set.
 * **Tools:** `combineTool.py -M Impacts` crashes with ROOT 6.40 (fix applied by `bench_combine.py`);
   combine-jax's CLI needs Linux and the pip `higgs-combine-tool` (shim in `benchmarks/cjax_shim`).
 
-## Performance: all four implementations
+## Performance: this notebook vs Combine, combine-jax and pyhs3
 
 Steady-state wall time; one-off compilation in parentheses. JAX numbers: the framework notebook
-(`pixi run bench-jax`, ≈ 6 min; optimistix BFGS, numerically normalised power law), 2026-12-07. Native Combine: wall
-time of the exercise's command, ≈ 0.2 s of which is process start-up. combine-jax: its fit function with its CLI's
-options, one call per scan point. pyhs3: only the part-2 model exists in HS3 (see above).
+(`pixi run bench-jax`, ≈ 6 min; optimistix BFGS, numerically normalised power law), 2026-12-07. Native Combine: the
+conda-forge release 11.1, wall time of the exercise's command, ≈ 0.2 s of which is process start-up. combine-jax: its
+fit function with its CLI's options, one call per scan point. pyhs3: second table.
 
-| task | native Combine | combine-jax | pyhs3 | this notebook |
-|---|---|---|---|---|
-| part 2 best fit (unbinned, 3 parameters) | 0.47 s | 6.0 ms (1.7 s) | 6.6 ms numba · 8.2 ms JAX · 12.9 ms C (0.4–26 s) | **2.1 ms** (0.16 s) |
-| part 2 20-point scan | 0.50 s | 90 ms | 58 ms numba · 28 ms jaxify+optimistix+vmap | **23 ms** (0.28 s) |
-| part 2 68% interval (singles) | 0.44 s | – | – | **22 ms** (0.33 s) |
-| part 2 best fit, 320 bins | 0.45 s | 0.8 ms (2.3 s) | – | **0.15 ms** (0.21 s) |
-| part 2 goodness of fit: data / 1000 toys (generate + fit) | 0.45 s / 1.70 s | – | – | **0.17 ms / 0.32 s** (0.26 / 0.90 s) |
-| part 3 best fit (17 parameters) | 0.48 s | 11 ms (2.6 s) | not exportable | **6.3 ms** (0.40 s) |
-| part 3 20-point scan | 0.82 s | 171 ms (2.7 s) | not exportable | **50 ms** (0.81 s) |
-| part 3 impacts (16 parameters) | 21.5 s | – | – | **0.60 s** (1.3 s) |
-| part 4 1000 toys: fit + singles | 10.7 s | – | – | **2.5 s** (2.2 s) |
-| part 5 discrete-profiled best fit* | 0.47 s | 5.2 ms (15 s) | no MultiPdf | **3.6 ms** (1.6 s) |
-| part 5 discrete-profiled 20-point scan | 0.56 s | 133 ms (16 s) | no MultiPdf | **103 ms** (1.5 s) |
-| part 5 1000 toys with discrete profiling | 6.3 s | – | – | **1.8 s** (1.4 s) |
-| part 6 best fit (2 cat. × 3 pdfs, 33 par.) | 0.51 s | – | – | **41 ms** (3.6 s) |
-| part 6 1D scans r_ggH / r_VBF | 0.98 / 1.06 s | – | – | **0.51 / 0.48 s** (2.9 s) |
-| part 6 2D scan, 29 × 29 | 16.5 s | – | – | **12.7 s** (5.1 s) |
-| part 6 impacts (21 parameters, 2 POIs) | 66.6 s | – | – | **3.8 s** (4.3 s) |
+| task | native Combine | combine-jax | this notebook |
+|---|---|---|---|
+| part 2 best fit (unbinned, 3 parameters) | 0.47 s | 6.0 ms (1.7 s) | **2.1 ms** (0.16 s) |
+| part 2 20-point scan | 0.50 s | 90 ms | **23 ms** (0.28 s) |
+| part 2 68% interval (singles) | 0.44 s | – | **22 ms** (0.33 s) |
+| part 2 best fit, 320 bins | 0.45 s | 0.8 ms (2.3 s) | **0.15 ms** (0.21 s) |
+| part 2 goodness of fit: data / 1000 toys (generate + fit) | 0.45 s / 1.70 s | – | **0.17 ms / 0.32 s** (0.26 / 0.90 s) |
+| part 3 best fit (17 parameters) | 0.48 s | 11 ms (2.6 s) | **6.3 ms** (0.40 s) |
+| part 3 20-point scan | 0.82 s | 171 ms (2.7 s) | **50 ms** (0.81 s) |
+| part 3 impacts (16 parameters) | 21.5 s | – | **0.60 s** (1.3 s) |
+| part 4 1000 toys: fit + singles | 10.7 s | – | **2.5 s** (2.2 s) |
+| part 5 discrete-profiled best fit* | 0.47 s | 5.2 ms (15 s) | **3.6 ms** (1.6 s) |
+| part 5 discrete-profiled 20-point scan | 0.56 s | 133 ms (16 s) | **103 ms** (1.5 s) |
+| part 5 1000 toys with discrete profiling | 6.3 s | – | **1.8 s** (1.4 s) |
+| part 6 best fit (2 cat. × 3 pdfs, 33 par.) | 0.51 s | – | **41 ms** (3.6 s) |
+| part 6 1D scans r_ggH / r_VBF | 0.98 / 1.06 s | – | **0.51 / 0.48 s** (2.9 s) |
+| part 6 2D scan, 29 × 29 | 16.5 s | – | **12.7 s** (5.1 s) |
+| part 6 impacts (21 parameters, 2 POIs) | 66.6 s | – | **3.8 s** (4.3 s) |
 
 The discrete-profiled rows use the exact method. By method (steady state; full + partial fits run):
 
@@ -146,7 +153,35 @@ The discrete-profiled rows use the exact method. By method (steady state; full +
 \* Not a command of the exercise (part 5 only scans), run with native Combine and combine-jax on the same inputs
 (`bench_combine.py` step `bestfit_part5_envelope`). "–": combine-jax's own commands for singles, impacts and 2D grids
 run on Asimov data only, and it has no toy generation, goodness of fit, post-fit snapshots (frozen-at-best-fit
-scans) or covariance output; part 6 was not tried; pyhs3 has no MultiPdf and the Combine models cannot be exported.
+scans) or covariance output; part 6 was not tried.
+
+**pyhs3, every backend** (`benchmarks/bench_pyhs3.py`, 2026-12-08 for the rows on Combine's workspaces). pyhs3
+compiles the NLL and its gradient with one backend per column (PyTensor C (CVM), C (fused), numba, JAX) and has no
+minimiser: in those columns iminuit minimises it (MIGRAD, one fit per scan point; MINOS for the interval and the
+impacts' crossings, then a fit at each crossing). In the jaxify column pyhs3's likelihood is converted to a JAX function
+and minimised this notebook's way (jit, optimistix BFGS, `vmap`; no crossing search in pyhs3: "–"). Part-2 unbinned rows: the part-2 likelihood rebuilt from standard RooFit classes (`export_hs3.py`); the others:
+Combine's own workspaces exported with PR #1297 (`export_hs3_combine.py`; that build only exports, all native-Combine
+numbers are the release). Every backend reproduces Combine: r = 1.5472 / 1.5482 (binned), interval
+[1.3373, 1.7610], q = 285.175; part 3: r = 1.5604, impacts as this notebook, scans within 0.005 of Combine's.
+
+| task | PyTensor C (CVM) | PyTensor C (fused) | numba | JAX | jaxify + optimistix + vmap | this notebook |
+|---|---|---|---|---|---|---|
+| NLL + gradient, one call (2) | 264 µs | 272 µs | 143 µs | 168 µs | – | – |
+| best fit, unbinned (2) | 12.9 ms | 13.0 ms | 6.6 ms | 8.2 ms | 6.0 ms | **2.1 ms** |
+| 20-point scan (2) | 111 ms | 112 ms | 57 ms | 71 ms | 28 ms | **23 ms** |
+| 68% interval, MINOS / singles (2) | 20 ms | 22 ms | **8.5 ms** | 10 ms | – | 22 ms |
+| best fit, 320 bins (2) | 2.5 ms | 1.8 ms | 0.50 ms | 1.5 ms | 0.17 ms | **0.15 ms** |
+| goodness of fit, data (2) | 2.6 ms | 1.7 ms | 0.50 ms | 1.6 ms | 0.19 ms | **0.17 ms** |
+| best fit, 17 parameters (3) | 155 ms | 140 ms | 54 ms | 73 ms | 15 ms | **6.3 ms** |
+| 20-point scan (3) | 4.4 s | 4.0 s | 1.5 s | 1.9 s | 100 ms | **50 ms** |
+| stat-only scan (3) | 186 ms | 169 ms | 69 ms | 87 ms | 57 ms | **19 ms** |
+| impacts, 16 parameters (3) | 33.7 s | 29.1 s | 4.8 s | 4.5 s | – | **0.60 s** |
+| compile, part 2 (cold / warm cache) | 26 s / 1.0 s | 6.0 s / 0.1 s | 5.7 s / 0.9 s | 0.5 s / 0.4 s | 0.2 s | 0.16 s |
+| compile, part 3 (warm cache) | 0.7 s | 4.9 s | 2.2 s | 0.5 s | 1.7 s | 0.4–1.3 s |
+
+Not possible in pyhs3: toys of these models (goodness-of-fit toys, part 4: pyhs3 generates toys and swaps data only
+for HistFactory channels and bakes the weights of binned data in), part 4's polynomial (no Chebychev), parts 5-6 (no
+MultiPdf; no HS3 export of Combine's `RooMultiPdf`).
 
 ### The framework's cost: none
 

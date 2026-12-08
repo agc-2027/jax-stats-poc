@@ -84,6 +84,30 @@ uses `.flat` on a `jax.Array`).
 * **combine-jax**: the CLI assumes Linux (`os.sched_getaffinity`, `/proc/self/status`) and the pip
   `higgs-combine-tool` package (`cms_combine`); the benchmarks use a small shim (`benchmarks/cjax_shim`)
   and drive its Python API.
-* **HS3 export**: ROOT cannot export Combine classes (`ProcessNormalization`: "no export keys"), ROOT 6.40
+* **HS3 export**: released Combine cannot export its classes (`ProcessNormalization`: "no export keys"), ROOT 6.40
   writes `"type": "generic"` where pyhs3 expects `"generic_function"`, and the exported analysis has no
   `init` parameter point (pyhs3 needs `parameter_set="default_values"`).
+* **Combine PR #1297** (HS3 support, draft, @ `a14c27e6`), used only to export (`benchmarks/export_hs3_combine.py`):
+  * it needs ROOT >= 6.40 (`RooJSONFactoryWSTool::testValidName`, `JSONNode::is_null`, string-keyed
+    `registerExporter`, `RooRealVar::enableSilentClipping`); with the branch's pinned ROOT 6.34 it does not compile.
+    With ROOT 6.40 the branch's pixi environment also needs `libboost-devel` instead of `boost-cpp` (1.85 wants an
+    older ICU), TBB unpinned and, on macOS, conda's `clangxx_osx-arm64` 20 (otherwise CMake picks a bare `clang++`
+    that does not match the linker or the libc++ 20 headers);
+  * the `ProcessNormalization` exporter writes `logAsymmKappa` as the names `["first", "second", ...]`:
+    `RooAbsCollection::add(RooArgList)` flattens the pairs of temporary `RooRealVar`s and `fillSeq` writes names. It
+    should write the numbers (`[[logKappaLo, logKappaHi], ...]`);
+  * its type key is `CMS::ProcessNormalization`, pyhs3's is `CMS::process_normalization`;
+  * free parameters (background shape and yield, which Combine finds at run time) are in no analysis domain, which
+    HS3 (and pyhs3's validation) requires;
+  * `RooMultiPdf` has no serialiser (parts 5-6), and ROOT 6.40 ships its own `RooMultiPdf`, which clashes with
+    Combine's in the class table (a warning at load).
+* **pyhs3** (@ `ba9d654`):
+  * asymmetric lnN (`CMS::process_normalization`): pyhs3 smooths over |θ| < 1 with h(θ), Combine's `logKappaForX`
+    over |θ| < 0.5 with h(2θ) (`h(x) = (3x⁵ − 10x³ + 15x)/8`): the same for |θ| ≥ 1 and at 0, different in between
+    (at θ = 0.5 the factor of the kappa sum is 0.40 instead of 0.5);
+  * a continuous pdf on binned data is refused, since HS3 does not say whether bins are evaluated at the centres
+    or integrated (hep-statistics-serialization-standard #93); the workaround its error suggests (weighted bin
+    centres) is Combine's and RooFit's convention;
+  * toys and swapping data (`sample_data`, `compile_nll(data_inputs=True)`) only for HistFactory channels, and
+    data weights are baked in (also in `jaxify`), so toy studies of parametric models need a rebuild per toy;
+  * no Chebychev (`chebychev_dist`, which ROOT exports) and no MultiPdf.

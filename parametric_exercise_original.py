@@ -2123,17 +2123,41 @@ plt.show()
 # discrete-profiled results agree with ours (part 5); its part-1 fits sit ≈ 0.001 above Combine's r
 # (unbinned 1.5482, binned 1.5491, Combine 1.5472 / 1.5482).
 #
-# **pyhs3** on the HS3 export of the part-2 likelihood (`benchmarks/export_hs3.py`; the Combine workspaces
-# themselves cannot be exported, see `UPSTREAM.md`). Every backend reproduces r = 1.5472.
+# **pyhs3**, every backend (`benchmarks/bench_pyhs3.py`, `pixi run -e hs3 bench-pyhs3`). pyhs3 builds the likelihood
+# and compiles the NLL and its gradient with one backend per column (PyTensor C (CVM), C (fused), numba, JAX); it has
+# no minimiser, so iminuit minimises the compiled function in each of those columns: MIGRAD for fits (one per scan
+# point), MINOS for the 68% interval and the impacts' ±1σ crossings, then a fit at each crossing as Combine's
+# impacts. In the `pyhs3.jaxify` column pyhs3's likelihood is converted to a JAX function and minimised this
+# notebook's way: jitted, optimistix BFGS, scans as one `vmap` (pyhs3 has no crossing search of its own: "–"). The part-2 unbinned
+# rows run on the part-2 likelihood rebuilt from standard RooFit classes (`benchmarks/export_hs3.py`); all others on
+# Combine's own workspaces, exported with the HS3 support of Combine
+# [PR #1297](https://github.com/cms-analysis/HiggsAnalysis-CombinedLimit/pull/1297)
+# (`benchmarks/export_hs3_combine.py`; that build, which needs ROOT 6.40, is used only for the export: every
+# native-Combine number here is the conda-forge release 11.1). Every backend reproduces Combine: r = 1.5472
+# (unbinned) and 1.5482 (320 bins), the interval [1.3373, 1.7610], q = 285.175; in part 3 r = 1.5604, the impacts
+# of this notebook (jet energy scale +0.080 / −0.083) and scans within 0.005 of Combine's.
 #
-# | pyhs3 backend | compile, cold / warm cache | value + gradient | MIGRAD fit (iminuit) | 20-point scan |
-# |---|---|---|---|---|
-# | PyTensor C (CVM) | 26 s / 1.0 s | 269 µs | 12.9 ms | 112 ms |
-# | PyTensor C (fused) | 6.0 s / 0.1 s | 281 µs | 13.1 ms | 115 ms |
-# | numba | 5.7 s / 0.9 s | 122 µs | 6.1 ms | 53 ms |
-# | JAX | 0.5 s / 0.4 s | 166 µs | 8.2 ms | 73 ms |
-# | `pyhs3.jaxify` + optimistix DFP + `vmap` (this notebook's approach) | 0.2 s | – | 6.6 ms | 29 ms |
-# | *this notebook* | 0.13 s | – | *3.1 ms* | *23 ms* |
+# | task (exercise part) | PyTensor C (CVM) | PyTensor C (fused) | numba | JAX | `pyhs3.jaxify` + optimistix BFGS + `vmap` | this notebook |
+# |---|---|---|---|---|---|---|
+# | NLL + gradient, one call (2) | 264 µs | 272 µs | 143 µs | 168 µs | – | – |
+# | best fit, unbinned 10k events (2) | 12.9 ms | 13.0 ms | 6.6 ms | 8.2 ms | 6.0 ms | **3.1 ms** |
+# | 20-point scan (2) | 111 ms | 112 ms | 57 ms | 71 ms | 28 ms | **23 ms** |
+# | 68% interval, MINOS / `--algo singles` (2) | 20 ms | 22 ms | **8.5 ms** | 10 ms | – | 21 ms |
+# | best fit, 320 bins (2) | 2.5 ms | 1.8 ms | 0.50 ms | 1.5 ms | 0.17 ms | **0.12 ms** |
+# | goodness of fit (saturated), data (2) | 2.6 ms | 1.7 ms | 0.50 ms | 1.6 ms | 0.19 ms | **0.15 ms** |
+# | best fit with 14 nuisances (3) | 155 ms | 140 ms | 54 ms | 73 ms | 15 ms | **5.2 ms** |
+# | 20-point scan with systematics (3) | 4.4 s | 4.0 s | 1.5 s | 1.9 s | 100 ms | **51 ms** |
+# | stat-only scan, frozen at best fit (3) | 186 ms | 169 ms | 69 ms | 87 ms | 57 ms | **30 ms** |
+# | impacts of 16 parameters (3) | 33.7 s | 29.1 s | 4.8 s | 4.5 s | – | **0.55 s** |
+# | compile, part-2 likelihood (cold / warm cache) | 26 s / 1.0 s | 6.0 s / 0.1 s | 5.7 s / 0.9 s | 0.5 s / 0.4 s | 0.2 s | 0.13 s |
+# | compile, part-3 likelihood (warm cache) | 0.7 s | 4.9 s | 2.2 s | 0.5 s | 1.7 s (fit + 2 scans) | 0.4–1.4 s |
+#
+# Not possible in pyhs3: toys of these models (goodness-of-fit toys, part 4), since pyhs3 generates toys and swaps data
+# only for HistFactory channels and bakes the weights of binned data into the compiled function; part 4's polynomial (no
+# Chebychev); parts 5–6 (no MultiPdf, and Combine's `RooMultiPdf` has no HS3 export). pyhs3's fastest backend with
+# iminuit (numba; JAX for the part-3 impacts) is 2–10× slower per fit than this notebook and 2.3–30× on scans and
+# impacts (part 3 most: every conditional fit restarts MIGRAD with 16 free parameters on 10k events); its batched path
+# (`jaxify` + `vmap`) comes within 1.2–3×. The one faster entry is numba's MINOS for the 68% interval.
 #
 # **Reading the numbers.**
 # * The model is tiny (≤ 33 parameters, 10k events or 640 bins) and Combine is fast: a fit is a few ms in

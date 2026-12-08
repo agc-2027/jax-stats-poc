@@ -66,6 +66,16 @@ pixi run -e combine roofit-integrals     # -> results/roofit_integrals.json (num
 pixi run -e combine bench-combine-jax    # combine-jax on the same workspaces
 pixi run bench-jax                       # this notebook, all tasks and the 3 discrete methods (≈ 6 min; `-e cuda` for GPU)
 NOTEBOOK=parametric_exercise_original pixi run bench-jax   # the pre-framework notebook (-> *_original.json, ≈ 4 min)
-pixi run -e combine export-hs3 && pixi run -e hs3 bench-pyhs3
+pixi run -e combine export-hs3 && pixi run -e hs3 bench-pyhs3   # pyhs3, every backend
+pixi run -e hs3 bench-pyhs3 parts        # only the tasks on Combine's own workspaces (results/hs3/, ≈ 3.5 min), merged in
 pixi run bench-sharding 8                # occasional: multi-device (8 forced host devices, ≈ 3 min per count)
+```
+
+`export-hs3` rebuilds the part-2 likelihood from standard RooFit classes, since released Combine cannot export its
+workspaces to HS3. `results/hs3/` holds Combine's own workspaces of parts 2-4 in HS3, exported with a build of Combine
+[PR #1297](https://github.com/cms-analysis/HiggsAnalysis-CombinedLimit/pull/1297) (it needs ROOT 6.40; build notes in
+`benchmarks/export_hs3_combine.py`), used only for this export:
+
+```bash
+pixi run --manifest-path <PR-1297 clone>/pixi.toml python benchmarks/export_hs3_combine.py
 ```

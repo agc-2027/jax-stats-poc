@@ -228,26 +228,50 @@ Left: 68% and 95% regions of (r_ggH, r_VBF) (part 6), red = native Combine. Righ
 Right: −2ΔlnL vs r for each background function (+ penalty); left: the envelope (black), which takes the lowest at
 every r. At r = 0.55 and 0.65 it switches to the polynomial; native Combine (circles) keeps the exponential.
 
-## Preliminary performance {.smaller}
+## Preliminary performance: vs Combine and combine-jax {.smaller}
 
-Laptop CPU (Apple M4 Max), float64:
+Laptop CPU (Apple M4 Max), float64; native Combine: the conda-forge release 11.1
 
-| task | native Combine | JAX | speed-up |
-|------------------------------|---------|---------|------------|
-| best fit, simple model (part 2) | 0.47 s | 2.1 ms | ≈ 220× (mostly start-up) |
-| 20-point likelihood scan (part 2) | 0.50 s | 23 ms | 22× |
-| 20-point scan with systematic uncertainties (part 3) | 0.82 s | 50 ms | 16× |
-| 20-point scan with discrete profiling (part 5) | 0.56 s | 103 ms | 5.4× |
-| impacts of 16 nuisance parameters (part 3) | 21.5 s | 0.60 s | 36× |
-| impacts of 21 nuisance parameters on 2 signal strengths (part 6) | 66.6 s | 3.8 s | 18× |
-| 1000 toys: fit + 68% interval (bias study, part 4) | 10.7 s | 2.5 s | 4.3× |
-| goodness of fit, 1000 toys (part 2) | 1.7 s | 0.32 s | 5.3× |
-| 1000 toys with discrete profiling (part 5) | 6.3 s | 1.8 s | 3.5× |
-| 2D scan of r_ggH and r_VBF, 29 × 29 points (part 6) | 16.5 s | 12.7 s | 1.3× |
+| task | native Combine | combine-jax | this PoC | speed-up vs Combine |
+|------------------------------|---------|---------|---------|------------|
+| best fit, simple model (part 2) | 0.47 s | 6.0 ms | **2.1 ms** | ≈ 220× (mostly start-up) |
+| 20-point likelihood scan (part 2) | 0.50 s | 90 ms | **23 ms** | 22× |
+| best fit with systematic uncertainties (part 3) | 0.48 s | 11 ms | **6.3 ms** | ≈ 76× (mostly start-up) |
+| 20-point scan with systematic uncertainties (part 3) | 0.82 s | 171 ms | **50 ms** | 16× |
+| 20-point scan with discrete profiling (part 5) | 0.56 s | 133 ms | **103 ms** | 5.4× |
+| impacts of 16 nuisance parameters (part 3) | 21.5 s | – | **0.60 s** | 36× |
+| impacts of 21 nuisance parameters on 2 signal strengths (part 6) | 66.6 s | – | **3.8 s** | 18× |
+| 1000 toys: fit + 68% interval (bias study, part 4) | 10.7 s | – | **2.5 s** | 4.3× |
+| goodness of fit, 1000 toys (part 2) | 1.7 s | – | **0.32 s** | 5.3× |
+| 1000 toys with discrete profiling (part 5) | 6.3 s | – | **1.8 s** | 3.5× |
+| 2D scan of r_ggH and r_VBF, 29 × 29 points (part 6) | 16.5 s | – | **12.7 s** | 1.3× |
+
+–: combine-jax runs its intervals, impacts and 2D scans on Asimov data only, and has no toys or goodness of fit
+
+## Preliminary performance: vs pyhs3, every backend {.smaller}
+
+| task | PyTensor C (CVM) | PyTensor C (fused) | numba | JAX | jaxify + optimistix + `vmap` | this PoC |
+|--------------------------|--------|--------|--------|--------|------------|--------|
+| NLL + gradient, one call (part 2) | 264 µs | 272 µs | 143 µs | 168 µs | – | – |
+| best fit, simple model (part 2) | 12.9 ms | 13.0 ms | 6.6 ms | 8.2 ms | 6.0 ms | **2.1 ms** |
+| 20-point scan (part 2) | 111 ms | 112 ms | 57 ms | 71 ms | 28 ms | **23 ms** |
+| 68% interval (part 2) | 20 ms | 22 ms | **8.5 ms** | 10 ms | – | 22 ms |
+| best fit, 320 bins (part 2) | 2.5 ms | 1.8 ms | 0.50 ms | 1.5 ms | 0.17 ms | **0.15 ms** |
+| goodness of fit, data (part 2) | 2.6 ms | 1.7 ms | 0.50 ms | 1.6 ms | 0.19 ms | **0.17 ms** |
+| best fit, 14 nuisances (part 3) | 155 ms | 140 ms | 54 ms | 73 ms | 15 ms | **6.3 ms** |
+| 20-point scan, 14 nuisances (part 3) | 4.4 s | 4.0 s | 1.5 s | 1.9 s | 100 ms | **50 ms** |
+| stat-only scan (part 3) | 186 ms | 169 ms | 69 ms | 87 ms | 57 ms | **19 ms** |
+| impacts, 16 parameters (part 3) | 33.7 s | 29.1 s | 4.8 s | 4.5 s | – | **0.60 s** |
+| compile, part-2 model (cold / warm cache) | 26 s / 1.0 s | 6.0 s / 0.1 s | 5.7 s / 0.9 s | 0.5 s / 0.4 s | 0.2 s | 0.16 s |
+| compile, part-3 model (warm cache) | 0.7 s | 4.9 s | 2.2 s | 0.5 s | 1.7 s | 0.4–1.3 s |
+
+First four columns: pyhs3 compiles the NLL and its gradient with that backend; iminuit minimises it (MIGRAD fits, MINOS crossings for the interval and impacts). jaxify: pyhs3's likelihood as a JAX function, minimised with optimistix BFGS and batched with `vmap`, as in this PoC.
+Inputs: Combine's own workspaces exported to HS3 (Combine PR #1297); every column reproduces Combine. Not possible in pyhs3: toys of these models, part 4's polynomial, parts 5–6.
 
 ## Reading the numbers
 
 - A single fit takes milliseconds in both; the gains are in batched work
+- pyhs3: its fastest backend with iminuit (numba; JAX for the part-3 impacts) is 3–9× slower per fit and up to 30× on scans and impacts; with jaxify + `vmap` within 1.1–3×; numba's MINOS is the one faster entry
 - The 2D scan is the weak spot: on a CPU a batch of fits is no faster than the fits one by one, a batch waits for its slowest fit, and the exact envelope does 9 fits per point. A GPU should change this (not measured yet)
 - Compilation: 0.1–5 s per program; the whole notebook runs in ≈ 2.5 min
 - Lesson: the minimiser matters. optimistix's DFP stalled on some fits; Minuit's MIGRAD mixes the DFP and BFGS updates. We use BFGS, as combine-jax does
@@ -277,16 +301,6 @@ The exercise's full catalogue of methods and shapes is covered and matched to Co
 4. Decide the input format: e.g. HS3 only, rather than Combine datacards and ROOT workspaces
 5. Scale tests: a real STXS-sized card and a combination (compile time, memory, runtime)
 6. Closure tests against Combine in CI
-
-## Backup: other JAX implementations {.smaller}
-
-| task (simple model, part 2) | this PoC | combine-jax | pyhs3 (numba / JAX / C) |
-|---|---|---|---|
-| best fit | 2.1 ms (compile 0.16 s) | 6.0 ms (compile 1.7 s) | 6.6 / 8.2 / 12.9 ms |
-| 20-point scan | 23 ms | 90 ms | 58 / 72 / 111 ms |
-
-- combine-jax translates existing ROOT workspaces; its intervals, impacts and 2D scans run on Asimov data only
-- pyhs3 needs an HS3 export, which Combine workspaces do not support
 
 ## Backup: where the pieces fit in the current packages {.smaller}
 

@@ -1,0 +1,769 @@
+✨ Pixi task (fetch-data in combine): python benchmarks/fetch_data.py
+
+✨ Pixi task (build-workspaces in combine): python benchmarks/build_workspaces.py
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.22867	poly_2=1.13267	poly_3=0.955888	poly_4=-0.232543
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.51267, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.51267, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.51267, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.51267, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.51267, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.51267, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.51267, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.51267, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.51267, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.51267, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.51267, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.51267, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+    ... (remaining 2038 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.26093	poly_2=0.716617	poly_3=1.03066	poly_4=0.356503
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.91171, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.91171, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.91171, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.91171, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.91171, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.91171, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.91171, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.91171, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.91171, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.91171, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.91171, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.91171, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+    ... (remaining 1492 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.19556	poly_2=0.401304	poly_3=0.162541	poly_4=0.198697
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.31507, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.31507, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.31507, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.31507, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.31507, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.31507, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.31507, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.31507, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.31507, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.31507, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.31507, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.31507, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+    ... (remaining 539 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.53963	poly_2=0.4035	poly_3=-0.165347	poly_4=0.105959
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13973, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13973, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13973, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13973, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13973, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13973, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13973, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13973, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13973, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13973, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13973, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13973, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+    ... (remaining 369 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.74331	poly_2=0.434586	poly_3=-0.219013	poly_4=-0.039811
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13987, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13987, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13987, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13987, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13987, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13987, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13987, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13987, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13987, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13987, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13987, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.13987, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+    ... (remaining 306 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.8052	poly_2=0.413535	poly_3=-0.275076	poly_4=-0.102666
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12488, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12488, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12488, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12488, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12488, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12488, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12488, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12488, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12488, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12488, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12488, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12488, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+    ... (remaining 244 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.76332	poly_2=0.437899	poly_3=-0.23346	poly_4=-0.131089
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12876, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12876, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12876, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12876, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12876, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12876, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12876, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12876, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12876, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12876, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12876, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.12876, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+    ... (remaining 208 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.68172	poly_2=0.460434	poly_3=-0.211884	poly_4=-0.123882
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.10192, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.10192, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.10192, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.10192, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.10192, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.10192, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.10192, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.10192, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.10192, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.10192, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.10192, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.10192, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+    ... (remaining 162 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.61622	poly_2=0.478511	poly_3=-0.184693	poly_4=-0.107046
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.08978, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.08978, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.08978, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.08978, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.08978, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.08978, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.08978, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.08978, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.08978, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.08978, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.08978, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.08978, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+    ... (remaining 136 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.57053	poly_2=0.497195	poly_3=-0.175186	poly_4=-0.0903756
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.06846, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.06846, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.06846, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.06846, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.06846, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.06846, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.06846, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.06846, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.06846, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.06846, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.06846, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.06846, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+    ... (remaining 108 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.53971	poly_2=0.511635	poly_3=-0.169781	poly_4=-0.0747906
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.05198, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.05198, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.05198, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.05198, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.05198, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.05198, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.05198, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.05198, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.05198, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.05198, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.05198, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.05198, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+    ... (remaining 91 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.51478	poly_2=0.527378	poly_3=-0.168707	poly_4=-0.0612097
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.03275, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.03275, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.03275, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.03275, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.03275, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.03275, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.03275, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.03275, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.03275, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.03275, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.03275, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.03275, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+    ... (remaining 77 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.4946	poly_2=0.539553	poly_3=-0.167832	poly_4=-0.048297
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.01766, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.01766, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.01766, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.01766, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.01766, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.01766, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.01766, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.01766, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.01766, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.01766, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.01766, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.01766, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+    ... (remaining 65 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.4776	poly_2=0.552078	poly_3=-0.168666	poly_4=-0.0370606
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.00189, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.00189, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.00189, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.00189, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.00189, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.00189, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.00189, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.00189, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.00189, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.00189, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.00189, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=1.00189, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+    ... (remaining 56 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.46419	poly_2=0.56148	poly_3=-0.169488	poly_4=-0.0266449
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=0.9897, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=0.9897, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=0.9897, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=0.9897, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=0.9897, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=0.9897, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=0.9897, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=0.9897, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=0.9897, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=0.9897, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.9897, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.9897, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+    ... (remaining 44 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.4529	poly_2=0.571374	poly_3=-0.17141	poly_4=-0.0178264
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=0.976891, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     p.d.f value is less than zero, trying to recover @ numerator=model_poly_bkg_Tag0=0.976891, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.976891, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.976891, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.976891, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.976891, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.976891, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.976891, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.976891, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.976891, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.976891, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.976891, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+    ... (remaining 24 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.44425	poly_2=0.578095	poly_3=-0.17284	poly_4=-0.00968775
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.967779, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.967779, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.967779, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.967779, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.967779, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.967779, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.967779, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.967779, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.967779, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.967779, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.967779, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.967779, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+    ... (remaining 17 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.43665	poly_2=0.586024	poly_3=-0.175127	poly_4=-0.00309542
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.95736, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.95736, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.95736, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.95736, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.95736, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.95736, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.95736, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.95736, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.95736, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.95736, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.95736, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.95736, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+    ... (remaining 5 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1=-1.43121	poly_2=0.59	poly_3=-0.176333	poly_4=0.00315762
+RooFit::Detail::RooNormalizedPdf::model_poly_bkg_Tag0_over_model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_poly_bkg_Tag0 denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.951568, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.3974
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.951568, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.3974
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.951568, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.3974
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.951568, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.3974
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.951568, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.3974
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.951568, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.3974
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.951568, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.3974
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_poly_bkg_Tag0=0.951568, denominator=model_poly_bkg_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.3974
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.22867	poly_2_Tag0=1.13267	poly_3_Tag0=0.955888	poly_4_Tag0=-0.232543
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.51267, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.51267, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.51267, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.51267, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.51267, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.51267, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.51267, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.51267, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.51267, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.51267, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.51267, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.51267, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=21.5388
+    ... (remaining 2038 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.26093	poly_2_Tag0=0.716617	poly_3_Tag0=1.03066	poly_4_Tag0=0.356503
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.91171, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.91171, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.91171, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.91171, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.91171, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.91171, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.91171, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.91171, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.91171, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.91171, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.91171, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.91171, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=22.2311
+    ... (remaining 1492 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.19556	poly_2_Tag0=0.401304	poly_3_Tag0=0.162541	poly_4_Tag0=0.198697
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.31507, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.31507, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.31507, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.31507, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.31507, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.31507, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.31507, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.31507, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.31507, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.31507, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.31507, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.31507, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=41.9865
+    ... (remaining 539 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.53963	poly_2_Tag0=0.4035	poly_3_Tag0=-0.165347	poly_4_Tag0=0.105959
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13973, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13973, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13973, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13973, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13973, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13973, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13973, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13973, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13973, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13973, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13973, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13973, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.276
+    ... (remaining 369 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.74331	poly_2_Tag0=0.434586	poly_3_Tag0=-0.219013	poly_4_Tag0=-0.039811
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13987, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13987, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13987, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13987, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13987, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13987, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13987, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13987, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13987, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13987, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13987, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.13987, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0374
+    ... (remaining 306 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.8052	poly_2_Tag0=0.413535	poly_3_Tag0=-0.275076	poly_4_Tag0=-0.102666
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12488, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12488, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12488, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12488, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12488, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12488, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12488, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12488, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12488, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12488, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12488, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12488, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=46.1214
+    ... (remaining 244 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.76332	poly_2_Tag0=0.437899	poly_3_Tag0=-0.23346	poly_4_Tag0=-0.131089
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12876, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12876, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12876, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12876, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12876, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12876, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12876, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12876, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12876, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12876, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12876, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.12876, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.5922
+    ... (remaining 208 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.68172	poly_2_Tag0=0.460434	poly_3_Tag0=-0.211884	poly_4_Tag0=-0.123882
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.10192, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.10192, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.10192, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.10192, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.10192, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.10192, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.10192, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.10192, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.10192, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.10192, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.10192, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.10192, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.514
+    ... (remaining 162 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.61622	poly_2_Tag0=0.478511	poly_3_Tag0=-0.184693	poly_4_Tag0=-0.107046
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.08978, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.08978, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.08978, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.08978, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.08978, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.08978, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.08978, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.08978, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.08978, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.08978, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.08978, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.08978, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.2276
+    ... (remaining 136 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.57053	poly_2_Tag0=0.497195	poly_3_Tag0=-0.175186	poly_4_Tag0=-0.0903756
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.06846, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.06846, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.06846, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.06846, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.06846, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.06846, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.06846, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.06846, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.06846, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.06846, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.06846, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.06846, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=45.0758
+    ... (remaining 108 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.53971	poly_2_Tag0=0.511635	poly_3_Tag0=-0.169781	poly_4_Tag0=-0.0747906
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.05198, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.05198, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.05198, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.05198, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.05198, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.05198, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.05198, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.05198, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.05198, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.05198, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.05198, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.05198, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.9414
+    ... (remaining 91 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.51478	poly_2_Tag0=0.527378	poly_3_Tag0=-0.168707	poly_4_Tag0=-0.0612097
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.03275, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.03275, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.03275, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.03275, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.03275, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.03275, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.03275, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.03275, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.03275, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.03275, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.03275, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.03275, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.8281
+    ... (remaining 77 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.4946	poly_2_Tag0=0.539553	poly_3_Tag0=-0.167832	poly_4_Tag0=-0.048297
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.01766, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.01766, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.01766, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.01766, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.01766, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.01766, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.01766, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.01766, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.01766, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.01766, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.01766, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.01766, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.7329
+    ... (remaining 65 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.4776	poly_2_Tag0=0.552078	poly_3_Tag0=-0.168666	poly_4_Tag0=-0.0370606
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.00189, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.00189, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.00189, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.00189, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.00189, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.00189, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.00189, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.00189, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.00189, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.00189, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.00189, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=1.00189, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.6468
+    ... (remaining 56 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.46419	poly_2_Tag0=0.56148	poly_3_Tag0=-0.169488	poly_4_Tag0=-0.0266449
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=0.9897, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=0.9897, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=0.9897, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=0.9897, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=0.9897, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=0.9897, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=0.9897, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=0.9897, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=0.9897, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=0.9897, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.9897, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.9897, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.5791
+    ... (remaining 44 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.4529	poly_2_Tag0=0.571374	poly_3_Tag0=-0.17141	poly_4_Tag0=-0.0178264
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=0.976891, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag0=0.976891, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.976891, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.976891, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.976891, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.976891, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.976891, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.976891, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.976891, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.976891, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.976891, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.976891, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.516
+    ... (remaining 24 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.44425	poly_2_Tag0=0.578095	poly_3_Tag0=-0.17284	poly_4_Tag0=-0.00968775
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.967779, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.967779, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.967779, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.967779, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.967779, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.967779, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.967779, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.967779, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.967779, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.967779, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.967779, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.967779, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4706
+    ... (remaining 17 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.43665	poly_2_Tag0=0.586024	poly_3_Tag0=-0.175127	poly_4_Tag0=-0.00309542
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.95736, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.95736, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.95736, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.95736, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.95736, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.95736, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.95736, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.95736, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.95736, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.95736, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.95736, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.95736, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.4241
+    ... (remaining 5 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (28114.1) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag0=-1.43121	poly_2_Tag0=0.59	poly_3_Tag0=-0.176333	poly_4_Tag0=0.00315762
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag0_over_model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag0 denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB] ]
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.951568, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.3974
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.951568, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.3974
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.951568, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.3974
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.951568, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.3974
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.951568, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.3974
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.951568, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.3974
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.951568, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.3974
+     getLogVal() top-level p.d.f evaluates to NaN @ numerator=model_bkg_poly_Tag0=0.951568, denominator=model_bkg_poly_Tag0_Int[CMS_hgg_mass|loSB,hiSB]=44.3974
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (11113.2) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag1=-0.994209	poly_2_Tag1=0.520058	poly_3_Tag1=0.656655	poly_4_Tag1=-0.101197
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag1_over_model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag1 denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.5959, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=35.5113
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.5959, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=35.5113
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.5959, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=35.5113
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.5959, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=35.5113
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.5959, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=35.5113
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.5959, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=35.5113
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.5959, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=35.5113
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.5959, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=35.5113
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.5959, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=35.5113
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.5959, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=35.5113
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.5959, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=35.5113
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.5959, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=35.5113
+    ... (remaining 1074 messages suppressed)
+
+RooAbsMinimizerFcn: Minimized function has error status.
+Returning maximum FCN so far (11113.2) to force MIGRAD to back out of this region. Error log follows.
+Parameter values: 	poly_1_Tag1=-0.987281	poly_2_Tag1=0.188384	poly_3_Tag1=0.424225	poly_4_Tag1=0.195356
+RooFit::Detail::RooNormalizedPdf::model_bkg_poly_Tag1_over_model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB][ numerator=model_bkg_poly_Tag1 denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB] ]
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.62908, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=42.0686
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.62908, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=42.0686
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.62908, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=42.0686
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.62908, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=42.0686
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.62908, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=42.0686
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.62908, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=42.0686
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.62908, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=42.0686
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.62908, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=42.0686
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.62908, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=42.0686
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.62908, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=42.0686
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.62908, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=42.0686
+     p.d.f value is less than zero, trying to recover @ numerator=model_bkg_poly_Tag1=1.62908, denominator=model_bkg_poly_Tag1_Int[CMS_hgg_mass|loSB,hiSB]=42.0686
+    ... (remaining 544 messages suppressed)
+
+[part1] signal fit: dMH=0.000849 sigma=1.997054
+[part1] sideband fit: alpha=-0.050597
+[part1] eff=0.010000 N_sig=181.0091
+[part3] signal fit: dMH=0.000849 sigma=1.997054
+[bkg ] alpha=-0.050597 poly=[-1.399081, 0.613448, -0.182107, 0.032716] pow=-6.491257
+[part6] ggH_Tag0: dMH=0.000849 sigma=1.997054 scale=0.0030 smear=0.0462
+[part6] ggH_Tag1: dMH=-0.001134 sigma=2.465590 scale=0.0030 smear=0.0502
+[part6] VBF_Tag0: dMH=0.005434 sigma=1.990469 scale=0.0030 smear=0.0466
+[part6] VBF_Tag1: dMH=-0.003678 sigma=1.502594 scale=0.0030 smear=0.0504
+[bkg _Tag0] alpha=-0.050597 poly=[-1.399081, 0.613448, -0.182107, 0.032716] pow=-6.491257
+[bkg _Tag1] alpha=-0.030302 poly=[-1.024118, 0.279679, -0.031327, -0.000212] pow=-3.961491
+
+✨ Pixi task (bench-combine in combine): python benchmarks/bench_combine.py
+patched /home/iason/repos/jax-stats-poc/.pixi/envs/combine/lib/python3.13/site-packages/HiggsAnalysis/CombinedLimit/tool_base/utils.py
+t2w_part1                             1.92 s  ok
+t2w_part1_binned                      1.81 s  ok
+bestfit_part1_binned                  0.41 s  ok
+gof_part2_data                        0.41 s  ok
+gof_part2_toys                        2.12 s  ok
+bestfit_part1                         0.43 s  ok
+singles_part1                         0.50 s  ok
+scan_part1                            0.47 s  ok
+scan_part1_asimov                     0.41 s  ok
+t2w_part3                             1.84 s  ok
+bestfit_part3                         0.47 s  ok
+scan_part3                            1.09 s  ok
+scan_part3_statonly                   0.48 s  ok
+scan_part3_freezetheory               0.79 s  ok
+impacts_initial                       2.58 s  ok
+impacts_fits                         20.93 s  ok
+impacts_collect                       1.59 s  ok
+t2w_part4_exp                         1.89 s  ok
+t2w_part4_poly                        1.85 s  ok
+t2w_part4_pow                         1.85 s  ok
+generate_exp                          0.89 s  ok
+bias_truth_exp_fit_poly              10.65 s  ok
+t2w_part5                             1.87 s  ok
+bestfit_part5_envelope                0.44 s  ok
+scan_part5_envelope                   0.57 s  ok
+scan_part5_fix_exp                    0.44 s  ok
+scan_part5_idx0_nll                   0.44 s  ok
+scan_part5_idx1_nll                   0.48 s  ok
+scan_part5_idx2_nll                   0.45 s  ok
+scan_part5_envelope_nll               0.57 s  ok
+bias_part5_envelope                   8.91 s  ok
+combine_cards                         0.02 s  ok
+t2w_part6                             1.89 s  ok
+bestfit_part6                         0.48 s  ok
+scan_part6_r_ggH                      1.09 s  ok
+scan_part6_r_VBF                      1.34 s  ok
+scan2d_part6                         23.44 s  ok
+robusthesse_part6                     0.59 s  ok
+impacts_part6_initial                 4.10 s  ok
+impacts_part6_fits                   83.37 s  ok
+impacts_part6_collect                 1.61 s  ok
+EXIT 0

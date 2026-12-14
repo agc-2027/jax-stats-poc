@@ -9,6 +9,7 @@ discrete-profiling methods and the 2D-scan breakdown (why_2d_scan.py) run in the
     NOTEBOOK=parametric_exercise_original pixi run bench-jax    # the pre-framework notebook (-> *_original.json)
     pixi run -e cuda bench-jax                                  # NVIDIA GPU
     JAX_ENABLE_X64=0 pixi run -e cuda bench-jax                 # NVIDIA GPU, float32 (-> *_fp32.json)
+    MACHINE=ryzen pixi run bench-jax                            # tag the results file (-> *_ryzen.json)
 """
 
 from __future__ import annotations
@@ -164,7 +165,8 @@ def main() -> None:
             flush=True,
         )
     precision = "" if jax.config.read("jax_enable_x64") else "_fp32"
-    path = HERE / "results" / f"jax_timings_{jax.default_backend()}{precision}{SUFFIX}.json"
+    machine = f"_{os.environ['MACHINE']}" if os.environ.get("MACHINE") else ""
+    path = HERE / "results" / f"jax_timings_{jax.default_backend()}{precision}{SUFFIX}{machine}.json"
     previous = json.loads(path.read_text()) if path.exists() else {}
     path.write_text(json.dumps(previous | out, indent=2))
     print(f"wrote {path}")

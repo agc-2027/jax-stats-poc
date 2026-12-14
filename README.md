@@ -69,6 +69,7 @@ NOTEBOOK=parametric_exercise_original pixi run bench-jax   # the pre-framework n
 pixi run -e cuda bench-jax               # GPU, float64 (-> results/jax_timings_gpu.json, ≈ 7 min)
 JAX_ENABLE_X64=0 pixi run -e cuda bench-jax                 # GPU, float32 (-> *_fp32.json; not closure-quality)
 CHUNKS=1,2,4,8,16 pixi run -e cuda bench-sharding           # one GPU, batches split into chunks (-> splitting_gpu*.json)
+MACHINE=ryzen pixi run bench-jax         # tag the results with the machine (-> *_ryzen.json; also for bench-combine)
 pixi run -e combine export-hs3 && pixi run -e hs3 bench-pyhs3   # pyhs3, every backend
 pixi run -e hs3 bench-pyhs3 parts        # only the tasks on Combine's own workspaces (results/hs3/, ≈ 3.5 min), merged in
 pixi run bench-sharding 8                # occasional: multi-device (8 forced host devices, ≈ 3 min per count)

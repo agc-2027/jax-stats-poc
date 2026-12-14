@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import shlex
 import subprocess
@@ -205,7 +206,8 @@ def main() -> None:
     args = ap.parse_args()
     selected = set(args.steps.split(",")) if args.steps else None
     RESULTS.mkdir(exist_ok=True)
-    out = RESULTS / "combine_timings.json"
+    machine = f"_{os.environ['MACHINE']}" if os.environ.get("MACHINE") else ""  # e.g. MACHINE=ryzen
+    out = RESULTS / f"combine_timings{machine}.json"
     timings = json.loads(out.read_text()) if out.exists() else {}
     timings["_machine"] = {"platform": platform.platform(), "processor": platform.processor()}
     for part in args.only.split(","):

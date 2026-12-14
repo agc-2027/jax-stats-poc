@@ -2177,33 +2177,34 @@ plt.show()
 # compiled call, with the one-off compilation in parentheses (optimistix BFGS, numerically normalised power law). The
 # times printed by the cells above come from this notebook's own run and differ by run-to-run noise (5–10%).
 #
-# The GPU columns: the same notebook and `bench_jax.py`, unchanged, on an NVIDIA GeForce RTX 4080 SUPER (16 GB; a
-# consumer card, whose float64 throughput is 1/64 of its float32), JAX 0.12.1 with CUDA 13 (`pixi run -e cuda bench-jax`,
-# ≈ 7 min; float32 with `JAX_ENABLE_X64=0`), 2026-12-14; steady state only (GPU compilation: 0.2–17 s per program).
-# Bold: the fastest result of closure quality.
+# The GPU columns come from another machine: an NVIDIA GeForce RTX 4080 SUPER (16 GB; a consumer card, whose float64
+# throughput is 1/64 of its float32) with an AMD Ryzen 7 7800X3D CPU, JAX 0.12.1 with CUDA 13, 2026-12-14; steady state
+# only (GPU compilation: 0.2–17 s per program). In float64 the notebook runs there with no change, in the CUDA
+# environment (`pixi run -e cuda bench-jax`); float32 needs `JAX_ENABLE_X64=0`, which skips the notebook's float64
+# switch. Bold: the fastest of this machine's columns; compare the GPU with its own machine's CPU (below).
 #
 # | task (exercise part) | native Combine | combine-jax | this notebook, CPU | GPU, float64 | GPU, float32 † |
 # |---|---|---|---|---|---|
 # | best fit, unbinned 10k events (2) | 0.47 s | 6.0 ms (1.7 s) | **2.1 ms** (0.16 s) | 2.4 ms | 2.3 ms |
 # | same, 320 bins (2) | 0.45 s | 0.8 ms (2.3 s) | **0.15 ms** (0.21 s) | 2.1 ms | 2.4 ms |
-# | 68% interval, `--algo singles` (2) | 0.44 s | – | 22 ms (0.33 s) | **11 ms** | 8.3 ms |
-# | 20-point scan (2) | 0.50 s | 90 ms (1.5 s) | 23 ms (0.28 s) | **8.2 ms** | 1.9 ms |
+# | 68% interval, `--algo singles` (2) | 0.44 s | – | **22 ms** (0.33 s) | 11 ms | 8.3 ms |
+# | 20-point scan (2) | 0.50 s | 90 ms (1.5 s) | **23 ms** (0.28 s) | 8.2 ms | 1.9 ms |
 # | goodness of fit (saturated), data (2) | 0.45 s | – | **0.17 ms** (0.26 s) | 2.8 ms | 2.8 ms |
-# | goodness of fit, 1000 toys: generate + fit (2) | 1.70 s | – | 0.32 s (0.90 s) | **50 ms** | 3.4 ms |
+# | goodness of fit, 1000 toys: generate + fit (2) | 1.70 s | – | **0.32 s** (0.90 s) | 50 ms | 3.4 ms |
 # | best fit with 14 nuisances (3) | 0.48 s | 11 ms (2.6 s) | **6.3 ms** (0.40 s) | 7.3 ms | 6.6 ms |
-# | 20-point scan with systematics (3) | 0.82 s | 171 ms (2.7 s) | 50 ms (0.81 s) | **46 ms** | 6.1 ms |
+# | 20-point scan with systematics (3) | 0.82 s | 171 ms (2.7 s) | **50 ms** (0.81 s) | 46 ms | 6.1 ms |
 # | stat-only scan, frozen at best fit (3) | 0.48 s | – | **19 ms** (0.84 s) | 21 ms | 3.6 ms |
-# | impacts of 16 parameters (3) | 21.5 s | – | 0.60 s (1.3 s) | **0.24 s** | 21 ms ‡ |
-# | generate 1000 toys (4) | 0.80 s | – | 81 ms (0.94 s) | **1.1 ms** | 0.78 ms |
-# | fit 1000 toys + singles (4) | 10.7 s | – | 2.5 s (2.2 s) | **0.63 s** | 161 ms |
+# | impacts of 16 parameters (3) | 21.5 s | – | **0.60 s** (1.3 s) | 0.24 s | 21 ms ‡ |
+# | generate 1000 toys (4) | 0.80 s | – | **81 ms** (0.94 s) | 1.1 ms | 0.78 ms |
+# | fit 1000 toys + singles (4) | 10.7 s | – | **2.5 s** (2.2 s) | 0.63 s | 161 ms |
 # | discrete-profiled best fit (5)* | 0.47 s | 5.2 ms (15 s) | **3.6 ms** (1.6 s) | 56 ms | 40 ms |
 # | discrete-profiled 20-point scan (5) | 0.56 s | 133 ms (16 s) | **103 ms** (1.5 s) | 103 ms | 40 ms |
-# | 1000 toys, discrete profiling (5) | 6.3 s | – | 1.8 s (1.4 s) | **0.42 s** | 59 ms |
+# | 1000 toys, discrete profiling (5) | 6.3 s | – | **1.8 s** (1.4 s) | 0.42 s | 59 ms |
 # | best fit, 2 categories × 3 pdfs (6) | 0.51 s | – | **41 ms** (3.6 s) | 0.28 s | 113 ms |
-# | profiled 1D scans r_ggH / r_VBF (6) | 0.98 / 1.06 s | – | 0.51 / 0.48 s (2.9 s) | **0.33 / 0.33 s** | 131 / 131 ms |
-# | 2D scan, 29 × 29 points (6) | 16.5 s | – | 12.7 s (5.1 s) | **4.2 s** | 1.0 s |
+# | profiled 1D scans r_ggH / r_VBF (6) | 0.98 / 1.06 s | – | **0.51 / 0.48 s** (2.9 s) | 0.33 / 0.33 s | 131 / 131 ms |
+# | 2D scan, 29 × 29 points (6) | 16.5 s | – | **12.7 s** (5.1 s) | 4.2 s | 1.0 s |
 # | covariance (`--robustHesse` / AD Hessian) (6) | 0.55 s | – | **0.3 ms** (1.1 s) | 1.0 ms | 0.65 ms |
-# | impacts of 21 parameters on r_ggH and r_VBF (6) | 66.6 s | – | 3.8 s (4.3 s) | **1.8 s** | 0.66 s ‡ |
+# | impacts of 21 parameters on r_ggH and r_VBF (6) | 66.6 s | – | **3.8 s** (4.3 s) | 1.8 s | 0.66 s ‡ |
 #
 # \* Not a command of the exercise (part 5 only scans), run with native Combine and combine-jax on the same inputs
 # and options (`bench_combine.py`, step `bestfit_part5_envelope`). "–" for combine-jax: its own commands for
@@ -2217,10 +2218,12 @@ plt.show()
 # +0.080 / −0.083. Before float32 can be used the NLL needs offsetting (each event's log-density relative to a
 # reference point, as RooFit's offsetting) or float64 accumulation.
 #
-# **GPU vs CPU.** Batched work gains 1.5–6× in float64 (2D scan 4.2 s vs 12.7 s, 1000 toys 0.63 s vs 2.5 s, part-6
-# impacts 1.8 s vs 3.8 s) and another 2.5–15× in float32. Single fits are slower on the GPU (part 6: 0.28 s vs 41 ms):
-# a lone fit is a `while_loop` of small kernels whose launches cost more than their arithmetic (one part-6 fit: 87 ms
-# on the GPU, 1.6 ms on the CPU). On one GPU the batches are best not split (section "Scaling to many devices").
+# **GPU vs CPU, on the GPU machine** (its Ryzen CPU in float64: `results/jax_timings_cpu_ryzen.json`). Batched work
+# gains 1.7–12× in float64 (2D scan 4.2 s vs 20.3 s, 1000 toys 0.63 s vs 7.5 s, part-6 impacts 1.8 s vs 7.6 s) and
+# another 2.5–15× in float32. Single fits are slower on the GPU (part 6: 0.28 s vs 45 ms): a lone fit is a
+# `while_loop` of small kernels whose launches cost more than their arithmetic (one part-6 fit: 87 ms on the GPU,
+# 2.1 ms on the CPU). That 8-core CPU is as fast as the M4 Max on single fits and 2–3× slower on large batches. On one
+# GPU the batches are best not split (section "Scaling to many devices").
 #
 # **The framework costs no speed.** The same 21 tasks with the pre-framework notebook
 # (`parametric_exercise_original`), measured back to back with the same minimiser (DFP, before this notebook went back

@@ -1,0 +1,152 @@
+---
+title: "JAX for CMS statistics: GPU benchmarks"
+subtitle: "Follow-up to the proof of concept on Combine's parametric exercise"
+author: "Iason Krommydas"
+date: today
+format:
+  revealjs:
+    theme: default
+    transition: none
+    slide-number: true
+    hash-type: number
+    history: false
+    embed-resources: true
+    controls: false
+    code-line-numbers: false
+    width: 1600
+    height: 900
+---
+
+# Recap
+
+## The proof of concept
+
+:::: {.columns}
+::: {.column width="52%"}
+- Combine's 2023 tutorial on parametric models, all six parts: H→γγ, a narrow Higgs peak on a falling background,
+  ≈ 10 000 events; fits, intervals, scans, goodness of fit, systematics and impacts, toys, discrete profiling of the
+  background function, two categories with two signal strengths
+- Done entirely in JAX on the ever\* stack (evermore, paramore, everwillow), written as a framework sketch
+- Every fit is one compiled program; every batch of fits (toys, scan points, impacts) is a `vmap`
+:::
+::: {.column width="48%"}
+![](figures/data_fit.png){width="100%"}
+:::
+::::
+
+## Where we were: closure and CPU performance
+
+- **Closure** with native Combine 11.1: best fits, intervals, scans and impacts agree to ≤ 10⁻³; every remaining
+  difference is understood (Combine's fits stop within Minuit's tolerance)
+- **CPU** (Apple M4 Max laptop, float64):
+  - single fits take milliseconds, as in Combine
+  - batched work 4–36× faster than native Combine (impacts 21.5 s → 0.60 s, 1000 toys 10.7 s → 2.5 s)
+  - weak spot: the 2D scan, 12.7 s vs Combine's 16.5 s. A batch waits for its slowest fit, and on a CPU a batch
+    is no faster than the fits one by one
+- The open question: **a GPU should change this.** Today: the first measurements
+
+# GPU
+
+## Setup
+
+- The same notebook and benchmark script, **no code change**: `pixi run -e cuda bench-jax`; float32 only with
+  `JAX_ENABLE_X64=0`
+- NVIDIA GeForce RTX 4080 SUPER, 16 GB: a consumer card, whose float64 throughput is 1/64 of its float32
+- JAX 0.12.1, CUDA 13; the CPU and Combine numbers are from the laptop, as before
+- Same timing as on the CPU: compile once, then the wall time of the compiled call
+- float64 on the GPU gives the CPU's results; float32 does not (two slides on)
+
+## Batched work: the GPU wins {.smaller}
+
+| task | native Combine | CPU, float64 | GPU, float64 | GPU, float32 † | GPU vs CPU (float64) |
+|------------------------------|---------|---------|---------|---------|---------|
+| goodness of fit, 1000 toys (part 2) | 1.70 s | 0.32 s | **50 ms** | 3.4 ms | 6.4× |
+| impacts of 16 parameters (part 3) | 21.5 s | 0.60 s | **0.24 s** | 21 ms ‡ | 2.5× |
+| 1000 toys: fit + 68% interval (part 4) | 10.7 s | 2.5 s | **0.63 s** | 0.16 s | 4.0× |
+| 1000 toys with discrete profiling (part 5) | 6.3 s | 1.8 s | **0.42 s** | 59 ms | 4.3× |
+| 1D scans r_ggH / r_VBF (part 6) | 0.98 / 1.06 s | 0.51 / 0.48 s | **0.33 / 0.33 s** | 0.13 / 0.13 s | 1.5× |
+| 2D scan, 29 × 29 points (part 6) | 16.5 s | 12.7 s | **4.2 s** | 1.0 s | 3.0× |
+| impacts of 21 parameters on 2 signal strengths (part 6) | 66.6 s | 3.8 s | **1.8 s** | 0.66 s ‡ | 2.1× |
+
+- float64 on a consumer GPU: 1.5–6× faster than the laptop CPU, 3–90× faster than native Combine
+- 2D scan as one batch instead of chunks of 128: 2.7 s in float64, 0.29 s in float32 (Combine: 16.5 s)
+
+† not of closure quality, ‡ wrong: see the float32 slide
+
+## Single fits: the CPU wins {.smaller}
+
+| task | native Combine | CPU, float64 | GPU, float64 | GPU, float32 |
+|------------------------------|---------|---------|---------|---------|
+| best fit, simple model (part 2) | 0.47 s | **2.1 ms** | 2.4 ms | 2.3 ms |
+| best fit, 320 bins (part 2) | 0.45 s | **0.15 ms** | 2.1 ms | 2.4 ms |
+| best fit with systematic uncertainties (part 3) | 0.48 s | **6.3 ms** | 7.3 ms | 6.6 ms |
+| best fit with discrete profiling (part 5) | 0.47 s | **3.6 ms** | 56 ms | 40 ms |
+| best fit, 2 categories (part 6) | 0.51 s | **41 ms** | 0.28 s | 113 ms |
+
+- A lone fit is a loop of many small GPU kernels: launching them costs more than their arithmetic
+  (one part-6 fit: 87 ms on the GPU, 1.6 ms on the CPU)
+- So single fits stay on the CPU, or get batched. Native Combine's ≈ 0.5 s is mostly process start-up
+
+## float32: much faster, not accurate enough yet {.smaller}
+
+| quantity | GPU, float64 | GPU, float32 | native Combine |
+|---|---|---|---|
+| 68% interval on r (part 2) | [1.3373, 1.7609] | [1.3380, 1.7600] | [1.3373, 1.7610] |
+| scan of r (part 3): max difference from Combine in −2ΔlnL | 0.001 | 0.05 | – |
+| stat-only scan (part 3): same | 0.031 | 0.19 | – |
+| impact of the jet energy scale on r (part 3) | +0.080 / −0.083 | +0.116 / −0.140 | +0.082 / −0.080 |
+| r_ggH / r_VBF (part 6, pre-framework notebook) | 1.4826 / 0.5501 | 1.4973 / 0.5328 | 1.4822 / 0.5477 |
+
+- Cause: the NLL is a sum of 10⁴ terms, about −4·10⁴. float32 resolves it only to ≈ 0.01–0.03, while an interval
+  or an impact needs the point where it rises by 0.5, to ≈ 10⁻³
+- Fix: offset the NLL (each event's term relative to a reference point, as RooFit's offsetting), or sum it in
+  float64. Then float32's further 2.5–15× is worth having
+- Also found: a fixed 10⁻⁹ margin off parameter bounds rounds onto the bound in float32 (now 8 ulp)
+
+## Splitting a batch on one GPU {.smaller}
+
+Batch split into k chunks run one after the other; seconds, float64 / float32:
+
+| chunks | 1000 toys, fit + interval | 1000 toys, discrete profiling | 2D scan, 7569 fits |
+|---|---|---|---|
+| 1 | **0.64 / 0.16** | **0.42 / 0.06** | **2.74 / 0.29** |
+| 2 | 0.74 / 0.17 | 0.50 / 0.10 | 3.19 / 0.43 |
+| 4 | 0.92 / 0.39 | 0.69 / 0.18 | 3.38 / 0.67 |
+| 8 | 1.67 / 0.50 | 0.93 / 0.36 | 4.59 / 1.14 |
+| 16 | 2.90 / 0.88 | 1.66 / 0.74 | 6.43 / 2.16 |
+
+- With one GPU, splitting only adds stages: the whole batch at once is fastest. Filling the GPU outweighs waiting for
+  the slowest fit
+- The notebook's chunks of 128 scan points were a CPU choice; on the GPU they cost 1.5×
+- Sharding over several GPUs needs a multi-GPU node; the code is ready and tested on CPU devices
+
+## Takeaways
+
+- The same code runs on a GPU unchanged, and float64 gives the same results
+- On a consumer GPU in float64, batched work runs 1.5–6× faster than on a laptop CPU and 3–90× faster than native
+  Combine
+- float32 is another 2.5–15× faster, but needs a numerically careful NLL first
+- Single fits belong on the CPU; batches belong on the GPU, unsplit
+
+## Next steps
+
+1. A float32-safe NLL (offsetting or float64 sums), then re-measure float32
+2. A data-centre GPU (A100 / H100: full-rate float64)
+3. A multi-GPU node: sharding toys and scans across GPUs
+4. Larger models (STXS-size cards, combinations), where batching on GPUs should pay most
+5. Unchanged from last time: build the framework from the ever\* pieces; decide the input format (e.g. HS3)
+
+## Backup: every task, CPU vs GPU {.smaller}
+
+| task | CPU, float64 | GPU, float64 | GPU, float32 † |
+|--------------------------------------------|-------------|-------------|-------------|
+| best fit, simple model / 320 bins (part 2) | **2.1 / 0.15 ms** | 2.4 / 2.1 ms | 2.3 / 2.4 ms |
+| 68% interval / 20-point scan (part 2) | 22 / 23 ms | **11 / 8.2 ms** | 8.3 / 1.9 ms |
+| goodness of fit: data / 1000 toys (part 2) | **0.17 ms** / 0.32 s | 2.8 ms / **50 ms** | 2.8 / 3.4 ms |
+| best fit / 20-point scan / stat-only scan (part 3) | **6.3** / 50 / **19 ms** | 7.3 / **46** / 21 ms | 6.6 / 6.1 / 3.6 ms |
+| impacts, 16 parameters (part 3) | 0.60 s | **0.24 s** | 21 ms ‡ |
+| generate / fit 1000 toys (part 4) | 81 ms / 2.5 s | **1.1 ms / 0.63 s** | 0.78 ms / 0.16 s |
+| discrete profiling: best fit / scan / 1000 toys (part 5) | **3.6 / 103 ms** / 1.8 s | 56 / 103 ms / **0.42 s** | 40 / 40 / 59 ms |
+| best fit / covariance (part 6) | **41 / 0.3 ms** | 0.28 s / 1.0 ms | 113 / 0.65 ms |
+| 1D scans / 2D scan (part 6) | 0.51 / 12.7 s | **0.33 / 4.2 s** | 0.13 / 1.0 s |
+| impacts, 21 parameters on 2 signal strengths (part 6) | 3.8 s | **1.8 s** | 0.66 s ‡ |

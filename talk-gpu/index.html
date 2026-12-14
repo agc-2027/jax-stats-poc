@@ -606,7 +606,7 @@
   <meta name="generator" content="quarto-1.11.9">
 
   <meta name="author" content="Iason Krommydas">
-  <meta name="dcterms.date" content="2026-12-14">
+  <meta name="dcterms.date" content="2026-12-15">
   <title>JAX for CMS statistics: GPU benchmarks</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1166,7 +1166,7 @@ Iason Krommydas
 </div>
 </div>
 
-  <p class="date">2026-12-14</p>
+  <p class="date">2026-12-15</p>
 </section>
 <section>
 <section class="title-slide slide level1 center">
@@ -1207,11 +1207,10 @@ Iason Krommydas
 <section class="slide level2">
 <h2>Setup</h2>
 <ul>
-<li>The same notebook and benchmark script, <strong>no code change</strong>: <code>pixi run -e cuda bench-jax</code>; float32 only with <code>JAX_ENABLE_X64=0</code></li>
-<li>NVIDIA GeForce RTX 4080 SUPER, 16 GB: a consumer card, whose float64 throughput is 1/64 of its float32</li>
-<li>JAX 0.12.1, CUDA 13; the CPU and Combine numbers are from the laptop, as before</li>
-<li>Same timing as on the CPU: compile once, then the wall time of the compiled call</li>
-<li>float64 on the GPU gives the CPU’s results; float32 does not (two slides on)</li>
+<li>One machine for every number in this talk: NVIDIA GeForce RTX 4080 SUPER (16 GB; a consumer card, whose float64 throughput is 1/64 of its float32) and an AMD Ryzen 7 7800X3D CPU (8 cores); native Combine 11.1 (conda-forge) on that CPU</li>
+<li>float64 on the GPU: no code change, only the CUDA environment (<code>pixi run -e cuda bench-jax</code> instead of <code>pixi run bench-jax</code>), and the same results as on the CPU</li>
+<li>float32: one line changed (the notebook forced float64; now skipped with <code>JAX_ENABLE_X64=0</code>), plus a wider margin off parameter bounds (below)</li>
+<li>JAX 0.12.1, CUDA 13; timing as before: compile once, then the wall time of the compiled call</li>
 </ul>
 </section>
 <section class="slide level2 smaller">
@@ -1238,65 +1237,65 @@ Iason Krommydas
 <tbody>
 <tr class="odd">
 <td>goodness of fit, 1000 toys (part 2)</td>
-<td>1.70 s</td>
-<td>0.32 s</td>
+<td>2.1 s</td>
+<td>0.26 s</td>
 <td><strong>50 ms</strong></td>
 <td>3.4 ms</td>
-<td>6.4×</td>
+<td>5.2×</td>
 </tr>
 <tr class="even">
 <td>impacts of 16 parameters (part 3)</td>
-<td>21.5 s</td>
-<td>0.60 s</td>
+<td>25.1 s</td>
+<td>0.56 s</td>
 <td><strong>0.24 s</strong></td>
 <td>21 ms ‡</td>
-<td>2.5×</td>
+<td>2.4×</td>
 </tr>
 <tr class="odd">
 <td>1000 toys: fit + 68% interval (part 4)</td>
-<td>10.7 s</td>
-<td>2.5 s</td>
+<td>10.6 s</td>
+<td>7.5 s</td>
 <td><strong>0.63 s</strong></td>
-<td>0.16 s</td>
-<td>4.0×</td>
+<td>161 ms</td>
+<td>11.8×</td>
 </tr>
 <tr class="even">
 <td>1000 toys with discrete profiling (part 5)</td>
-<td>6.3 s</td>
-<td>1.8 s</td>
+<td>8.9 s</td>
+<td>3.8 s</td>
 <td><strong>0.42 s</strong></td>
 <td>59 ms</td>
-<td>4.3×</td>
+<td>9.1×</td>
 </tr>
 <tr class="odd">
 <td>1D scans r_ggH / r_VBF (part 6)</td>
-<td>0.98 / 1.06 s</td>
-<td>0.51 / 0.48 s</td>
-<td><strong>0.33 / 0.33 s</strong></td>
-<td>0.13 / 0.13 s</td>
-<td>1.5×</td>
+<td>1.1 s / 1.3 s</td>
+<td>0.54 s / 1.1 s</td>
+<td><strong>0.33 s / 0.33 s</strong></td>
+<td>131 ms / 131 ms</td>
+<td>1.7× / 3.4×</td>
 </tr>
 <tr class="even">
 <td>2D scan, 29 × 29 points (part 6)</td>
-<td>16.5 s</td>
-<td>12.7 s</td>
+<td>23.4 s</td>
+<td>20.3 s</td>
 <td><strong>4.2 s</strong></td>
 <td>1.0 s</td>
-<td>3.0×</td>
+<td>4.9×</td>
 </tr>
 <tr class="odd">
 <td>impacts of 21 parameters on 2 signal strengths (part 6)</td>
-<td>66.6 s</td>
-<td>3.8 s</td>
+<td>89.1 s</td>
+<td>7.6 s</td>
 <td><strong>1.8 s</strong></td>
 <td>0.66 s ‡</td>
-<td>2.1×</td>
+<td>4.3×</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>float64 on a consumer GPU: 1.5–6× faster than the laptop CPU, 3–90× faster than native Combine</li>
-<li>2D scan as one batch instead of chunks of 128: 2.7 s in float64, 0.29 s in float32 (Combine: 16.5 s)</li>
+<li>float64 on a consumer GPU: 1.7–12× faster than the same machine’s CPU, 3–100× faster than native Combine</li>
+<li>2D scan as one batch instead of chunks of 128: 2.7 s in float64, 0.29 s in float32 (Combine: 23.4 s)</li>
 </ul>
 <p>† not of closure quality, ‡ wrong: see the float32 slide</p>
 </section>
@@ -1322,43 +1321,43 @@ Iason Krommydas
 <tbody>
 <tr class="odd">
 <td>best fit, simple model (part 2)</td>
-<td>0.47 s</td>
-<td><strong>2.1 ms</strong></td>
+<td>0.43 s</td>
+<td><strong>2.3 ms</strong></td>
 <td>2.4 ms</td>
 <td>2.3 ms</td>
 </tr>
 <tr class="even">
 <td>best fit, 320 bins (part 2)</td>
-<td>0.45 s</td>
-<td><strong>0.15 ms</strong></td>
+<td>0.41 s</td>
+<td><strong>0.16 ms</strong></td>
 <td>2.1 ms</td>
 <td>2.4 ms</td>
 </tr>
 <tr class="odd">
 <td>best fit with systematic uncertainties (part 3)</td>
-<td>0.48 s</td>
-<td><strong>6.3 ms</strong></td>
+<td>0.47 s</td>
+<td><strong>4.9 ms</strong></td>
 <td>7.3 ms</td>
 <td>6.6 ms</td>
 </tr>
 <tr class="even">
 <td>best fit with discrete profiling (part 5)</td>
-<td>0.47 s</td>
-<td><strong>3.6 ms</strong></td>
+<td>0.44 s</td>
+<td><strong>6.2 ms</strong></td>
 <td>56 ms</td>
 <td>40 ms</td>
 </tr>
 <tr class="odd">
 <td>best fit, 2 categories (part 6)</td>
-<td>0.51 s</td>
-<td><strong>41 ms</strong></td>
+<td>0.48 s</td>
+<td><strong>45 ms</strong></td>
 <td>0.28 s</td>
 <td>113 ms</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>A lone fit is a loop of many small GPU kernels: launching them costs more than their arithmetic (one part-6 fit: 87 ms on the GPU, 1.6 ms on the CPU)</li>
+<li>A lone fit is a loop of many small GPU kernels: launching them costs more than their arithmetic (one part-6 fit: 87 ms on the GPU, 2.1 ms on the CPU)</li>
 <li>So single fits stay on the CPU, or get batched. Native Combine’s ≈ 0.5 s is mostly process start-up</li>
 </ul>
 </section>
@@ -1478,8 +1477,8 @@ Iason Krommydas
 <section class="slide level2">
 <h2>Takeaways</h2>
 <ul>
-<li>The same code runs on a GPU unchanged, and float64 gives the same results</li>
-<li>On a consumer GPU in float64, batched work runs 1.5–6× faster than on a laptop CPU and 3–90× faster than native Combine</li>
+<li>In float64 the code runs on a GPU with no change (only the CUDA environment) and gives the same results</li>
+<li>On a consumer GPU in float64, batched work runs 1.7–12× faster than on the same machine’s CPU and 3–100× faster than native Combine</li>
 <li>float32 is another 2.5–15× faster, but needs a numerically careful NLL first</li>
 <li>Single fits belong on the CPU; batches belong on the GPU, unsplit</li>
 </ul>
@@ -1498,10 +1497,10 @@ Iason Krommydas
 <h2>Backup: every task, CPU vs GPU</h2>
 <table class="caption-top">
 <colgroup>
-<col style="width: 53%">
-<col style="width: 15%">
-<col style="width: 15%">
-<col style="width: 15%">
+<col style="width: 34%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -1514,61 +1513,61 @@ Iason Krommydas
 <tbody>
 <tr class="odd">
 <td>best fit, simple model / 320 bins (part 2)</td>
-<td><strong>2.1 / 0.15 ms</strong></td>
-<td>2.4 / 2.1 ms</td>
-<td>2.3 / 2.4 ms</td>
+<td><strong>2.3 ms</strong> / <strong>0.16 ms</strong></td>
+<td>2.4 ms / 2.1 ms</td>
+<td>2.3 ms / 2.4 ms</td>
 </tr>
 <tr class="even">
 <td>68% interval / 20-point scan (part 2)</td>
-<td>22 / 23 ms</td>
-<td><strong>11 / 8.2 ms</strong></td>
-<td>8.3 / 1.9 ms</td>
+<td>19 ms / 20 ms</td>
+<td><strong>11 ms</strong> / <strong>8.2 ms</strong></td>
+<td>8.3 ms / 1.9 ms</td>
 </tr>
 <tr class="odd">
 <td>goodness of fit: data / 1000 toys (part 2)</td>
-<td><strong>0.17 ms</strong> / 0.32 s</td>
+<td><strong>0.19 ms</strong> / 0.26 s</td>
 <td>2.8 ms / <strong>50 ms</strong></td>
-<td>2.8 / 3.4 ms</td>
+<td>2.8 ms / 3.4 ms</td>
 </tr>
 <tr class="even">
 <td>best fit / 20-point scan / stat-only scan (part 3)</td>
-<td><strong>6.3</strong> / 50 / <strong>19 ms</strong></td>
-<td>7.3 / <strong>46</strong> / 21 ms</td>
-<td>6.6 / 6.1 / 3.6 ms</td>
+<td><strong>4.9 ms</strong> / 59 ms / 27 ms</td>
+<td>7.3 ms / <strong>46 ms</strong> / <strong>21 ms</strong></td>
+<td>6.6 ms / 6.1 ms / 3.6 ms</td>
 </tr>
 <tr class="odd">
 <td>impacts, 16 parameters (part 3)</td>
-<td>0.60 s</td>
+<td>0.56 s</td>
 <td><strong>0.24 s</strong></td>
 <td>21 ms ‡</td>
 </tr>
 <tr class="even">
 <td>generate / fit 1000 toys (part 4)</td>
-<td>81 ms / 2.5 s</td>
-<td><strong>1.1 ms / 0.63 s</strong></td>
-<td>0.78 ms / 0.16 s</td>
+<td>80 ms / 7.5 s</td>
+<td><strong>1.1 ms</strong> / <strong>0.63 s</strong></td>
+<td>0.78 ms / 161 ms</td>
 </tr>
 <tr class="odd">
 <td>discrete profiling: best fit / scan / 1000 toys (part 5)</td>
-<td><strong>3.6 / 103 ms</strong> / 1.8 s</td>
-<td>56 / 103 ms / <strong>0.42 s</strong></td>
-<td>40 / 40 / 59 ms</td>
+<td><strong>6.2 ms</strong> / 138 ms / 3.8 s</td>
+<td>56 ms / <strong>103 ms</strong> / <strong>0.42 s</strong></td>
+<td>40 ms / 40 ms / 59 ms</td>
 </tr>
 <tr class="even">
 <td>best fit / covariance (part 6)</td>
-<td><strong>41 / 0.3 ms</strong></td>
-<td>0.28 s / 1.0 ms</td>
-<td>113 / 0.65 ms</td>
+<td><strong>45 ms</strong> / 2.0 ms</td>
+<td>0.28 s / <strong>1.0 ms</strong></td>
+<td>113 ms / 0.65 ms</td>
 </tr>
 <tr class="odd">
-<td>1D scans / 2D scan (part 6)</td>
-<td>0.51 / 12.7 s</td>
-<td><strong>0.33 / 4.2 s</strong></td>
-<td>0.13 / 1.0 s</td>
+<td>1D scans r_ggH / r_VBF / 2D scan (part 6)</td>
+<td>0.54 s / 1.1 s / 20.3 s</td>
+<td><strong>0.33 s</strong> / <strong>0.33 s</strong> / <strong>4.2 s</strong></td>
+<td>131 ms / 131 ms / 1.0 s</td>
 </tr>
 <tr class="even">
 <td>impacts, 21 parameters on 2 signal strengths (part 6)</td>
-<td>3.8 s</td>
+<td>7.6 s</td>
 <td><strong>1.8 s</strong></td>
 <td>0.66 s ‡</td>
 </tr>

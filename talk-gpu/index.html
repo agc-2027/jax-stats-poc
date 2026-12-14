@@ -1190,11 +1190,11 @@ Iason Krommydas
 <h2>Where we were: closure and CPU performance</h2>
 <ul>
 <li><strong>Closure</strong> with native Combine 11.1: best fits, intervals, scans and impacts agree to ≤ 10⁻³; every remaining difference is understood (Combine’s fits stop within Minuit’s tolerance)</li>
-<li><strong>CPU</strong> (Apple M4 Max laptop, float64):
+<li><strong>CPU</strong>, re-measured for this talk on the machine of the GPU (AMD Ryzen 7 7800X3D, float64), against native Combine on the same CPU:
 <ul>
 <li>single fits take milliseconds, as in Combine</li>
-<li>batched work 4–36× faster than native Combine (impacts 21.5 s → 0.60 s, 1000 toys 10.7 s → 2.5 s)</li>
-<li>weak spot: the 2D scan, 12.7 s vs Combine’s 16.5 s. A batch waits for its slowest fit, and on a CPU a batch is no faster than the fits one by one</li>
+<li>batched work faster: impacts 25.1 s → 0.56 s (45×), goodness-of-fit toys 2.1 s → 0.26 s (8×), but 1000 toys only 10.6 s → 7.5 s (1.4×)</li>
+<li>weak spot: the 2D scan, 20.3 s vs Combine’s 23.4 s. A batch waits for its slowest fit, and on this CPU the batch is even slower than the same fits one by one (15.6 s)</li>
 </ul></li>
 <li>The open question: <strong>a GPU should change this.</strong> Today: the first measurements</li>
 </ul>

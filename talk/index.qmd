@@ -211,10 +211,10 @@ Shift of r_ggH (left) and r_VBF (right) with each nuisance at −1σ (blue) and 
 
 :::: {.columns}
 ::: {.column width="50%"}
-![](figures/scan2d_part6.png){width="100%"}
+![](figures/scan2d_part6.png){width="82%"}
 :::
 ::: {.column width="50%"}
-![](figures/gof.png){width="100%"}
+![](figures/gof.png){width="82%"}
 :::
 ::::
 

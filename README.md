@@ -48,7 +48,7 @@ pixi run execute                                   # applies the patches, fetche
 | `default` | JAX, flax, optimistix, evermore/paramore/everwillow (editable, `external/`), scikit-hep, Jupyter | the notebook |
 | `combine` | conda-forge `cms-combine` 11.1 (ROOT 6.40) + combine-jax (editable, `external/`) | references and timings |
 | `hs3` | default + pyhs3 (editable, `external/`, with numba / JAX backends) | pyhs3 comparison |
-| `cuda` | default with `jax[cuda13]` (linux-64, CUDA-13 driver) | GPU runs |
+| `cuda` | default with `jax[cuda13]` (linux-64, CUDA-13 driver) | GPU runs (measured on an RTX 4080 SUPER) |
 
 ```bash
 pixi run lab             # open parametric_exercise.ipynb
@@ -66,6 +66,9 @@ pixi run -e combine roofit-integrals     # -> results/roofit_integrals.json (num
 pixi run -e combine bench-combine-jax    # combine-jax on the same workspaces
 pixi run bench-jax                       # this notebook, all tasks and the 3 discrete methods (≈ 6 min; `-e cuda` for GPU)
 NOTEBOOK=parametric_exercise_original pixi run bench-jax   # the pre-framework notebook (-> *_original.json, ≈ 4 min)
+pixi run -e cuda bench-jax               # GPU, float64 (-> results/jax_timings_gpu.json, ≈ 7 min)
+JAX_ENABLE_X64=0 pixi run -e cuda bench-jax                 # GPU, float32 (-> *_fp32.json; not closure-quality)
+CHUNKS=1,2,4,8,16 pixi run -e cuda bench-sharding           # one GPU, batches split into chunks (-> splitting_gpu*.json)
 pixi run -e combine export-hs3 && pixi run -e hs3 bench-pyhs3   # pyhs3, every backend
 pixi run -e hs3 bench-pyhs3 parts        # only the tasks on Combine's own workspaces (results/hs3/, ≈ 3.5 min), merged in
 pixi run bench-sharding 8                # occasional: multi-device (8 forced host devices, ≈ 3 min per count)

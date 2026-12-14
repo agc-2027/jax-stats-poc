@@ -7,6 +7,11 @@ laptop the devices are forced host CPU devices; on a GPU node the same code runs
 
     pixi run bench-sharding 8                               # 8 host-CPU devices (~3 min)
     pixi run -e cuda python benchmarks/bench_sharding.py    # all visible GPUs
+
+With CHUNKS set, one device instead: every batch split into k chunks of N/k items (`lax.map` with
+`batch_size`), run one after the other; each chunk is one vmapped batch, which waits for its slowest fit:
+
+    CHUNKS=1,2,4,8,16 pixi run -e cuda python benchmarks/bench_sharding.py   # -> results/splitting_gpu[_fp32].json
 """
 
 from __future__ import annotations
@@ -91,6 +96,33 @@ def main() -> None:
 
         def point2d(pt):
             return lik6.fit(g["data6"], lik6.cond(**pt), g["best6"]).nll
+
+    precision = "" if jax.config.read("jax_enable_x64") else "_fp32"
+    if os.environ.get("CHUNKS"):
+        workloads = {
+            "bias_fit_poly_1000_singles": (bias_one, g["toys"]),
+            "bias_part5_envelope_1000": (envelope_one, g["toys5"]),
+            "scan2d_part6": (point2d, g["points2d"]),
+        }
+        out = {"device": str(devices[0])}
+        for name, (one, batch) in workloads.items():
+            size = jax.tree.leaves(batch)[0].shape[0]
+            for k in (int(c) for c in os.environ["CHUNKS"].split(",")):
+                chunk = -(-size // k)
+                f = jax.jit(lambda b, one=one, chunk=chunk: jax.lax.map(one, b, batch_size=chunk))
+                t0 = time.perf_counter()
+                jax.block_until_ready(f(batch))  # compiles
+                first = time.perf_counter() - t0
+                t0 = time.perf_counter()
+                jax.block_until_ready(f(batch))
+                steady = time.perf_counter() - t0
+                out[f"{name}/{k}"] = {"chunks": k, "batch_size": chunk, "first_call": first, "steady": steady}
+                print(
+                    f"{name:28s} {k:3d} chunks of {chunk:5d}  steady {steady:7.2f} s  (first {first:.1f} s)", flush=True
+                )
+        path = HERE / "results" / f"splitting_{jax.default_backend()}{precision}{SUFFIX}.json"
+        path.write_text(json.dumps(out, indent=2))
+        return
 
     # the strategy the notebook's table reports for each workload (SPMD for toys, per-device dispatch for the 2D scan)
     tasks = {

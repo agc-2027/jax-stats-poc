@@ -61,21 +61,22 @@ from pathlib import Path
 import jax
 import jax.numpy as jnp
 
-jax.config.update("jax_enable_x64", True)
+if "JAX_ENABLE_X64" not in os.environ:
+    jax.config.update("jax_enable_x64", True)
 
-import evermore as evm  # noqa: E402
-import everwillow as ew  # noqa: E402
-import everwillow.statelib as sl  # noqa: E402
-import hist  # noqa: E402
-import matplotlib.pyplot as plt  # noqa: E402
-import mplhep as hep  # noqa: E402
-import numpy as np  # noqa: E402
-import optimistix as optx  # noqa: E402
-import paramore as pm  # noqa: E402
-import uproot  # noqa: E402
-from everwillow.parameters.transforms import MinuitTransform  # noqa: E402
-from everwillow.uncertainty import hessian_matrix  # noqa: E402
-from flax import nnx  # noqa: E402
+import evermore as evm
+import everwillow as ew
+import everwillow.statelib as sl
+import hist
+import matplotlib.pyplot as plt
+import mplhep as hep
+import numpy as np
+import optimistix as optx
+import paramore as pm
+import uproot
+from everwillow.parameters.transforms import MinuitTransform
+from everwillow.uncertainty import hessian_matrix
+from flax import nnx
 
 hep.style.use("CMS")
 # the CMS style's fonts are sized for 10 x 10 inch figures: scale them to ours
@@ -778,7 +779,8 @@ class Likelihood:
         to unwrap a boundary value when it is used to warm-start the next fit."""
         updates = {}
         for key, t in self.bounds.items():
-            eps = 1e-9 * (t.upper - t.lower)
+            # 1e-9 of the range in float64; a few float32 ulps in float32, where 1e-9 rounds onto the bound
+            eps = max(1e-9, 8 * jnp.finfo(jnp.result_type(state[key])).eps) * (t.upper - t.lower)
             updates[key] = jnp.clip(state[key], t.lower + eps, t.upper - eps)
         return sl.update(state, updates=updates)
 
@@ -2148,11 +2150,26 @@ plt.show()
 # converge slowly) is better served by independent per-device loops than by SPMD, where every iteration
 # synchronises across shards. Real multi-device scaling needs real devices: the same script runs unchanged on
 # a multi-GPU node (`pixi run -e cuda python benchmarks/bench_sharding.py`); that measurement is still to do.
+#
+# **One GPU** (RTX 4080 SUPER, `CHUNKS=1,2,4,8,16 pixi run -e cuda bench-sharding`): sharding over a one-device mesh is
+# the unsharded program, so here the batch is split into k chunks run one after the other (`lax.map` with
+# `batch_size` = N/k). Wall time in seconds, float64 / float32:
+#
+# | chunks | 1000 toys, fit + singles | 1000 envelope toys | 2D scan, 7569 fits |
+# |---|---|---|---|
+# | 1 | 0.64 / 0.16 | 0.42 / 0.06 | 2.74 / 0.29 |
+# | 2 | 0.74 / 0.17 | 0.50 / 0.10 | 3.19 / 0.43 |
+# | 4 | 0.92 / 0.39 | 0.69 / 0.18 | 3.38 / 0.67 |
+# | 8 | 1.67 / 0.50 | 0.93 / 0.36 | 4.59 / 1.14 |
+# | 16 | 2.90 / 0.88 | 1.66 / 0.74 | 6.43 / 2.16 |
+#
+# The GPU is fastest with the whole batch at once: filling it outweighs waiting for the slowest fit. The notebook's 2D
+# scan uses chunks of 128 points (a CPU choice) and takes 4.2 s on the GPU, against 2.7 s as one batch.
 
 # %% [markdown]
 # ## Performance
 #
-# All measurements on the same machine (Apple M4 Max, CPU only, float64), with `benchmarks/bench_combine.py`
+# CPU measurements on one machine (Apple M4 Max, float64), with `benchmarks/bench_combine.py`
 # (native **Combine v11.1**, conda-forge, ROOT 6.40), `benchmarks/bench_combine_jax.py` (**combine-jax** on the
 # workspaces imported from the same Combine datacards, driven through its Python API with its CLI's fit options) and
 # `benchmarks/bench_jax.py` (**this notebook**, `pixi run bench-jax`, ≈ 6 min). Combine numbers are the wall time of
@@ -2160,33 +2177,50 @@ plt.show()
 # compiled call, with the one-off compilation in parentheses (optimistix BFGS, numerically normalised power law). The
 # times printed by the cells above come from this notebook's own run and differ by run-to-run noise (5–10%).
 #
-# | task (exercise part) | native Combine | combine-jax | this notebook |
-# |---|---|---|---|
-# | best fit, unbinned 10k events (2) | 0.47 s | 6.0 ms (1.7 s) | **2.1 ms** (0.16 s) |
-# | same, 320 bins (2) | 0.45 s | 0.8 ms (2.3 s) | **0.15 ms** (0.21 s) |
-# | 68% interval, `--algo singles` (2) | 0.44 s | – | **22 ms** (0.33 s) |
-# | 20-point scan (2) | 0.50 s | 90 ms (1.5 s) | **23 ms** (0.28 s) |
-# | goodness of fit (saturated), data (2) | 0.45 s | – | **0.17 ms** (0.26 s) |
-# | goodness of fit, 1000 toys: generate + fit (2) | 1.70 s | – | **0.32 s** (0.90 s) |
-# | best fit with 14 nuisances (3) | 0.48 s | 11 ms (2.6 s) | **6.3 ms** (0.40 s) |
-# | 20-point scan with systematics (3) | 0.82 s | 171 ms (2.7 s) | **50 ms** (0.81 s) |
-# | stat-only scan, frozen at best fit (3) | 0.48 s | – | **19 ms** (0.84 s) |
-# | impacts of 16 parameters (3) | 21.5 s | – | **0.60 s** (1.3 s) |
-# | generate 1000 toys (4) | 0.80 s | – | **81 ms** (0.94 s) |
-# | fit 1000 toys + singles (4) | 10.7 s | – | **2.5 s** (2.2 s) |
-# | discrete-profiled best fit (5)* | 0.47 s | 5.2 ms (15 s) | **3.6 ms** (1.6 s) |
-# | discrete-profiled 20-point scan (5) | 0.56 s | 133 ms (16 s) | **103 ms** (1.5 s) |
-# | 1000 toys, discrete profiling (5) | 6.3 s | – | **1.8 s** (1.4 s) |
-# | best fit, 2 categories × 3 pdfs (6) | 0.51 s | – | **41 ms** (3.6 s) |
-# | profiled 1D scans r_ggH / r_VBF (6) | 0.98 / 1.06 s | – | **0.51 / 0.48 s** (2.9 s) |
-# | 2D scan, 29 × 29 points (6) | 16.5 s | – | **12.7 s** (5.1 s) |
-# | covariance (`--robustHesse` / AD Hessian) (6) | 0.55 s | – | **0.3 ms** (1.1 s) |
-# | impacts of 21 parameters on r_ggH and r_VBF (6) | 66.6 s | – | **3.8 s** (4.3 s) |
+# The GPU columns: the same notebook and `bench_jax.py`, unchanged, on an NVIDIA GeForce RTX 4080 SUPER (16 GB; a
+# consumer card, whose float64 throughput is 1/64 of its float32), JAX 0.12.1 with CUDA 13 (`pixi run -e cuda bench-jax`,
+# ≈ 7 min; float32 with `JAX_ENABLE_X64=0`), 2026-12-14; steady state only (GPU compilation: 0.2–17 s per program).
+# Bold: the fastest result of closure quality.
+#
+# | task (exercise part) | native Combine | combine-jax | this notebook, CPU | GPU, float64 | GPU, float32 † |
+# |---|---|---|---|---|---|
+# | best fit, unbinned 10k events (2) | 0.47 s | 6.0 ms (1.7 s) | **2.1 ms** (0.16 s) | 2.4 ms | 2.3 ms |
+# | same, 320 bins (2) | 0.45 s | 0.8 ms (2.3 s) | **0.15 ms** (0.21 s) | 2.1 ms | 2.4 ms |
+# | 68% interval, `--algo singles` (2) | 0.44 s | – | 22 ms (0.33 s) | **11 ms** | 8.3 ms |
+# | 20-point scan (2) | 0.50 s | 90 ms (1.5 s) | 23 ms (0.28 s) | **8.2 ms** | 1.9 ms |
+# | goodness of fit (saturated), data (2) | 0.45 s | – | **0.17 ms** (0.26 s) | 2.8 ms | 2.8 ms |
+# | goodness of fit, 1000 toys: generate + fit (2) | 1.70 s | – | 0.32 s (0.90 s) | **50 ms** | 3.4 ms |
+# | best fit with 14 nuisances (3) | 0.48 s | 11 ms (2.6 s) | **6.3 ms** (0.40 s) | 7.3 ms | 6.6 ms |
+# | 20-point scan with systematics (3) | 0.82 s | 171 ms (2.7 s) | 50 ms (0.81 s) | **46 ms** | 6.1 ms |
+# | stat-only scan, frozen at best fit (3) | 0.48 s | – | **19 ms** (0.84 s) | 21 ms | 3.6 ms |
+# | impacts of 16 parameters (3) | 21.5 s | – | 0.60 s (1.3 s) | **0.24 s** | 21 ms ‡ |
+# | generate 1000 toys (4) | 0.80 s | – | 81 ms (0.94 s) | **1.1 ms** | 0.78 ms |
+# | fit 1000 toys + singles (4) | 10.7 s | – | 2.5 s (2.2 s) | **0.63 s** | 161 ms |
+# | discrete-profiled best fit (5)* | 0.47 s | 5.2 ms (15 s) | **3.6 ms** (1.6 s) | 56 ms | 40 ms |
+# | discrete-profiled 20-point scan (5) | 0.56 s | 133 ms (16 s) | **103 ms** (1.5 s) | 103 ms | 40 ms |
+# | 1000 toys, discrete profiling (5) | 6.3 s | – | 1.8 s (1.4 s) | **0.42 s** | 59 ms |
+# | best fit, 2 categories × 3 pdfs (6) | 0.51 s | – | **41 ms** (3.6 s) | 0.28 s | 113 ms |
+# | profiled 1D scans r_ggH / r_VBF (6) | 0.98 / 1.06 s | – | 0.51 / 0.48 s (2.9 s) | **0.33 / 0.33 s** | 131 / 131 ms |
+# | 2D scan, 29 × 29 points (6) | 16.5 s | – | 12.7 s (5.1 s) | **4.2 s** | 1.0 s |
+# | covariance (`--robustHesse` / AD Hessian) (6) | 0.55 s | – | **0.3 ms** (1.1 s) | 1.0 ms | 0.65 ms |
+# | impacts of 21 parameters on r_ggH and r_VBF (6) | 66.6 s | – | 3.8 s (4.3 s) | **1.8 s** | 0.66 s ‡ |
 #
 # \* Not a command of the exercise (part 5 only scans), run with native Combine and combine-jax on the same inputs
 # and options (`bench_combine.py`, step `bestfit_part5_envelope`). "–" for combine-jax: its own commands for
 # singles, impacts and 2D grids run on Asimov data only, and it has no toy generation, goodness of fit, post-fit
 # snapshots (frozen-at-best-fit scans) or covariance output; part 6 was not tried.
+#
+# † **float32 is not of closure quality.** The NLL is a sum over 10⁴ events of about −4·10⁴, which float32 resolves to
+# ≈ 0.01–0.03: fits stop up to 2·10⁻³ from the float64 minimum in r (68% interval [1.3380, 1.7600] instead of
+# [1.3373, 1.7609]), scans differ from Combine's by up to 0.05 in −2ΔlnL (stat-only: 0.19). ‡ The impacts, which need
+# where the NLL rises by 0.5, are wrong: the jet energy scale on r in part 3 gives +0.116 / −0.140 instead of
+# +0.080 / −0.083. Before float32 can be used the NLL needs offsetting (each event's log-density relative to a
+# reference point, as RooFit's offsetting) or float64 accumulation.
+#
+# **GPU vs CPU.** Batched work gains 1.5–6× in float64 (2D scan 4.2 s vs 12.7 s, 1000 toys 0.63 s vs 2.5 s, part-6
+# impacts 1.8 s vs 3.8 s) and another 2.5–15× in float32. Single fits are slower on the GPU (part 6: 0.28 s vs 41 ms):
+# a lone fit is a `while_loop` of small kernels whose launches cost more than their arithmetic (one part-6 fit: 87 ms
+# on the GPU, 1.6 ms on the CPU). On one GPU the batches are best not split (section "Scaling to many devices").
 #
 # **The framework costs no speed.** The same 21 tasks with the pre-framework notebook
 # (`parametric_exercise_original`), measured back to back with the same minimiser (DFP, before this notebook went back

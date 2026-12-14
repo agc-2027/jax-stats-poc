@@ -1,0 +1,127 @@
+✨ Pixi task (patch in cuda): python scripts/apply_patches.py
+already applied: everwillow/0001-fit-flat-parameter-vector.patch
+
+✨ Pixi task (fetch-data in cuda): python benchmarks/fetch_data.py
+
+✨ Pixi task (bench-jax in cuda): python benchmarks/bench_jax.py
+0.12.1 [CudaDevice(id=0)] discrete profiling: exact
+RooFit 6.40.04: RooIntegrator1D, eps 1e-07
+         p  range         |romberg/RooFit - 1|  |RooFit/exact - 1|
+ -9.000000  [100, 180]                 1.1e-16             1.0e-05
+ -9.000000  [100, 115]                 0.0e+00             8.7e-12
+ -9.000000  [135, 180]                 2.2e-16             1.1e-08
+ -6.491257  [100, 180]                 0.0e+00             1.5e-06
+ -6.491257  [100, 115]                 0.0e+00             1.0e-12
+ -6.491257  [135, 180]                 4.4e-16             1.3e-09
+ -3.000000  [100, 180]                 0.0e+00             2.4e-08
+ -3.000000  [100, 115]                 0.0e+00             1.4e-14
+ -3.000000  [135, 180]                 4.4e-16             1.9e-11
+ -0.500000  [100, 180]                 0.0e+00             6.5e-11
+ -0.500000  [100, 115]                 0.0e+00             1.7e-15
+ -0.500000  [135, 180]                 0.0e+00             4.9e-14
+
+         p    Δ log∫   Δ d/dp Δ d²/dp²   (romberg vs closed form; derivatives of log∫ relative)
+ -9.000000     1e-05    1e-06    3e-04
+ -6.491257     1e-06    3e-07    5e-05
+ -3.000000     2e-08    8e-09    2e-06
+ -0.500000     6e-11    6e-11    3e-08
+
+normalisation + gradient                once  ×1000 (vmap)  compile
+closed form                          54.6 µs       0.04 ms    0.08 s
+romberg (RooIntegrator1D)           321.2 µs       0.35 ms    0.33 s
+quadax quadgk (paramore default)   73151.9 µs      87.67 ms    3.59 s
+Gauss–Legendre, 32 nodes             57.3 µs       0.06 ms    0.19 s
+dMH    = 0.000849 ± 0.008931  (SumW2Error)
+sigma  = 1.996969 ± 0.006315  (SumW2Error)
+fit: 1.8 ms   [RooFit: dMH = 0.000849, sigma = 1.997054]
+efficiency = 1.00%,  N(ggH, Tag0) = 181.01 events
+alpha = -0.050599   [RooFit: -0.050597]
+r = 1.5472  (3.0 ms)   [Combine: 1.547194242477417]
+r = 1.5472 -0.2099 +0.2137  (10.0 ms)
+       Combine singles: [1.3373, 1.7610],  JAX: [1.3373, 1.7609]
+20-point scan: 12.5 ms, all converged: True
+max |Δ(2ΔNLL)| vs Combine: 0.0007903697842266411
+binned (320 bins): r = 1.5481   unbinned: r = 1.5472   [Combine: binned 1.5482027530670166, unbinned 1.547194242477417]
+data: q = 285.176  (4.5 ms)   [Combine: 285.1752553682891]
+1000 toys (generate + fit) in 0.14 s, 1000 converged: mean q = 324.9, p-value = 0.944
+Combine: 1000 toys, mean q = 325.3, p-value = 0.940
+yield variation JEC: 0.951/1.056
+yield variation photonID: 0.950/1.050
+nominal   : mean = 125.001, sigma = 1.997
+scaleUp   : mean = 125.370, sigma = 2.012
+scaleDown : mean = 124.611, sigma = 2.008
+smearUp   : mean = 125.005, sigma = 2.097
+smearDown : mean = 125.007, sigma = 1.912
+5 fits in one vmap: 8.0 ms
+r = 1.5604  (6.3 ms)   [Combine: 1.5584683418273926]
+  CMS_scale_j        = -0.0000   [Combine: 0.0008742492645978928]
+  CMS_hgg_phoIdMva   = +0.0000   [Combine: 0.00375539087690413]
+  nuisance_scale     = +0.6532   [Combine: 0.6532905101776123]
+  nuisance_smear     = +0.1249   [Combine: 0.13000531494617462]
+total         : 20-point scan 27.7 ms
+freeze theory : 20-point scan 33.5 ms
+stat-only     : 20-point scan 23.0 ms
+total         : max |Δ(2ΔNLL)| vs Combine = 0.0010
+freeze theory : max |Δ(2ΔNLL)| vs Combine = 0.0112
+stat-only     : max |Δ(2ΔNLL)| vs Combine = 0.0310
+r = 1.560 +0.210/-0.209 (stat) +0.133/-0.099 (exp) +0.115/-0.079 (theory)
+impacts of 16 parameters: 225 ms
+exp : alpha = -0.050599
+poly: poly_1 = -1.399099, poly_2 = +0.613541, poly_3 = -0.182189, poly_4 = +0.032811
+pow : pow_1 = -6.491270
+[RooFit: alpha = -0.050597, poly = (-1.399081, 0.613448, -0.182107, 0.032716), pow = -6.491257]
+bkg = exp : r = 1.5618
+bkg = poly: r = 1.5434
+bkg = pow : r = 2.0560
+1000 toys: mean total count = 10179.3
+truth exp, fit exp : 1000 toys × (fit + singles) in 0.35 s; pull mean = -0.007 ± 0.031, width = 0.995
+truth exp, fit poly: 1000 toys × (fit + singles) in 0.57 s; pull mean = -0.088 ± 0.032, width = 1.007
+truth exp, fit pow : 1000 toys × (fit + singles) in 0.65 s; pull mean = -1.900 ± 0.025, width = 0.800
+exact discrete profiling, best fit (52.2 ms, 3 full + 0 partial fits): function = exp, r = 1.5618
+   [Combine: function = exp, r = 1.5618]
+discrete-profiled scan (exact): 20 points in 85.6 ms, 60 full + 0 partial fits
+chosen function per point: ['poly', 'poly', 'exp', 'exp', 'exp', 'exp', 'exp', 'exp', 'exp', 'exp', 'exp', 'exp', 'exp', 'exp', 'exp', 'exp', 'exp', 'exp', 'exp', 'exp']
+1000 toys (exact) in 0.39 s: 3000 full + 0 partial fits
+JAX     function chosen (exp, poly, pow): [0.65 0.35 0.  ]  <r> = 1.010
+Combine function chosen (exp, poly, pow): [0.97  0.028 0.002]  <r> = 1.027
+20 Gaussian fits in one vmap: 21.8 ms
+ggH_Tag0: dMH = +0.000849, sigma = 1.996969, scale = 0.0030, smear = 0.0462, N = 181.01
+ggH_Tag1: dMH = -0.000871, sigma = 2.492968, scale = 0.0030, smear = 0.0500, N = 18.10
+VBF_Tag0: dMH = +0.005434, sigma = 1.990118, scale = 0.0030, smear = 0.0465, N = 28.18
+VBF_Tag1: dMH = -0.005845, sigma = 1.501645, scale = 0.0030, smear = 0.0504, N = 56.37
+exact discrete profiling (248 ms, 9 full + 0 partial fits): functions = ['exp', 'exp'], r_ggH = 1.4826, r_VBF = 0.5501
+   [Combine: indices = 0.0, 0.0, r_ggH = 1.4821633100509644, r_VBF = 0.5476943254470825]
+exact   : functions = ['exp', 'exp'], NLL − selected = +0.0e+00, 9 full + 0 partial fits, 248 ms
+roofit  : functions = ['exp', 'exp'], NLL − selected = -3.0e-10, 6 full + 0 partial fits, 532 ms
+combine : functions = ['exp', 'exp'], NLL − selected = -2.9e-11, 2 full + 5 partial fits, 148 ms
+r_ggH: 20 points in 0.29 s (180 full + 0 partial fits)
+r_VBF: 20 points in 0.29 s (180 full + 0 partial fits)
+2D scan (exact): 841 points, 7569 full + 0 partial fits in 3.5 s
+corr(r_ggH, r_VBF) = -0.194   [Combine robustHesse: -0.19892387092113495]
+impacts of 21 parameters on r_ggH and r_VBF (exact): 1.54 s
+r_ggH top 5 (Δ at −1σ / +1σ): CMS_scale_j +0.075/-0.078, CMS_hgg_phoIdMva +0.074/-0.071, bkg_norm_Tag0 +0.067/-0.067, QCDscale_ggH +0.058/-0.056, PartonShower +0.040/-0.038
+   [Combine, same parameters: +0.074/-0.079, +0.072/-0.070, +0.067/-0.067, +0.057/-0.056, +0.040/-0.036]
+r_VBF top 5 (Δ at −1σ / +1σ): CMS_scale_j +0.103/-0.073, bkg_norm_Tag1 +0.100/-0.101, PartonShower +0.053/-0.045, CMS_hgg_phoIdMva +0.028/-0.026, nuisance_smear -0.024/+0.024
+   [Combine, same parameters: +0.102/-0.072, +0.100/-0.100, +0.052/-0.044, +0.028/-0.027, -0.023/+0.024]
+bestfit_part1                      compile    0.26 s   steady       3.06 ms (10 calls)
+bestfit_part1_binned               compile    0.23 s   steady       1.82 ms (10 calls)
+singles_part1                      compile    0.50 s   steady      10.11 ms (10 calls)
+scan_part1                         compile    0.36 s   steady      12.17 ms (10 calls)
+gof_part2_data                     compile    0.29 s   steady       4.56 ms (10 calls)
+gof_part2_toys_1000                compile    0.93 s   steady     143.06 ms (7 calls)
+bestfit_part3                      compile    0.67 s   steady       6.27 ms (10 calls)
+scan_part3                         compile    1.34 s   steady      28.16 ms (10 calls)
+scan_part3_statonly                compile    1.34 s   steady      23.32 ms (10 calls)
+impacts_part3                      compile    2.42 s   steady     225.38 ms (5 calls)
+toys_generate_1000                 compile    0.68 s   steady       1.01 ms (10 calls)
+bias_fit_poly_1000_singles         compile    3.03 s   steady     571.45 ms (2 calls)
+envelope_bestfit_part5@exact       compile    1.70 s   steady      50.75 ms (10 calls)
+scan_part5_envelope@exact          compile    2.22 s   steady      86.02 ms (10 calls)
+bias_part5_envelope_1000@exact     compile    2.10 s   steady     389.82 ms (3 calls)
+envelope_bestfit_part6@exact       compile    2.90 s   steady     247.63 ms (4 calls)
+scan_part6_r_ggH@exact             compile    3.81 s   steady     286.87 ms (4 calls)
+scan_part6_r_VBF@exact             compile    3.97 s   steady     286.26 ms (4 calls)
+scan2d_part6@exact                 compile    6.53 s   steady    3549.13 ms (1 calls)
+hessian_part6@exact                compile    3.94 s   steady       1.45 ms (10 calls)
+impacts_part6@exact                compile    4.87 s   steady    1553.75 ms (1 calls)
+wrote /home/iason/repos/jax-stats-poc/results/jax_timings_gpu_original.json

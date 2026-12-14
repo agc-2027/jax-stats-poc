@@ -73,7 +73,8 @@ with that method. The stored `.ipynb` is executed with `"exact"`.
 | 4 toys, bias study | done (3 fit functions × 1000 toys with singles) | consistent pulls (different toys) |
 | 5 discrete profiling | done (envelope, pdf index vs r, envelope toys) | exact envelope is *lower* than Combine's at the 2 lowest r points (see findings) |
 | 6 multi-signal, 2 categories | done (best fit, the three methods side by side, 1D scans, 2D scan, correlation, impacts on both POIs) | scans/contours on top of Combine's; small shifts explained by RooFit's Tag1 signal fit; impacts: same parameters and rankings (Combine's `alpha_Tag1` interval has zero width) |
-| GPU / multi-GPU measurements | **not done** (no GPU here); code path exists (`benchmarks/bench_sharding.py`) | – |
+| GPU measurements | done 2026-12-14: one RTX 4080 SUPER, float64 and float32, both notebooks, single-GPU chunk sweep | float64 results identical to the CPU's; float32 not closure-quality (see findings) |
+| multi-GPU measurements | **not done** (no multi-GPU node); code path exists (`benchmarks/bench_sharding.py`) | – |
 
 ## Findings worth knowing
 
@@ -110,6 +111,16 @@ with that method. The stored `.ipynb` is executed with `"exact"`.
   analysis domains, and binned data as weighted bin centres (HS3 leaves a continuous pdf on binned data undefined).
   pyhs3 smooths asymmetric lnN over |θ| < 1, Combine over |θ| < 0.5 (`UPSTREAM.md`). ROOT 6.40 writes `"generic"`
   where pyhs3 expects `"generic_function"`, and no `init` parameter set.
+* **GPU (RTX 4080 SUPER):** batched work 1.5–6× faster than the M4 Max CPU in float64 (2D scan 4.2 s vs 12.7 s),
+  single fits slower (part 6: 0.28 s vs 41 ms: a lone fit's `while_loop` launches many small kernels; one part-6 fit
+  takes 87 ms vs 1.6 ms). On one GPU, never split a batch: one batch is fastest (2D scan 2.7 s; the notebook's chunks
+  of 128 points, chosen on the CPU, give 4.2 s).
+* **float32:** 2.5–15× faster again on the GPU, but the NLL (a sum of 10⁴ terms, ≈ −4·10⁴) is resolved only to
+  ≈ 0.01–0.03: r moves by up to 2·10⁻³ (original notebook, part 6: 0.015), scans by up to 0.19 in −2ΔlnL, and impacts
+  are wrong (the ΔNLL = 0.5 crossings are not resolved). Remedy before using float32: offset the NLL (sum each event's
+  log-density relative to a reference point, like RooFit's offsetting) or accumulate in float64. Also found: the
+  warm-start margin off parameter bounds (1e-9 of the range) rounds onto the bound in float32; it is now
+  max(1e-9, 8 ulp) of the range (float64 unchanged).
 * **Tools:** `combineTool.py -M Impacts` crashes with ROOT 6.40 (fix applied by `bench_combine.py`);
   combine-jax's CLI needs Linux and the pip `higgs-combine-tool` (shim in `benchmarks/cjax_shim`).
 
@@ -118,26 +129,29 @@ with that method. The stored `.ipynb` is executed with `"exact"`.
 Steady-state wall time; one-off compilation in parentheses. JAX numbers: the framework notebook
 (`pixi run bench-jax`, ≈ 6 min; optimistix BFGS, numerically normalised power law), 2026-12-07. Native Combine: the
 conda-forge release 11.1, wall time of the exercise's command, ≈ 0.2 s of which is process start-up. combine-jax: its
-fit function with its CLI's options, one call per scan point. pyhs3: second table.
+fit function with its CLI's options, one call per scan point. GPU: the framework notebook unchanged on an NVIDIA
+GeForce RTX 4080 SUPER (16 GB, consumer card: float64 at 1/64 of float32), JAX 0.12.1 / CUDA 13
+(`pixi run -e cuda bench-jax`; float32: `JAX_ENABLE_X64=0`), 2026-12-14, steady state. Bold: the fastest result of
+closure quality. pyhs3: second table.
 
-| task | native Combine | combine-jax | this notebook |
-|---|---|---|---|
-| part 2 best fit (unbinned, 3 parameters) | 0.47 s | 6.0 ms (1.7 s) | **2.1 ms** (0.16 s) |
-| part 2 20-point scan | 0.50 s | 90 ms | **23 ms** (0.28 s) |
-| part 2 68% interval (singles) | 0.44 s | – | **22 ms** (0.33 s) |
-| part 2 best fit, 320 bins | 0.45 s | 0.8 ms (2.3 s) | **0.15 ms** (0.21 s) |
-| part 2 goodness of fit: data / 1000 toys (generate + fit) | 0.45 s / 1.70 s | – | **0.17 ms / 0.32 s** (0.26 / 0.90 s) |
-| part 3 best fit (17 parameters) | 0.48 s | 11 ms (2.6 s) | **6.3 ms** (0.40 s) |
-| part 3 20-point scan | 0.82 s | 171 ms (2.7 s) | **50 ms** (0.81 s) |
-| part 3 impacts (16 parameters) | 21.5 s | – | **0.60 s** (1.3 s) |
-| part 4 1000 toys: fit + singles | 10.7 s | – | **2.5 s** (2.2 s) |
-| part 5 discrete-profiled best fit* | 0.47 s | 5.2 ms (15 s) | **3.6 ms** (1.6 s) |
-| part 5 discrete-profiled 20-point scan | 0.56 s | 133 ms (16 s) | **103 ms** (1.5 s) |
-| part 5 1000 toys with discrete profiling | 6.3 s | – | **1.8 s** (1.4 s) |
-| part 6 best fit (2 cat. × 3 pdfs, 33 par.) | 0.51 s | – | **41 ms** (3.6 s) |
-| part 6 1D scans r_ggH / r_VBF | 0.98 / 1.06 s | – | **0.51 / 0.48 s** (2.9 s) |
-| part 6 2D scan, 29 × 29 | 16.5 s | – | **12.7 s** (5.1 s) |
-| part 6 impacts (21 parameters, 2 POIs) | 66.6 s | – | **3.8 s** (4.3 s) |
+| task | native Combine | combine-jax | this notebook, CPU | GPU, float64 | GPU, float32 † |
+|---|---|---|---|---|---|
+| part 2 best fit (unbinned, 3 parameters) | 0.47 s | 6.0 ms (1.7 s) | **2.1 ms** (0.16 s) | 2.4 ms | 2.3 ms |
+| part 2 20-point scan | 0.50 s | 90 ms | 23 ms (0.28 s) | **8.2 ms** | 1.9 ms |
+| part 2 68% interval (singles) | 0.44 s | – | 22 ms (0.33 s) | **11 ms** | 8.3 ms |
+| part 2 best fit, 320 bins | 0.45 s | 0.8 ms (2.3 s) | **0.15 ms** (0.21 s) | 2.1 ms | 2.4 ms |
+| part 2 goodness of fit: data / 1000 toys (generate + fit) | 0.45 s / 1.70 s | – | **0.17 ms** / 0.32 s (0.26 / 0.90 s) | 2.8 ms / **50 ms** | 2.8 ms / 3.4 ms |
+| part 3 best fit (17 parameters) | 0.48 s | 11 ms (2.6 s) | **6.3 ms** (0.40 s) | 7.3 ms | 6.6 ms |
+| part 3 20-point scan | 0.82 s | 171 ms (2.7 s) | 50 ms (0.81 s) | **46 ms** | 6.1 ms |
+| part 3 impacts (16 parameters) | 21.5 s | – | 0.60 s (1.3 s) | **0.24 s** | 21 ms ‡ |
+| part 4 1000 toys: fit + singles | 10.7 s | – | 2.5 s (2.2 s) | **0.63 s** | 161 ms |
+| part 5 discrete-profiled best fit* | 0.47 s | 5.2 ms (15 s) | **3.6 ms** (1.6 s) | 56 ms | 40 ms |
+| part 5 discrete-profiled 20-point scan | 0.56 s | 133 ms (16 s) | **103 ms** (1.5 s) | 103 ms | 40 ms |
+| part 5 1000 toys with discrete profiling | 6.3 s | – | 1.8 s (1.4 s) | **0.42 s** | 59 ms |
+| part 6 best fit (2 cat. × 3 pdfs, 33 par.) | 0.51 s | – | **41 ms** (3.6 s) | 0.28 s | 113 ms |
+| part 6 1D scans r_ggH / r_VBF | 0.98 / 1.06 s | – | 0.51 / 0.48 s (2.9 s) | **0.33 s / 0.33 s** | 131 ms / 131 ms |
+| part 6 2D scan, 29 × 29 | 16.5 s | – | 12.7 s (5.1 s) | **4.2 s** | 1.0 s |
+| part 6 impacts (21 parameters, 2 POIs) | 66.6 s | – | 3.8 s (4.3 s) | **1.8 s** | 0.66 s ‡ |
 
 The discrete-profiled rows use the exact method. By method (steady state; full + partial fits run):
 
@@ -154,6 +168,21 @@ The discrete-profiled rows use the exact method. By method (steady state; full +
 (`bench_combine.py` step `bestfit_part5_envelope`). "–": combine-jax's own commands for singles, impacts and 2D grids
 run on Asimov data only, and it has no toy generation, goodness of fit, post-fit snapshots (frozen-at-best-fit
 scans) or covariance output; part 6 was not tried.
+
+† float32 is not of closure quality: r up to 2·10⁻³ from float64, scans up to 0.05 in −2ΔlnL from Combine's
+(stat-only 0.19), the 68% interval [1.3380, 1.7600] instead of [1.3373, 1.7609]. ‡ Impacts wrong in float32 (part 3,
+jet energy scale: +0.116 / −0.140 instead of +0.080 / −0.083). Cause and remedy in the findings.
+
+Single GPU, batch split into k chunks run one after the other (`CHUNKS=1,2,4,8,16 pixi run -e cuda bench-sharding`),
+seconds, float64 / float32:
+
+| chunks | 1000 toys, fit + singles | 1000 envelope toys | 2D scan, 7569 fits |
+|---|---|---|---|
+| 1 | 0.64 / 0.16 | 0.42 / 0.06 | 2.74 / 0.29 |
+| 2 | 0.74 / 0.17 | 0.50 / 0.10 | 3.19 / 0.43 |
+| 4 | 0.92 / 0.39 | 0.69 / 0.18 | 3.38 / 0.67 |
+| 8 | 1.67 / 0.50 | 0.93 / 0.36 | 4.59 / 1.14 |
+| 16 | 2.90 / 0.88 | 1.66 / 0.74 | 6.43 / 2.16 |
 
 **pyhs3, every backend** (`benchmarks/bench_pyhs3.py`, 2026-12-08 for the rows on Combine's workspaces). pyhs3
 compiles the NLL and its gradient with one backend per column (PyTensor C (CVM), C (fused), numba, JAX) and has no
@@ -256,8 +285,9 @@ GPU, where a batch of thousands of fits really runs in parallel.
   `IntegrateBins`), keeping Combine's bin-centre convention as an option for closure tests. Measured on the part-2
   binned model: r moves by +5.8·10⁻⁴ (0.3% of σ), the goodness-of-fit q from 285.176 to 285.042 (Combine: 285.175,
   i.e. Combine uses bin centres).
-* GPU and multi-GPU timings (`pixi run -e cuda python benchmarks/bench_sharding.py`, `pixi run -e cuda bench-jax`);
-  the framework notebook's CPU scaling was measured with 1 and 8 devices only (2 and 4: original notebook).
+* Multi-GPU timings (`pixi run -e cuda python benchmarks/bench_sharding.py` on a multi-GPU node), a data-centre GPU
+  (full-rate float64), and an offset NLL for float32; the framework notebook's CPU scaling was measured with 1 and 8
+  devices only (2 and 4: original notebook).
 * Faster fits (Newton/trust-region), combination screening for the 2D envelope.
 * Not covered: persistent compilation cache.
 * Earlier session leftovers you may delete: `../combine-jax/.venv` (gitignored).

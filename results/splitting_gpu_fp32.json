@@ -1,0 +1,93 @@
+{
+  "device": "cuda:0",
+  "bias_fit_poly_1000_singles/1": {
+    "chunks": 1,
+    "batch_size": 1000,
+    "first_call": 2.5835962940000172,
+    "steady": 0.16066776299976482
+  },
+  "bias_fit_poly_1000_singles/2": {
+    "chunks": 2,
+    "batch_size": 500,
+    "first_call": 3.1363616380003805,
+    "steady": 0.17146322499957023
+  },
+  "bias_fit_poly_1000_singles/4": {
+    "chunks": 4,
+    "batch_size": 250,
+    "first_call": 3.27612925899939,
+    "steady": 0.3935133679997307
+  },
+  "bias_fit_poly_1000_singles/8": {
+    "chunks": 8,
+    "batch_size": 125,
+    "first_call": 4.041908754999895,
+    "steady": 0.5006613619998461
+  },
+  "bias_fit_poly_1000_singles/16": {
+    "chunks": 16,
+    "batch_size": 63,
+    "first_call": 5.876377648000016,
+    "steady": 0.8766129739997268
+  },
+  "bias_part5_envelope_1000/1": {
+    "chunks": 1,
+    "batch_size": 1000,
+    "first_call": 1.3101387349997822,
+    "steady": 0.05652161799935129
+  },
+  "bias_part5_envelope_1000/2": {
+    "chunks": 2,
+    "batch_size": 500,
+    "first_call": 1.6627122390000295,
+    "steady": 0.10287651699945854
+  },
+  "bias_part5_envelope_1000/4": {
+    "chunks": 4,
+    "batch_size": 250,
+    "first_call": 1.77722550100043,
+    "steady": 0.18377035199955571
+  },
+  "bias_part5_envelope_1000/8": {
+    "chunks": 8,
+    "batch_size": 125,
+    "first_call": 1.9162319790002584,
+    "steady": 0.36376522299997305
+  },
+  "bias_part5_envelope_1000/16": {
+    "chunks": 16,
+    "batch_size": 63,
+    "first_call": 4.430362294000588,
+    "steady": 0.735382168999422
+  },
+  "scan2d_part6/1": {
+    "chunks": 1,
+    "batch_size": 841,
+    "first_call": 3.064546382000117,
+    "steady": 0.29198950699992565
+  },
+  "scan2d_part6/2": {
+    "chunks": 2,
+    "batch_size": 421,
+    "first_call": 5.575231860999338,
+    "steady": 0.4260831040000994
+  },
+  "scan2d_part6/4": {
+    "chunks": 4,
+    "batch_size": 211,
+    "first_call": 7.033266215000367,
+    "steady": 0.6663774950002335
+  },
+  "scan2d_part6/8": {
+    "chunks": 8,
+    "batch_size": 106,
+    "first_call": 6.502306033999957,
+    "steady": 1.1434377519999543
+  },
+  "scan2d_part6/16": {
+    "chunks": 16,
+    "batch_size": 53,
+    "first_call": 7.34673925900006,
+    "steady": 2.155469730999357
+  }
+}

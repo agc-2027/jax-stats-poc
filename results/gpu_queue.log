@@ -1,0 +1,17 @@
+=== 19:34:50 start bench_gpu_fp64
+=== 19:41:58 done  bench_gpu_fp64 (exit 0)
+=== 19:41:58 start bench_gpu_fp32
+=== 19:46:45 done  bench_gpu_fp32 (exit 0)
+=== 19:46:45 start splitting_gpu_fp64
+=== 19:51:47 done  splitting_gpu_fp64 (exit 0)
+=== 19:51:47 start splitting_gpu_fp32
+=== 19:55:39 done  splitting_gpu_fp32 (exit 0)
+=== 19:55:39 start bench_gpu_fp64_original
+=== 19:59:40 done  bench_gpu_fp64_original (exit 0)
+=== 19:59:40 start bench_gpu_fp32_original
+=== 20:03:11 done  bench_gpu_fp32_original (exit 0)
+=== 20:03:11 all done
+=== 20:03:14 start bench_gpu_fp32 (rerun, precision-aware bound margin)
+=== 20:24:48 killed bench_gpu_fp32 rerun (hung > 20 min in the notebook)
+=== 20:28:13 start bench_gpu_fp32 (rerun 2: unbuffered, 15 min cap)
+=== 20:34:28 done  bench_gpu_fp32 rerun 2 (exit 0)

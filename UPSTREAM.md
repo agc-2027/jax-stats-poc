@@ -36,7 +36,8 @@ uses `.flat` on a `jax.Array`).
   fits, scans, frozen-group scans and impacts, and impacts are a single `vmap` over parameters.
 * **Warm starts at a bound.** `MinuitTransform.wrap` maps ℝ onto the *closed* interval, so a fitted value
   can round onto a bound; re-using it as a starting point fails in `unwrap` (`eqx.error_if`, which also
-  kills a whole vmapped batch). The notebook clips starting values into the open interval.
+  kills a whole vmapped batch). The notebook clips starting values into the open interval, by max(1e-9, 8 ulp) of
+  the range: a fixed 1e-9 rounds back onto the bound in float32 (the GPU float32 run crashed on it).
 * Discrete profiling as library functions with one signature: `fit_discrete_exact` / `_roofit` / `_combine`
   (jittable and vmappable); in the framework notebook `Likelihood.fit` calls them whenever the model has envelopes
   and the data carry no index, so scans, intervals, impacts and toy fits are discrete-profiled with no extra code.

@@ -1207,10 +1207,13 @@ Iason Krommydas
 <section class="slide level2">
 <h2>Setup</h2>
 <ul>
-<li>One machine for every number in this talk: NVIDIA GeForce RTX 4080 SUPER (16 GB; a consumer card, whose float64 throughput is 1/64 of its float32) and an AMD Ryzen 7 7800X3D CPU (8 cores); native Combine 11.1 (conda-forge) on that CPU</li>
-<li>float64 on the GPU: no code change, only the CUDA environment (<code>pixi run -e cuda bench-jax</code> instead of <code>pixi run bench-jax</code>), and the same results as on the CPU</li>
-<li>float32: one line changed (the notebook forced float64; now skipped with <code>JAX_ENABLE_X64=0</code>), plus a wider margin off parameter bounds (below)</li>
-<li>JAX 0.12.1, CUDA 13; timing as before: compile once, then the wall time of the compiled call</li>
+<li>One machine for every number in this talk:
+<ul>
+<li>GPU: NVIDIA GeForce RTX 4080 SUPER, 16 GB (a consumer card: float64 runs at 1/64 of its float32 speed)</li>
+<li>CPU: AMD Ryzen 7 7800X3D, 8 cores</li>
+</ul></li>
+<li>Native Combine 11.1 runs on the same CPU</li>
+<li>The same code runs on CPU and GPU; in float64 the results are identical</li>
 </ul>
 </section>
 <section class="slide level2 smaller">
@@ -1496,85 +1499,85 @@ Iason Krommydas
 <tbody>
 <tr class="odd">
 <td>NLL + gradient, one call (part 2)</td>
-<td>0.26 ms</td>
+<td>0.27 ms</td>
 <td>–</td>
-<td><strong>0.16 ms</strong></td>
+<td><strong>0.17 ms</strong></td>
 <td>–</td>
 </tr>
 <tr class="even">
 <td>best fit, simple model (part 2)</td>
-<td>5.0 ms</td>
+<td>13 ms</td>
 <td>11 ms</td>
-<td>3.3 ms</td>
+<td>8.1 ms</td>
 <td><strong>2.4 ms</strong></td>
 </tr>
 <tr class="odd">
 <td>20-point scan (part 2)</td>
-<td>37 ms</td>
+<td>111 ms</td>
 <td>46 ms</td>
-<td>23 ms</td>
-<td><strong>7.2 ms</strong></td>
+<td>72 ms</td>
+<td><strong>7.1 ms</strong></td>
 </tr>
 <tr class="even">
 <td>68% interval (part 2)</td>
-<td>11 ms</td>
+<td>17 ms</td>
 <td>–</td>
-<td><strong>6.9 ms</strong></td>
+<td><strong>11 ms</strong></td>
 <td>–</td>
 </tr>
 <tr class="odd">
 <td>best fit, 320 bins (part 2)</td>
-<td>0.71 ms</td>
-<td><strong>0.15 ms</strong></td>
-<td>3.5 ms</td>
-<td>2.7 ms</td>
+<td>1.6 ms</td>
+<td><strong>0.14 ms</strong></td>
+<td>9.5 ms</td>
+<td>4.8 ms</td>
 </tr>
 <tr class="even">
 <td>goodness of fit, data (part 2)</td>
-<td>0.72 ms</td>
-<td><strong>0.20 ms</strong></td>
-<td>3.5 ms</td>
-<td>2.9 ms</td>
+<td>1.6 ms</td>
+<td><strong>0.19 ms</strong></td>
+<td>9.5 ms</td>
+<td>4.9 ms</td>
 </tr>
 <tr class="odd">
 <td>best fit, 14 nuisances (part 3)</td>
+<td>120 ms</td>
 <td>25 ms</td>
-<td>25 ms</td>
-<td>17 ms</td>
-<td><strong>7.2 ms</strong></td>
+<td>77 ms</td>
+<td><strong>10 ms</strong></td>
 </tr>
 <tr class="even">
 <td>20-point scan, 14 nuisances (part 3)</td>
-<td>848 ms</td>
-<td>167 ms</td>
-<td>595 ms</td>
-<td><strong>36 ms</strong></td>
+<td>3.3 s</td>
+<td>166 ms</td>
+<td>1.8 s</td>
+<td><strong>40 ms</strong></td>
 </tr>
 <tr class="odd">
 <td>stat-only scan (part 3)</td>
-<td>47 ms</td>
+<td>143 ms</td>
 <td>79 ms</td>
-<td>33 ms</td>
-<td><strong>19 ms</strong></td>
+<td>96 ms</td>
+<td><strong>12 ms</strong></td>
 </tr>
 <tr class="even">
 <td>impacts, 16 parameters (part 3)</td>
-<td>2.8 s</td>
+<td><strong>8.5 s</strong></td>
 <td>–</td>
-<td><strong>1.8 s</strong></td>
+<td>17.7 s</td>
 <td>–</td>
 </tr>
 <tr class="odd">
 <td>compile, part-2 / part-3 model</td>
-<td>0.40 / 0.52 s</td>
-<td>0.29 / 2.2 s</td>
-<td>0.53 / 0.72 s</td>
-<td>0.37 / 2.5 s</td>
+<td>0.28 / 0.49 s</td>
+<td>0.24 / 2.3 s</td>
+<td>0.42 / 0.71 s</td>
+<td>0.37 / 2.6 s</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>pyhs3 has no minimiser: its JAX backend runs under iminuit (MIGRAD, strategy 0; MINOS), one NLL call at a time; jaxify runs the whole fit on the device (optimistix BFGS, scans as one <code>vmap</code>)</li>
+<li>pyhs3 has no minimiser: its JAX backend runs under iminuit (MIGRAD, default strategy 1; MINOS), one NLL call at a time; jaxify runs the whole fit on the device (optimistix BFGS, scans as one <code>vmap</code>)</li>
 <li>Inputs: Combine’s workspaces exported to HS3, same results as Combine. Not in pyhs3: toys, part 4’s polynomial, parts 5–6</li>
 </ul>
 </section>

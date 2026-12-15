@@ -40,6 +40,16 @@ SPEC = HERE / "results" / "part2_hs3.json"
 R_GRID = 1.0 + (np.arange(20) + 0.5) * (2.0 - 1.0) / 20
 R_GRID3 = 0.5 + (np.arange(20) + 0.5) * (2.5 - 0.5) / 20  # the notebook's / Combine's part-3 grid
 EXPORTS = HERE / "results" / "hs3"
+R_GRID_ASIMOV = 0.5 + (np.arange(20) + 0.5) * (1.5 - 0.5) / 20  # the notebook's / Combine's expected scan
+THEORY = ["BR_hgg", "QCDscale_ggH", "pdf_Higgs_ggH", "alphaS_ggH", "UnderlyingEvent", "PartonShower"]
+VARS = ["", "_scaleUp01Sigma", "_scaleDown01Sigma", "_smearUp01Sigma", "_smearDown01Sigma"]
+KEYS6 = [f"{p}_{c}" for p in ("ggH", "VBF") for c in ("Tag0", "Tag1")]
+SIM_FITS = {  # the model-building fits to simulation (export_hs3_tutorial.py), each sample its own model
+    "signal_fit_part1": ["tutorial/signal_fit_part1"],
+    "signal_variations_part3": [f"tutorial/signal_variations_part3{v or '_nominal'}" for v in VARS],
+    "signal_variations_part6": [f"tutorial/signal_variations_part6_{k}{v}" for k in KEYS6 for v in VARS],
+    "signal_shapes_part6": [f"tutorial/signal_shapes_part6_{k}" for k in KEYS6],
+}
 BACKENDS = {
     "c (CVM)": {"backend": "c"},
     "c (fused)": {"backend": "c", "fuse": True},
@@ -237,7 +247,8 @@ def parts_backend(label, options):
     best, fbest = np.array(m.values), m.fval
     values = dict(zip(nll.parameter_names, best, strict=True))
     frozen = {n: values[n] for n in constraints(spec)}
-    for task, fixed in {"scan_part3": {}, "scan_part3_statonly": frozen}.items():
+    theory = {n: values[n] for n in THEORY}
+    for task, fixed in {"scan_part3": {}, "scan_part3_statonly": frozen, "scan_part3_freezetheory": theory}.items():
         t, fvals = measure(lambda fixed=fixed: [migrad(nll, best, {**fixed, "r": float(v)}).fval for v in R_GRID3])
         out[task] = {"steady": t, "scan_2dnll": [2 * (f - fbest) for f in fvals]}
     names = [n for n in nll.parameter_names if n != "r"]
@@ -253,16 +264,50 @@ def parts_backend(label, options):
 
     t, r_at = measure(impacts)
     out["impacts_part3"] = {"steady": t, "parameters": len(names), "r_at_crossings": r_at}
+
+    # part 4: each background function fitted to the data (no Chebychev in pyhs3: exp and pow)
+    for fn in ("exp", "pow"):
+        _, nll4, x4 = compiled(f"part4_{fn}")
+        t, m4 = measure(lambda nll4=nll4, x4=x4: migrad(nll4, x4))
+        out[f"bestfit_part4_{fn}"] = {"steady": t, "r": m4.values["r"]}
+
+    # part 2: the expected (Asimov) scan
+    _, nlla, xa = compiled("tutorial/part2_asimov")
+    ma = migrad(nlla, xa)
+    besta, fa = np.array(ma.values), ma.fval
+    t, fvals = measure(lambda: [migrad(nlla, besta, {"r": float(v)}).fval for v in R_GRID_ASIMOV])
+    out["scan_part1_asimov"] = {"steady": t, "scan_2dnll": [2 * (f - fa) for f in fvals]}
+
+    # model building: the fits to simulation, one compiled model per sample (part 1 with HESSE, as fitTo's errors)
+    for task, files in SIM_FITS.items():
+        total, means = 0.0, []
+        for f in files:
+            _, nlls, xs = compiled(f)
+            t, ms = measure(lambda nlls=nlls, xs=xs, task=task: _sim_fit(nlls, xs, task == "signal_fit_part1"))
+            total += t
+            means.append(ms.values["mean"])
+        out[task] = {"steady": total, "fits": len(files), "mean": means}
     print(
-        f"{label:10s} compile {' / '.join(f'{c:.1f}' for c in out['compile'].values())} s | singles "
+        f"{label:10s} compile {' / '.join(f'{out["compile"][k]:.1f}' for k in ('part2', 'part2_binned', 'part3'))} s | singles "
         f"{out['singles_part1']['steady'] * 1e3:.1f} ms | binned fit {out['bestfit_part1_binned']['steady'] * 1e3:.1f} ms"
         f" | gof {out['gof_part2_data']['steady'] * 1e3:.1f} ms (q = {q:.3f}) | p3 fit "
         f"{out['bestfit_part3']['steady'] * 1e3:.1f} ms (r = {values['r']:.4f}) | scans "
         f"{out['scan_part3']['steady'] * 1e3:.0f} / {out['scan_part3_statonly']['steady'] * 1e3:.0f} ms | impacts "
-        f"{out['impacts_part3']['steady']:.2f} s",
+        f"{out['impacts_part3']['steady']:.2f} s | freeze-theory scan {out['scan_part3_freezetheory']['steady'] * 1e3:.0f} ms"
+        f" | part 4 exp / pow {out['bestfit_part4_exp']['steady'] * 1e3:.1f} / {out['bestfit_part4_pow']['steady'] * 1e3:.1f} ms"
+        f" | Asimov scan {out['scan_part1_asimov']['steady'] * 1e3:.0f} ms | fits to simulation "
+        + " / ".join(f"{out[k]['steady'] * 1e3:.0f}" for k in SIM_FITS)
+        + " ms",
         flush=True,
     )
     return out
+
+
+def _sim_fit(nll, x0, hesse):
+    m = migrad(nll, x0)
+    if hesse:
+        m.hesse()
+    return m
 
 
 def parts_jaxify():
@@ -320,18 +365,50 @@ def parts_jaxify():
     out["bestfit_part3"] = {"steady": t, "r": float(x_best[ir])}
     grid = jnp.asarray(R_GRID3)
     frozen = no_fix.at[jnp.array([names.index(n) for n in constraints(spec)])].set(True)
-    for task, mask in {"scan_part3": no_fix, "scan_part3_statonly": frozen}.items():
+    theory = no_fix.at[jnp.array([names.index(n) for n in THEORY])].set(True)
+    for task, mask in {"scan_part3": no_fix, "scan_part3_statonly": frozen, "scan_part3_freezetheory": theory}.items():
         mask = mask.at[ir].set(True)
         scan = jax.jit(jax.vmap(lambda v, mask=mask: fit(mask, x_best.at[ir].set(v), x_best)[0]))
         timed_compile("part3", scan, grid)
         t, values = measure(lambda scan=scan: jax.block_until_ready(scan(grid)))
         out[task] = {"steady": t, "scan_2dnll": (2 * (np.asarray(values) - float(nll_best))).tolist()}
+
+    def fitted(part):
+        """setup + the compiled best fit; returns its timing and result"""
+        _, names_, x0_, fit_ = setup(part)
+        nofix = jnp.zeros(len(names_), bool)
+        bf = jax.jit(lambda: fit_(nofix, x0_, x0_))
+        res = timed_compile(part, bf)
+        t_, _ = measure(lambda: jax.block_until_ready(bf()))
+        return t_, res, names_, fit_
+
+    for fn in ("exp", "pow"):
+        t, (_, xb), n4, _ = fitted(f"part4_{fn}")
+        out[f"bestfit_part4_{fn}"] = {"steady": t, "r": float(xb[n4.index("r")])}
+    _, (nlla, xa), na, fita = fitted("tutorial/part2_asimov")
+    ira, ga = na.index("r"), jnp.asarray(R_GRID_ASIMOV)
+    maska = jnp.zeros(len(na), bool).at[ira].set(True)
+    scana = jax.jit(jax.vmap(lambda v: fita(maska, xa.at[ira].set(v), xa)[0]))
+    timed_compile("tutorial/part2_asimov", scana, ga)
+    t, values = measure(lambda: jax.block_until_ready(scana(ga)))
+    out["scan_part1_asimov"] = {"steady": t, "scan_2dnll": (2 * (np.asarray(values) - float(nlla))).tolist()}
+    for task, files in SIM_FITS.items():
+        total, means = 0.0, []
+        for f in files:
+            t, (_, xs), ns, _ = fitted(f)
+            total += t
+            means.append(float(xs[ns.index("mean")]))
+        out[task] = {"steady": total, "fits": len(files), "mean": means}
     print(
-        f"{'jaxify+optx':10s} compile {' / '.join(f'{c:.1f}' for c in out['compile'].values())} s | binned fit "
+        f"{'jaxify+optx':10s} compile {out['compile']['part2_binned']:.1f} / {out['compile']['part3']:.1f} s | binned fit "
         f"{out['bestfit_part1_binned']['steady'] * 1e3:.1f} ms | gof {out['gof_part2_data']['steady'] * 1e3:.1f} ms "
         f"(q = {out['gof_part2_data']['q']:.3f}) | p3 fit {out['bestfit_part3']['steady'] * 1e3:.1f} ms "
         f"(r = {out['bestfit_part3']['r']:.4f}) | vmapped scans {out['scan_part3']['steady'] * 1e3:.0f} / "
-        f"{out['scan_part3_statonly']['steady'] * 1e3:.0f} ms",
+        f"{out['scan_part3_statonly']['steady'] * 1e3:.0f} / {out['scan_part3_freezetheory']['steady'] * 1e3:.0f} ms"
+        f" | part 4 exp / pow {out['bestfit_part4_exp']['steady'] * 1e3:.1f} / {out['bestfit_part4_pow']['steady'] * 1e3:.1f} ms"
+        f" | Asimov scan {out['scan_part1_asimov']['steady'] * 1e3:.0f} ms | fits to simulation "
+        + " / ".join(f"{out[k]['steady'] * 1e3:.0f}" for k in SIM_FITS)
+        + " ms",
         flush=True,
     )
     return out

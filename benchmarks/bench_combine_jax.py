@@ -29,6 +29,9 @@ MODELS = {
     "part1": ("datacard_part1_with_norm.root", [], (1.0, 2.0)),
     "part1_binned": ("datacard_part1_binned.root", [], (1.0, 2.0)),  # extension: the data in 320 bins
     "part3": ("datacard_part3.root", [], (0.5, 2.5)),
+    "part4_exp": ("datacard_part4_exp.root", [], (0.5, 2.5)),  # the fit of each background function to the data
+    "part4_poly": ("datacard_part4_poly.root", [], (0.5, 2.5)),
+    "part4_pow": ("datacard_part4_pow.root", [], (0.5, 2.5)),
     "part5": ("datacard_part5.root", ["--discrete", "profile"], (0.5, 2.5)),
 }
 
@@ -151,7 +154,11 @@ def bench_model(path: Path, scan_range, npoints=20, repeat=5) -> dict:
 
 
 def main() -> None:
-    results = HERE / "results" / "combine_jax_timings.json"
+    import jax
+
+    machine = os.environ.get("MACHINE")  # e.g. MACHINE=ryzen -> combine_jax_timings_{cpu,gpu}_ryzen.json
+    name = f"combine_jax_timings_{jax.default_backend()}_{machine}.json" if machine else "combine_jax_timings.json"
+    results = HERE / "results" / name
     out = json.loads(results.read_text()) if results.exists() else {}
     for name in sys.argv[1].split(",") if len(sys.argv) > 1 else MODELS:
         path, t_import = import_model(name)

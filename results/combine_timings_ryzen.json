@@ -371,5 +371,32 @@
       "-M",
       "Impacts"
     ]
+  },
+  "bestfit_part4_exp": {
+    "seconds": 0.4768286269973032,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "bestfit_part4_poly": {
+    "seconds": 0.4571292930049822,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
+  },
+  "bestfit_part4_pow": {
+    "seconds": 0.46497489500325173,
+    "status": "ok",
+    "command": [
+      "combine",
+      "-M",
+      "MultiDimFit"
+    ]
   }
 }

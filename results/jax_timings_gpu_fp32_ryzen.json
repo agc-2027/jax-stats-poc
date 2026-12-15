@@ -1,0 +1,185 @@
+{
+  "_machine": {
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "devices": [
+      "cuda:0"
+    ],
+    "jax": "0.12.1"
+  },
+  "_notebook_seconds": 162.2852089629996,
+  "bestfit_part1": {
+    "compile": 0.28476607500033424,
+    "steady": 0.002267767999910575,
+    "calls": 10
+  },
+  "bestfit_part1_binned": {
+    "compile": 0.22270588099945599,
+    "steady": 0.0023842659993533744,
+    "calls": 10
+  },
+  "singles_part1": {
+    "compile": 0.5376491269998951,
+    "steady": 0.008309506999466976,
+    "calls": 10
+  },
+  "scan_part1": {
+    "compile": 0.35563465300037933,
+    "steady": 0.0018933909996121656,
+    "calls": 10
+  },
+  "gof_part2_data": {
+    "compile": 0.2757194949999757,
+    "steady": 0.002842201999555982,
+    "calls": 10
+  },
+  "gof_part2_toys_1000": {
+    "compile": 0.9564196129995253,
+    "steady": 0.0034255660002600052,
+    "calls": 10
+  },
+  "bestfit_part3": {
+    "compile": 0.681565288999991,
+    "steady": 0.006625185000302736,
+    "calls": 10
+  },
+  "scan_part3": {
+    "compile": 1.3684448960002555,
+    "steady": 0.006079728999793588,
+    "calls": 10
+  },
+  "scan_part3_statonly": {
+    "compile": 1.3740243610000107,
+    "steady": 0.003591853999751038,
+    "calls": 10
+  },
+  "impacts_part3": {
+    "compile": 2.4808886519995212,
+    "steady": 0.02094688200031669,
+    "calls": 10
+  },
+  "toys_generate_1000": {
+    "compile": 2.2443303190002553,
+    "steady": 0.0007791819998601568,
+    "calls": 10
+  },
+  "bias_fit_poly_1000_singles": {
+    "compile": 3.5636737920003725,
+    "steady": 0.16080052950019308,
+    "calls": 7
+  },
+  "hessian_part6@exact": {
+    "compile": 2.7471523409994916,
+    "steady": 0.0006534840003951103,
+    "calls": 10
+  },
+  "impacts_part6@exact": {
+    "compile": 5.151875098999881,
+    "steady": 0.6582138409994513,
+    "calls": 2
+  },
+  "envelope_bestfit_part5@exact": {
+    "compile": 1.669106463999924,
+    "steady": 0.03970600600041507,
+    "calls": 10
+  },
+  "scan_part5_envelope@exact": {
+    "compile": 2.412158854000154,
+    "steady": 0.04030616999989434,
+    "calls": 10
+  },
+  "bias_part5_envelope_1000@exact": {
+    "compile": 2.0970641990006698,
+    "steady": 0.05922391300009622,
+    "calls": 10
+  },
+  "envelope_bestfit_part6@exact": {
+    "compile": 3.0957426340000893,
+    "steady": 0.11328867600013837,
+    "calls": 9
+  },
+  "scan_part6_r_ggH@exact": {
+    "compile": 4.112923394000063,
+    "steady": 0.13111998900058097,
+    "calls": 8
+  },
+  "scan_part6_r_VBF@exact": {
+    "compile": 4.130850525999449,
+    "steady": 0.13139060699995753,
+    "calls": 8
+  },
+  "scan2d_part6@exact": {
+    "compile": 7.017317765000371,
+    "steady": 1.0445564790006756,
+    "calls": 1
+  },
+  "envelope_bestfit_part5@roofit": {
+    "compile": 1.8515467040006115,
+    "steady": 0.13472071300020616,
+    "calls": 8
+  },
+  "scan_part5_envelope@roofit": {
+    "compile": 3.6244853779999175,
+    "steady": 0.2095985210003164,
+    "calls": 5
+  },
+  "bias_part5_envelope_1000@roofit": {
+    "compile": 3.4553239570004735,
+    "steady": 0.3152420930000517,
+    "calls": 4
+  },
+  "envelope_bestfit_part6@roofit": {
+    "compile": 3.4910435419997157,
+    "steady": 0.3867217239999263,
+    "calls": 3
+  },
+  "scan_part6_r_ggH@roofit": {
+    "compile": 6.88031482399947,
+    "steady": 0.9242438230003245,
+    "calls": 2
+  },
+  "scan_part6_r_VBF@roofit": {
+    "compile": 6.774983029000396,
+    "steady": 0.7319651999996495,
+    "calls": 2
+  },
+  "scan2d_part6@roofit": {
+    "compile": 12.738723374999608,
+    "steady": 7.649313715999597,
+    "calls": 1
+  },
+  "envelope_bestfit_part5@combine": {
+    "compile": 2.8633919679996325,
+    "steady": 0.17414147199997387,
+    "calls": 6
+  },
+  "scan_part5_envelope@combine": {
+    "compile": 5.050338595999165,
+    "steady": 0.1464814469995872,
+    "calls": 7
+  },
+  "bias_part5_envelope_1000@combine": {
+    "compile": 5.049300875999506,
+    "steady": 0.4113654295001652,
+    "calls": 3
+  },
+  "envelope_bestfit_part6@combine": {
+    "compile": 5.554333066999789,
+    "steady": 0.1536953104996428,
+    "calls": 7
+  },
+  "scan_part6_r_ggH@combine": {
+    "compile": 9.784285599999748,
+    "steady": 0.4986241850001534,
+    "calls": 2
+  },
+  "scan_part6_r_VBF@combine": {
+    "compile": 9.783398078000573,
+    "steady": 0.34102948700001434,
+    "calls": 3
+  },
+  "scan2d_part6@combine": {
+    "compile": 17.479904116999933,
+    "steady": 4.670354944999417,
+    "calls": 1
+  }
+}

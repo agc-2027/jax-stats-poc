@@ -60,12 +60,71 @@ def bench(fn, *args, budget=1.0, max_calls=10):
     return {"compile": compile_s, "steady": steady, "calls": len(times)}
 
 
+def tutorial_tasks(g, framework):
+    """The rest of the tutorial, for either notebook: the model-building fits (signal fit to simulation with SumW2
+    errors and background sideband fit in part 1, signal-shape variations in part 3, sideband fits of the three
+    functions in part 4, per-category signal fits and sideband fits in part 6), the expected (Asimov) scan of part 2,
+    the theory-frozen scan of part 3, the fit of each background function to the data in part 4 and the scans with the
+    function fixed in part 5."""
+    import jax
+    import jax.numpy as jnp
+
+    sig, BKG, CATS = g["sig_lik"], g["BKG"], g["CATS"]
+    if framework:
+
+        def sb_lik_of(kind, suffix=""):  # the notebook's sideband_fit, likelihood built once (outside jit)
+            return g["shape_likelihood"](
+                g["bkg_shape"](kind, suffix), g["bkg_params"](kind, suffix=suffix), g["SIDEBANDS"]
+            )
+
+        signal_fit = jax.jit(lambda d: (lambda f: (f.nll, sig.covariance(d, f, sumw2=True)[1]))(sig.fit(d)))
+        sb_lik = g["shape_likelihood"](g["exponential"], {"alpha": g["free"](-0.05, -0.2, 0.0)}, g["SIDEBANDS"])
+        data2, data4, data5 = g["data_p2"], g["data_p4"], g["data_p5"]
+    else:
+
+        def sumw2(d):  # as the notebook: H⁻¹ H₂ H⁻¹ with H₂ from the squared weights
+            f = sig.fit(d)
+            _, h = sig.hessian(d, f)
+            _, h2 = sig.hessian({"x": d["x"], "w": d["w"] ** 2}, f)
+            hi = jnp.linalg.inv(h)
+            return f.nll, hi @ h2 @ hi
+
+        signal_fit = jax.jit(sumw2)
+        sb_lik = g["bkg_sb_lik"]
+        data2, data4, data5 = g["data_unbinned"], g["data_binned"], g["data_binned"]
+
+        def sb_lik_of(kind, suffix=""):  # the notebook's sideband_fit, likelihood built once (outside jit)
+            return g["Likelihood"](
+                lambda p, d: g["shape_nll"](g["bkg_pdf"](p, kind, suffix), d, g["SIDEBANDS"]),
+                g["bkg_params"](kind, suffix=suffix),
+            )
+
+    sb4 = {k: sb_lik_of(k) for k in BKG}
+    sb6 = {(c, k): sb_lik_of(k, f"_{c}") for c in CATS for k in BKG}
+    return {
+        "signal_fit_part1": (signal_fit, g["mc_fit"]),
+        "sideband_fit_part1": (sb_lik.fit, g["data_sb"]),
+        "scan_part1_asimov": (g["scan_p2"], g["data_asimov"], g["r_grid_asimov"], g["best_asimov"]),
+        "signal_variations_part3": (jax.jit(jax.vmap(g["gauss_lik"].fit)), g["stacked"]),
+        "scan_part3_freezetheory": (g["scan_p3"], data2, g["r_grid3"], g["conds"]["freeze theory"], g["best_p3"]),
+        "sideband_fits_part4": (jax.jit(lambda d: [sb4[k].fit(d).values for k in BKG]), g["data_sb"]),
+        **{f"bestfit_part4_{k}": (g["liks_p4"][k].fit, data4) for k in BKG},
+        "scan_part5_fixed_functions": (jax.jit(g["function_scans5"]), data5, g["r_grid5"], g["best5"]),
+        "signal_variations_part6": (jax.jit(jax.vmap(g["gauss_lik6"].fit)), g["stacked6"]),
+        "signal_shapes_part6": (jax.jit(jax.vmap(g["sig_shape_lik"].fit)), g["nominal"]),
+        "sideband_fits_part6": (
+            jax.jit(lambda d: {c: [sb6[c, k].fit(d[c]).values for k in BKG] for c in CATS}),
+            g["data6_sb"],
+        ),
+    }
+
+
 def tasks_original(g):
     """The tasks of parametric_exercise_original.py (its DISCRETE_METHOD for the discrete-profiled ones)."""
     import jax
 
     m = g["DISCRETE_METHOD"]
-    return {
+    return tutorial_tasks(g, framework=False) | {
         "bestfit_part1": (g["lik_p2"].fit, g["data_unbinned"]),
         "bestfit_part1_binned": (g["lik_p2"].fit, g["data_binned"]),
         "singles_part1": (g["singles_p2"], g["data_unbinned"], g["best_p2"]),
@@ -105,7 +164,7 @@ def tasks_framework(g):
     model4 = g["models_p4"]["exp"]
     lik6, best6 = g["lik_p6"], g["best6"]
     inactive6 = lik6.inactive(best6)  # needs the concrete fit: outside the jitted function
-    tasks = {
+    tasks = tutorial_tasks(g, framework=True) | {
         "bestfit_part1": (g["lik_p2"].fit, g["data_p2"]),
         "bestfit_part1_binned": (g["lik_p2"].fit, g["data_p2_binned"]),
         "singles_part1": (g["singles_p2"], g["data_p2"], g["best_p2"]),
@@ -155,6 +214,10 @@ def main() -> None:
         },
         "_notebook_seconds": notebook_seconds,
     }
+    precision = "" if jax.config.read("jax_enable_x64") else "_fp32"
+    machine = f"_{os.environ['MACHINE']}" if os.environ.get("MACHINE") else ""
+    path = HERE / "results" / f"jax_timings_{jax.default_backend()}{precision}{SUFFIX}{machine}.json"
+    previous = json.loads(path.read_text()) if path.exists() else {}
     for name, (fn, *args) in tasks.items():
         if only and name.split("@")[0] not in only:
             continue
@@ -164,10 +227,7 @@ def main() -> None:
             f"({out[name]['calls']} calls)",
             flush=True,
         )
-    precision = "" if jax.config.read("jax_enable_x64") else "_fp32"
-    machine = f"_{os.environ['MACHINE']}" if os.environ.get("MACHINE") else ""
-    path = HERE / "results" / f"jax_timings_{jax.default_backend()}{precision}{SUFFIX}{machine}.json"
-    previous = json.loads(path.read_text()) if path.exists() else {}
+        path.write_text(json.dumps(previous | out, indent=2))  # after every task: a crash keeps what ran
     path.write_text(json.dumps(previous | out, indent=2))
     print(f"wrote {path}")
     if not SUFFIX and not only:

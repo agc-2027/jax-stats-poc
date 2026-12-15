@@ -6,180 +6,245 @@
     ],
     "jax": "0.12.1"
   },
-  "_notebook_seconds": 171.77531035500215,
+  "_notebook_seconds": 171.31264075200306,
   "bestfit_part1": {
-    "compile": 0.2619680560019333,
-    "steady": 0.0023189569983514957,
+    "compile": 0.19217757000296842,
+    "steady": 0.002738631999818608,
     "calls": 10
   },
   "bestfit_part1_binned": {
-    "compile": 0.31946889300161274,
-    "steady": 0.0001623880016268231,
+    "compile": 0.30460574899916537,
+    "steady": 0.00015037799312267452,
     "calls": 10
   },
   "singles_part1": {
-    "compile": 0.455969663002179,
-    "steady": 0.01883310899938806,
+    "compile": 0.5234743080072803,
+    "steady": 0.018284393998328596,
     "calls": 10
   },
   "scan_part1": {
-    "compile": 0.4086950679993606,
-    "steady": 0.01970771099877311,
+    "compile": 0.4150534280051943,
+    "steady": 0.019735230001970194,
     "calls": 10
   },
   "gof_part2_data": {
-    "compile": 0.3652442839993455,
-    "steady": 0.00019363799947313964,
+    "compile": 0.36854522000066936,
+    "steady": 0.00016979800420813262,
     "calls": 10
   },
   "gof_part2_toys_1000": {
-    "compile": 1.2933250069982023,
-    "steady": 0.25679311500061885,
+    "compile": 1.2741170710069127,
+    "steady": 0.25764947599964216,
     "calls": 4
   },
   "bestfit_part3": {
-    "compile": 0.5598853259980388,
-    "steady": 0.004862104000494583,
+    "compile": 0.5884631689987145,
+    "steady": 0.004614893012330867,
     "calls": 10
   },
   "scan_part3": {
-    "compile": 1.3725469269993482,
-    "steady": 0.059496849000424845,
+    "compile": 1.297025609004777,
+    "steady": 0.059947022004053,
     "calls": 10
   },
   "scan_part3_statonly": {
-    "compile": 1.2271245720003208,
-    "steady": 0.02701870100281667,
+    "compile": 1.39340913099295,
+    "steady": 0.027049705997342244,
     "calls": 10
   },
   "impacts_part3": {
-    "compile": 1.9707997439982137,
-    "steady": 0.5575412290017994,
+    "compile": 1.9105712239979766,
+    "steady": 0.5488457809988176,
     "calls": 2
   },
   "toys_generate_1000": {
-    "compile": 1.3583197029984149,
-    "steady": 0.07973055500042392,
+    "compile": 1.3157498889922863,
+    "steady": 0.0469617929920787,
     "calls": 10
   },
   "bias_fit_poly_1000_singles": {
-    "compile": 6.625408470001275,
-    "steady": 7.519188010999642,
+    "compile": 3.057821843001875,
+    "steady": 3.4036003340006573,
     "calls": 1
   },
   "hessian_part6@exact": {
-    "compile": 3.641704027002561,
-    "steady": 0.0019928809997509234,
+    "compile": 1.4934332859993447,
+    "steady": 0.00028383701283019036,
     "calls": 10
   },
   "impacts_part6@exact": {
-    "compile": 10.69634977700116,
-    "steady": 7.627006857001106,
+    "compile": 5.3370607160031796,
+    "steady": 4.469846435007639,
     "calls": 1
   },
   "envelope_bestfit_part5@exact": {
-    "compile": 3.103752970997448,
-    "steady": 0.0062433610000880435,
+    "compile": 2.209848405997036,
+    "steady": 0.0044402250059647486,
     "calls": 10
   },
   "scan_part5_envelope@exact": {
-    "compile": 2.416621945998486,
-    "steady": 0.138144184002158,
-    "calls": 8
+    "compile": 1.9822016569960397,
+    "steady": 0.10258998899371363,
+    "calls": 10
   },
   "bias_part5_envelope_1000@exact": {
-    "compile": 2.9439180150002358,
-    "steady": 3.81954713000232,
+    "compile": 1.9322471040068194,
+    "steady": 3.0728171009977814,
     "calls": 1
   },
   "envelope_bestfit_part6@exact": {
-    "compile": 5.970769362000283,
-    "steady": 0.04532023600040702,
+    "compile": 4.556032950989902,
+    "steady": 0.045039763004751876,
     "calls": 10
   },
   "scan_part6_r_ggH@exact": {
-    "compile": 3.8804216950011323,
-    "steady": 0.5424350039975252,
+    "compile": 3.854523488000268,
+    "steady": 0.5376924339943798,
     "calls": 2
   },
   "scan_part6_r_VBF@exact": {
-    "compile": 4.4767818020009145,
-    "steady": 1.1381216369991307,
-    "calls": 1
+    "compile": 3.919459589989856,
+    "steady": 0.5487370420014486,
+    "calls": 2
   },
   "scan2d_part6@exact": {
-    "compile": 8.805657863998931,
-    "steady": 20.34251585399761,
+    "compile": 7.034310014001676,
+    "steady": 20.06947936800134,
     "calls": 1
   },
   "envelope_bestfit_part5@roofit": {
-    "compile": 1.7879064499975357,
-    "steady": 0.0028907219966640696,
+    "compile": 1.8207548659993336,
+    "steady": 0.002862039997125976,
     "calls": 10
   },
   "scan_part5_envelope@roofit": {
-    "compile": 3.4518269000000146,
-    "steady": 0.18019389099936234,
+    "compile": 3.379886405004072,
+    "steady": 0.1829975930013461,
     "calls": 6
   },
   "bias_part5_envelope_1000@roofit": {
-    "compile": 2.729848879000201,
-    "steady": 3.968693639002595,
+    "compile": 2.6610873589961557,
+    "steady": 3.943511514997226,
     "calls": 1
   },
   "envelope_bestfit_part6@roofit": {
-    "compile": 3.4770131379991653,
-    "steady": 0.014567319998604944,
+    "compile": 3.511930994995055,
+    "steady": 0.014467012995737605,
     "calls": 10
   },
   "scan_part6_r_ggH@roofit": {
-    "compile": 6.0973232880023716,
-    "steady": 0.8636762610003643,
+    "compile": 5.987580134999007,
+    "steady": 0.7292043710040161,
     "calls": 2
   },
   "scan_part6_r_VBF@roofit": {
-    "compile": 5.955858635999903,
-    "steady": 0.6629606269998476,
+    "compile": 6.032331881011487,
+    "steady": 0.7637611810059752,
     "calls": 2
   },
   "scan2d_part6@roofit": {
-    "compile": 10.728603126997768,
-    "steady": 21.1742645000013,
+    "compile": 10.816602685998078,
+    "steady": 21.217795115997433,
     "calls": 1
   },
   "envelope_bestfit_part5@combine": {
-    "compile": 2.6868354019970866,
-    "steady": 0.0026519550010561943,
+    "compile": 2.7239005909941625,
+    "steady": 0.0026909629959845915,
     "calls": 10
   },
   "scan_part5_envelope@combine": {
-    "compile": 4.463323870997556,
-    "steady": 0.1302174800002831,
+    "compile": 4.514930117991753,
+    "steady": 0.12948743700690102,
     "calls": 8
   },
   "bias_part5_envelope_1000@combine": {
-    "compile": 4.013277000998642,
-    "steady": 3.437294829000166,
+    "compile": 4.0817620330053614,
+    "steady": 3.4561543710005935,
     "calls": 1
   },
   "envelope_bestfit_part6@combine": {
-    "compile": 5.270220667000103,
-    "steady": 0.008291030000691535,
+    "compile": 5.234235069990973,
+    "steady": 0.008305225986987352,
     "calls": 10
   },
   "scan_part6_r_ggH@combine": {
-    "compile": 8.31443792799837,
-    "steady": 0.3612177180002618,
+    "compile": 8.347772106004413,
+    "steady": 0.3605710870033363,
     "calls": 3
   },
   "scan_part6_r_VBF@combine": {
-    "compile": 8.54418697300207,
-    "steady": 0.1736859929987986,
+    "compile": 8.417840825000894,
+    "steady": 0.17321247200015932,
     "calls": 6
   },
   "scan2d_part6@combine": {
-    "compile": 15.143701940996834,
-    "steady": 11.28460160099712,
+    "compile": 15.570837794992258,
+    "steady": 11.343066094006645,
     "calls": 1
+  },
+  "signal_fit_part1": {
+    "compile": 0.4236341580108274,
+    "steady": 0.0035721739986911416,
+    "calls": 10
+  },
+  "sideband_fit_part1": {
+    "compile": 0.15928866001195274,
+    "steady": 0.0004064660024596378,
+    "calls": 10
+  },
+  "scan_part1_asimov": {
+    "compile": 0.42215949299861677,
+    "steady": 0.010685902001569048,
+    "calls": 10
+  },
+  "signal_variations_part3": {
+    "compile": 0.2632501699990826,
+    "steady": 0.020893559994874522,
+    "calls": 10
+  },
+  "scan_part3_freezetheory": {
+    "compile": 1.4000022760010324,
+    "steady": 0.050331320002442226,
+    "calls": 10
+  },
+  "sideband_fits_part4": {
+    "compile": 0.5106487089942675,
+    "steady": 0.0024932539963629097,
+    "calls": 10
+  },
+  "bestfit_part4_exp": {
+    "compile": 0.9295353179913945,
+    "steady": 0.0004885450034635141,
+    "calls": 10
+  },
+  "bestfit_part4_poly": {
+    "compile": 0.9140016659948742,
+    "steady": 0.0006166840030346066,
+    "calls": 10
+  },
+  "bestfit_part4_pow": {
+    "compile": 1.0049488420045236,
+    "steady": 0.0007244129956234246,
+    "calls": 10
+  },
+  "scan_part5_fixed_functions": {
+    "compile": 2.161307478992967,
+    "steady": 0.08620853601314593,
+    "calls": 10
+  },
+  "signal_variations_part6": {
+    "compile": 0.319303869997384,
+    "steady": 0.09864075999939814,
+    "calls": 10
+  },
+  "signal_shapes_part6": {
+    "compile": 0.25969479500781745,
+    "steady": 0.022771307994844392,
+    "calls": 10
+  },
+  "sideband_fits_part6": {
+    "compile": 0.9831612839916488,
+    "steady": 0.003391884994925931,
+    "calls": 10
   }
 }

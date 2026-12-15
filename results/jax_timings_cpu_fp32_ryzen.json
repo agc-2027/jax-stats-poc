@@ -1,0 +1,250 @@
+{
+  "_machine": {
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+    "devices": [
+      "cpu:0"
+    ],
+    "jax": "0.12.1"
+  },
+  "_notebook_seconds": 126.55829778200132,
+  "signal_fit_part1": {
+    "compile": 0.376394740989781,
+    "steady": 0.0030823190027149394,
+    "calls": 10
+  },
+  "sideband_fit_part1": {
+    "compile": 0.15107902699674014,
+    "steady": 0.00025704700965434313,
+    "calls": 10
+  },
+  "scan_part1_asimov": {
+    "compile": 0.38818178098881617,
+    "steady": 0.004490284001803957,
+    "calls": 10
+  },
+  "signal_variations_part3": {
+    "compile": 0.2678219219960738,
+    "steady": 0.011202276000403799,
+    "calls": 10
+  },
+  "scan_part3_freezetheory": {
+    "compile": 1.205649486000766,
+    "steady": 0.028321732999756932,
+    "calls": 10
+  },
+  "sideband_fits_part4": {
+    "compile": 0.5133156219962984,
+    "steady": 0.0014080959954299033,
+    "calls": 10
+  },
+  "bestfit_part4_exp": {
+    "compile": 0.9436557250010082,
+    "steady": 0.00025848699442576617,
+    "calls": 10
+  },
+  "bestfit_part4_poly": {
+    "compile": 0.9014651629986474,
+    "steady": 0.0003201560029992834,
+    "calls": 10
+  },
+  "bestfit_part4_pow": {
+    "compile": 1.0081202809960814,
+    "steady": 0.00046557500900235027,
+    "calls": 10
+  },
+  "scan_part5_fixed_functions": {
+    "compile": 2.067177595003159,
+    "steady": 0.041093412990448996,
+    "calls": 10
+  },
+  "signal_variations_part6": {
+    "compile": 0.2744783450034447,
+    "steady": 0.03427562200522516,
+    "calls": 10
+  },
+  "signal_shapes_part6": {
+    "compile": 0.2524337380018551,
+    "steady": 0.0076737819908885285,
+    "calls": 10
+  },
+  "sideband_fits_part6": {
+    "compile": 0.9682385860069189,
+    "steady": 0.0021434780064737424,
+    "calls": 10
+  },
+  "bestfit_part1": {
+    "compile": 0.2590150820033159,
+    "steady": 0.0008066520094871521,
+    "calls": 10
+  },
+  "bestfit_part1_binned": {
+    "compile": 0.33613755999249406,
+    "steady": 0.00013513799058273435,
+    "calls": 10
+  },
+  "singles_part1": {
+    "compile": 0.4574164380028378,
+    "steady": 0.011194015998626128,
+    "calls": 10
+  },
+  "scan_part1": {
+    "compile": 0.38227505100076087,
+    "steady": 0.0126618719950784,
+    "calls": 10
+  },
+  "gof_part2_data": {
+    "compile": 0.3940670919982949,
+    "steady": 0.00017637800192460418,
+    "calls": 10
+  },
+  "gof_part2_toys_1000": {
+    "compile": 1.3459511029941496,
+    "steady": 0.08086996000201907,
+    "calls": 10
+  },
+  "bestfit_part3": {
+    "compile": 0.5583804240013706,
+    "steady": 0.002003288987907581,
+    "calls": 10
+  },
+  "scan_part3": {
+    "compile": 1.1956257080018986,
+    "steady": 0.0292535430053249,
+    "calls": 10
+  },
+  "scan_part3_statonly": {
+    "compile": 1.2214698059979128,
+    "steady": 0.013715601002331823,
+    "calls": 10
+  },
+  "impacts_part3": {
+    "compile": 1.8308373930049129,
+    "steady": 0.16741221099800896,
+    "calls": 6
+  },
+  "toys_generate_1000": {
+    "compile": 1.1929664950002916,
+    "steady": 0.04512858200178016,
+    "calls": 10
+  },
+  "bias_fit_poly_1000_singles": {
+    "compile": 3.1558957579982234,
+    "steady": 3.765755029002321,
+    "calls": 1
+  },
+  "hessian_part6@exact": {
+    "compile": 1.5215895709989127,
+    "steady": 0.00024160700559150428,
+    "calls": 10
+  },
+  "impacts_part6@exact": {
+    "compile": 5.180893850003486,
+    "steady": 2.317463744999259,
+    "calls": 1
+  },
+  "envelope_bestfit_part5@exact": {
+    "compile": 2.1218546199961565,
+    "steady": 0.002119639000738971,
+    "calls": 10
+  },
+  "scan_part5_envelope@exact": {
+    "compile": 1.9338421880092937,
+    "steady": 0.04634979899856262,
+    "calls": 10
+  },
+  "bias_part5_envelope_1000@exact": {
+    "compile": 1.975272406998556,
+    "steady": 0.7928068460023496,
+    "calls": 2
+  },
+  "envelope_bestfit_part6@exact": {
+    "compile": 4.429359146000934,
+    "steady": 0.01933370399638079,
+    "calls": 10
+  },
+  "scan_part6_r_ggH@exact": {
+    "compile": 3.7520222989987815,
+    "steady": 0.2460390435080626,
+    "calls": 5
+  },
+  "scan_part6_r_VBF@exact": {
+    "compile": 3.772436030994868,
+    "steady": 0.24427058650326217,
+    "calls": 5
+  },
+  "scan2d_part6@exact": {
+    "compile": 7.066632646005019,
+    "steady": 5.64826442800404,
+    "calls": 1
+  },
+  "envelope_bestfit_part5@roofit": {
+    "compile": 1.8825180290004937,
+    "steady": 0.001540523997391574,
+    "calls": 10
+  },
+  "scan_part5_envelope@roofit": {
+    "compile": 3.1122810910019325,
+    "steady": 0.07698390900623053,
+    "calls": 10
+  },
+  "bias_part5_envelope_1000@roofit": {
+    "compile": 2.6596861430007266,
+    "steady": 1.5361523229948943,
+    "calls": 1
+  },
+  "envelope_bestfit_part6@roofit": {
+    "compile": 3.6632718190085143,
+    "steady": 0.004503503994783387,
+    "calls": 10
+  },
+  "scan_part6_r_ggH@roofit": {
+    "compile": 5.801229585995316,
+    "steady": 0.2803382359998068,
+    "calls": 4
+  },
+  "scan_part6_r_VBF@roofit": {
+    "compile": 5.693611458002124,
+    "steady": 0.2565591360034887,
+    "calls": 4
+  },
+  "scan2d_part6@roofit": {
+    "compile": 10.582903177011758,
+    "steady": 10.410239678996732,
+    "calls": 1
+  },
+  "envelope_bestfit_part5@combine": {
+    "compile": 2.62533557099232,
+    "steady": 0.0013252369972178712,
+    "calls": 10
+  },
+  "scan_part5_envelope@combine": {
+    "compile": 4.428100668999832,
+    "steady": 0.1361502789950464,
+    "calls": 8
+  },
+  "bias_part5_envelope_1000@combine": {
+    "compile": 4.0256550919875735,
+    "steady": 3.4755270140012726,
+    "calls": 1
+  },
+  "envelope_bestfit_part6@combine": {
+    "compile": 5.437132050996297,
+    "steady": 0.004137836993322708,
+    "calls": 10
+  },
+  "scan_part6_r_ggH@combine": {
+    "compile": 7.938438180004596,
+    "steady": 0.29040282301139086,
+    "calls": 4
+  },
+  "scan_part6_r_VBF@combine": {
+    "compile": 8.165417997006443,
+    "steady": 0.295200364998891,
+    "calls": 4
+  },
+  "scan2d_part6@combine": {
+    "compile": 15.034130950996769,
+    "steady": 13.587134393994347,
+    "calls": 1
+  }
+}

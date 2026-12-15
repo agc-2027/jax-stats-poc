@@ -41,10 +41,10 @@ format:
 - **CPU**, re-measured for this talk on the machine of the GPU (AMD Ryzen 7 7800X3D, float64), against native Combine
   on the same CPU:
   - single fits take milliseconds, as in Combine
-  - batched work faster: impacts 25.1 s → 0.56 s (45×), goodness-of-fit toys 2.1 s → 0.26 s (8×), but 1000 toys only
-    10.6 s → 7.5 s (1.4×)
-  - weak spot: the 2D scan, 20.3 s vs Combine's 23.4 s. A batch waits for its slowest fit, and on this CPU the batch
-    is even slower than the same fits one by one (15.6 s)
+  - batched work faster: impacts 25.1 s → 0.55 s (46×), goodness-of-fit toys 2.1 s → 0.26 s (8×), but 1000 toys only
+    10.6 s → 3.4 s (3×)
+  - weak spot: the 2D scan, 20.1 s vs Combine's 23.4 s. A batch waits for its slowest fit, and on this CPU the batch
+    is even slower than the same fits one by one (15.0 s)
 - The open question: **a GPU should change this.** Today: the first measurements
 
 # GPU
@@ -54,35 +54,42 @@ format:
 - One machine for every number in this talk:
   - GPU: NVIDIA GeForce RTX 4080 SUPER, 16 GB (a consumer card: float64 runs at 1/64 of its float32 speed)
   - CPU: AMD Ryzen 7 7800X3D, 8 cores
-- Native Combine 11.1 runs on the same CPU
+- Native Combine 11.1 and RooFit (the tutorial's model-building fits) run on the same CPU
 - The same code runs on CPU and GPU; in float64 the results are identical
 
 ## Batched work: the GPU wins {.smaller}
 
-| task | native Combine | CPU, float64 | GPU, float64 | GPU, float32 † | GPU vs CPU (float64) |
-|------------------------------|---------|---------|---------|---------|---------|
-| goodness of fit, 1000 toys (part 2) | 2.1 s | 0.26 s | **50 ms** | 3.4 ms | 5.2× |
-| impacts of 16 parameters (part 3) | 25.1 s | 0.56 s | **0.24 s** | 21 ms ‡ | 2.4× |
-| 1000 toys: fit + 68% interval (part 4) | 10.6 s | 7.5 s | **0.63 s** | 161 ms | 11.8× |
-| 1000 toys with discrete profiling (part 5) | 8.9 s | 3.8 s | **0.42 s** | 59 ms | 9.1× |
-| 1D scans r_ggH / r_VBF (part 6) | 1.1 s / 1.3 s | 0.54 s / 1.1 s | **0.33 s / 0.33 s** | 131 ms / 131 ms | 1.7× / 3.4× |
-| 2D scan, 29 × 29 points (part 6) | 23.4 s | 20.3 s | **4.2 s** | 1.0 s | 4.9× |
-| impacts of 21 parameters on 2 signal strengths (part 6) | 89.1 s | 7.6 s | **1.8 s** | 0.66 s ‡ | 4.3× |
+| task | native Combine / RooFit ¹ | CPU, float64 | GPU, float64 | CPU, float32 † | GPU, float32 † | GPU vs CPU |
+|----------------------------|--------|--------|--------|--------|--------|--------|
+| goodness of fit, 1000 toys (generate + fit) (part 2) | 2.12 s | 0.26 s | **51 ms** | 81 ms | 3.4 ms | 5.1× |
+| expected (Asimov) 20-point scan (part 2) | 0.41 s | 11 ms | **3.4 ms** | 4.5 ms | – | 3.1× |
+| 20-point scan, theory frozen (part 3) | 0.79 s | 50 ms | **45 ms** | 28 ms | – | 1.1× |
+| impacts of 16 parameters (part 3) | 25.1 s | 0.55 s | **0.24 s** | 167 ms ‡ | 21 ms ‡ | 2.3× |
+| fit 1000 toys + 68% interval (part 4) | 10.6 s | 3.40 s | **0.63 s** | 3.77 s | 161 ms | 5.4× |
+| 1000 toys, discrete profiling (part 5) | 8.91 s | 3.07 s | **0.42 s** | 0.79 s | 59 ms | 7.3× |
+| 20-point scans, each function fixed (3) (part 5) | 1.38 s | **86 ms** | 90 ms | 41 ms | – | 1.0× |
+| fits of 20 signal samples (4 × 5 variations) (part 6) ¹ | 0.66 s | 99 ms | **22 ms** | 34 ms | – | 4.5× |
+| 1D scan r_ggH (part 6) | 1.09 s | 0.54 s | **0.33 s** | 0.25 s | 131 ms | 1.7× |
+| 1D scan r_VBF (part 6) | 1.34 s | 0.55 s | **0.33 s** | 0.24 s | 131 ms | 1.7× |
+| 2D scan, 29 × 29 points (part 6) | 23.4 s | 20.1 s | **4.20 s** | 5.65 s | 1.04 s | 4.8× |
+| impacts of 21 parameters on 2 POIs (part 6) | 89.1 s | 4.47 s | **1.77 s** | 2.32 s ‡ | 0.66 s ‡ | 2.5× |
 
-- float64 on a consumer GPU: 1.7–12× faster than the same machine's CPU, 3–100× faster than native Combine
+- float64 on a consumer GPU: 1–7× faster than the same machine's CPU, 3–120× faster than native Combine
 - 2D scan as one batch instead of chunks of 128: 2.7 s in float64, 0.29 s in float32 (Combine: 23.4 s)
 
-† not of closure quality, ‡ wrong: see the float32 slide
+¹ RooFit `fitTo` (the tutorial's model building); † not of closure quality, ‡ wrong: see the float32 slide; – not measured
 
 ## Single fits: the CPU wins {.smaller}
 
-| task | native Combine | CPU, float64 | GPU, float64 | GPU, float32 |
-|------------------------------|---------|---------|---------|---------|
-| best fit, simple model (part 2) | 0.43 s | **2.3 ms** | 2.4 ms | 2.3 ms |
-| best fit, 320 bins (part 2) | 0.41 s | **0.16 ms** | 2.1 ms | 2.4 ms |
-| best fit with systematic uncertainties (part 3) | 0.47 s | **4.9 ms** | 7.3 ms | 6.6 ms |
-| best fit with discrete profiling (part 5) | 0.44 s | **6.2 ms** | 56 ms | 40 ms |
-| best fit, 2 categories (part 6) | 0.48 s | **45 ms** | 0.28 s | 113 ms |
+| task | native Combine / RooFit ¹ | CPU, float64 | GPU, float64 | CPU, float32 † | GPU, float32 † |
+|----------------------------|--------|--------|--------|--------|--------|
+| signal fit to simulation, SumW2 errors (part 1) ¹ | 36 ms | 3.6 ms | **1.9 ms** | 3.1 ms | – |
+| best fit, unbinned 10k events (part 2) | 0.43 s | 2.7 ms | **2.4 ms** | 0.81 ms | 2.3 ms |
+| best fit, 320 bins (part 2) | 0.41 s | **0.15 ms** | 1.9 ms | 0.14 ms | 2.4 ms |
+| best fit, 14 nuisances (part 3) | 0.47 s | **4.6 ms** | 7.3 ms | 2.0 ms | 6.6 ms |
+| fit to the data: exponential (part 4) | 0.48 s | **0.49 ms** | 6.9 ms | 0.26 ms | – |
+| discrete-profiled best fit* (part 5) | 0.44 s | **4.4 ms** | 53 ms | 2.1 ms | 40 ms |
+| best fit, 2 categories × 3 functions (part 6) | 0.48 s | **45 ms** | 0.31 s | 19 ms | 113 ms |
 
 - A lone fit is a loop of many small GPU kernels: launching them costs more than their arithmetic
   (one part-6 fit: 87 ms on the GPU, 2.1 ms on the CPU)
@@ -121,30 +128,48 @@ Batch split into k chunks run one after the other; seconds, float64 / float32:
 - The notebook's chunks of 128 scan points were a CPU choice; on the GPU they cost 1.5×
 - Sharding over several GPUs needs a multi-GPU node; the code is ready and tested on CPU devices
 
-## This PoC vs pyhs3 on the same machine: CPU and GPU {.smaller}
+## This PoC vs pyhs3 on the same machine: parts 1–2 {.smaller}
 
 | task | pyhs3 + iminuit, CPU | pyhs3 jaxify + `vmap`, CPU | this PoC, CPU | pyhs3 + iminuit, GPU | pyhs3 jaxify + `vmap`, GPU | this PoC, GPU |
 |------------------------|--------|--------|--------|--------|--------|--------|
 | NLL + gradient, one call (part 2) | 0.27 ms | – | – | **0.17 ms** | – | – |
-| best fit, simple model (part 2) | 13 ms | 11 ms | **2.3 ms** | 8.1 ms | 2.4 ms | 2.4 ms |
-| 20-point scan (part 2) | 111 ms | 46 ms | 20 ms | 72 ms | **7.1 ms** | 8.2 ms |
-| 68% interval (part 2) | 17 ms | – | 19 ms | 11 ms | – | **11 ms** |
-| best fit, 320 bins (part 2) | 1.6 ms | **0.14 ms** | 0.16 ms | 9.5 ms | 4.8 ms | 2.1 ms |
-| goodness of fit, data (part 2) | 1.6 ms | **0.19 ms** | 0.19 ms | 9.5 ms | 4.9 ms | 2.8 ms |
-| best fit, 14 nuisances (part 3) | 120 ms | 25 ms | **4.9 ms** | 77 ms | 10 ms | 7.3 ms |
-| 20-point scan, 14 nuisances (part 3) | 3.3 s | 166 ms | 59 ms | 1.8 s | **40 ms** | 46 ms |
-| stat-only scan (part 3) | 143 ms | 79 ms | 27 ms | 96 ms | **12 ms** | 21 ms |
-| impacts, 16 parameters (part 3) | 8.5 s | – | 558 ms | 17.7 s | – | **236 ms** |
-| compile, part-2 / part-3 model (best fit) | 0.28 / 0.49 s | 0.24 / 2.3 s | 0.26 / 0.56 s | 0.42 / 0.71 s | 0.37 / 2.6 s | 0.32 / 0.68 s |
+| signal fit to simulation (part 1) | 14 ms | 9.1 ms | 3.6 ms | 7.3 ms | **1.6 ms** | 1.9 ms |
+| best fit, unbinned (part 2) | 13 ms | 11 ms | 2.7 ms | 9.1 ms | **2.4 ms** | 2.4 ms |
+| 20-point scan (part 2) | 111 ms | 48 ms | 20 ms | 77 ms | **7.1 ms** | 7.8 ms |
+| 68% interval (part 2) | 17 ms | – | 18 ms | 11 ms | – | **11 ms** |
+| best fit, 320 bins (part 2) | 1.4 ms | **0.14 ms** | 0.15 ms | 9.7 ms | 2.7 ms | 1.9 ms |
+| expected (Asimov) scan (part 2) | 46 ms | 50 ms | 11 ms | 75 ms | 3.8 ms | **3.4 ms** |
+| goodness of fit, data (part 2) | 1.5 ms | 0.20 ms | **0.17 ms** | 9.9 ms | 2.9 ms | 4.8 ms |
 
 - pyhs3 has no minimiser: its JAX backend runs under iminuit (MIGRAD, default strategy 1; MINOS), one NLL call at a time;
-  jaxify runs the whole fit on the device (optimistix BFGS, scans as one `vmap`)
-- Inputs: Combine's workspaces exported to HS3, same results as Combine. Not in pyhs3: toys, part 4's polynomial, parts 5–6
+  jaxify runs the whole fit on the device (optimistix BFGS, many fits as one `vmap`)
+- Inputs: Combine's workspaces exported to HS3; the simulation fits as HS3 files written from the notebook's events.
+  Not possible in pyhs3: toys, sideband fits (no sub-range normalisation), part 4's polynomial, discrete profiling
+
+## This PoC vs pyhs3 on the same machine: parts 3–6 {.smaller}
+
+| task | pyhs3 + iminuit, CPU | pyhs3 jaxify + `vmap`, CPU | this PoC, CPU | pyhs3 + iminuit, GPU | pyhs3 jaxify + `vmap`, GPU | this PoC, GPU |
+|------------------------|--------|--------|--------|--------|--------|--------|
+| fits of 5 signal variations (part 3) | 59 ms | 55 ms | 21 ms | 29 ms | 9.5 ms | **8.1 ms** |
+| best fit, 14 nuisances (part 3) | 123 ms | 24 ms | **4.6 ms** | 79 ms | 7.1 ms | 7.3 ms |
+| 20-point scan (part 3) | 3.16 s | 178 ms | 60 ms | 1.82 s | **37 ms** | 46 ms |
+| scan, theory frozen (part 3) | 1.51 s | 208 ms | 50 ms | 1.08 s | **36 ms** | 45 ms |
+| scan, stat-only (part 3) | 136 ms | 85 ms | 27 ms | 98 ms | 19 ms | **14 ms** |
+| impacts, 16 parameters (part 3) | 9.04 s | – | 549 ms | 19.6 s | – | **240 ms** |
+| fit to the data, exponential (part 4) | 12 ms | **0.36 ms** | 0.49 ms | 64 ms | 5.0 ms | 6.9 ms |
+| fit to the data, power law (part 4) | 17 ms | 0.76 ms | **0.72 ms** | 74 ms | 6.6 ms | 37 ms |
+| fits of 20 signal samples (part 6) | 296 ms | 225 ms | 99 ms | 129 ms | 38 ms | **22 ms** |
+| signal-shape fits, 4 (part 6) | 47 ms | 50 ms | 23 ms | 23 ms | 8.9 ms | **8.4 ms** |
+
+- pyhs3 has no minimiser: its JAX backend runs under iminuit (MIGRAD, default strategy 1; MINOS), one NLL call at a time;
+  jaxify runs the whole fit on the device (optimistix BFGS, many fits as one `vmap`)
+- Inputs: Combine's workspaces exported to HS3; the simulation fits as HS3 files written from the notebook's events.
+  Not possible in pyhs3: toys, sideband fits (no sub-range normalisation), part 4's polynomial, discrete profiling
 
 ## Takeaways
 
 - In float64 the code runs on a GPU with no change (only the CUDA environment) and gives the same results
-- On a consumer GPU in float64, batched work runs 1.7–12× faster than on the same machine's CPU and 3–100× faster
+- On a consumer GPU in float64, batched work runs 1–7× faster than on the same machine's CPU and 3–120× faster
   than native Combine
 - float32 is another 2.5–15× faster, but needs a numerically careful NLL first
 - Single fits belong on the CPU; batches belong on the GPU, unsplit
@@ -157,17 +182,57 @@ Batch split into k chunks run one after the other; seconds, float64 / float32:
 4. Larger models (STXS-size cards, combinations), where batching on GPUs should pay most
 5. Unchanged from last time: build the framework from the ever\* pieces; decide the input format (e.g. HS3)
 
-## Backup: every task, CPU vs GPU {.smaller}
+## Backup: every task, parts 1–2 {.smaller}
 
-| task | CPU, float64 | GPU, float64 | GPU, float32 † |
-|----------------------------|------------------|------------------|------------------|
-| best fit, simple model / 320 bins (part 2) | **2.3 ms** / **0.16 ms** | 2.4 ms / 2.1 ms | 2.3 ms / 2.4 ms |
-| 68% interval / 20-point scan (part 2) | 19 ms / 20 ms | **11 ms** / **8.2 ms** | 8.3 ms / 1.9 ms |
-| goodness of fit: data / 1000 toys (part 2) | **0.19 ms** / 0.26 s | 2.8 ms / **50 ms** | 2.8 ms / 3.4 ms |
-| best fit / 20-point scan / stat-only scan (part 3) | **4.9 ms** / 59 ms / 27 ms | 7.3 ms / **46 ms** / **21 ms** | 6.6 ms / 6.1 ms / 3.6 ms |
-| impacts, 16 parameters (part 3) | 0.56 s | **0.24 s** | 21 ms ‡ |
-| generate / fit 1000 toys (part 4) | 80 ms / 7.5 s | **1.1 ms** / **0.63 s** | 0.78 ms / 161 ms |
-| discrete profiling: best fit / scan / 1000 toys (part 5) | **6.2 ms** / 138 ms / 3.8 s | 56 ms / **103 ms** / **0.42 s** | 40 ms / 40 ms / 59 ms |
-| best fit / covariance (part 6) | **45 ms** / 2.0 ms | 0.28 s / **1.0 ms** | 113 ms / 0.65 ms |
-| 1D scans r_ggH / r_VBF / 2D scan (part 6) | 0.54 s / 1.1 s / 20.3 s | **0.33 s** / **0.33 s** / **4.2 s** | 131 ms / 131 ms / 1.0 s |
-| impacts, 21 parameters on 2 signal strengths (part 6) | 7.6 s | **1.8 s** | 0.66 s ‡ |
+| task | native Combine / RooFit ¹ | CPU, float64 | GPU, float64 | CPU, float32 † | GPU, float32 † |
+|----------------------------|--------|--------|--------|--------|--------|
+| signal fit to simulation, SumW2 errors (part 1) ¹ | 36 ms | 3.6 ms | **1.9 ms** | 3.1 ms | – |
+| background fit to the sidebands (part 1) ¹ | 1.7 ms | **0.41 ms** | 1.3 ms | 0.26 ms | – |
+| best fit, unbinned 10k events (part 2) | 0.43 s | 2.7 ms | **2.4 ms** | 0.81 ms | 2.3 ms |
+| best fit, 320 bins (part 2) | 0.41 s | **0.15 ms** | 1.9 ms | 0.14 ms | 2.4 ms |
+| 68% interval (part 2) | 0.50 s | 18 ms | **11 ms** | 11 ms | 8.3 ms |
+| 20-point scan (part 2) | 0.47 s | 20 ms | **7.8 ms** | 13 ms | 1.9 ms |
+| expected (Asimov) 20-point scan (part 2) | 0.41 s | 11 ms | **3.4 ms** | 4.5 ms | – |
+| goodness of fit, data (part 2) | 0.41 s | **0.17 ms** | 4.8 ms | 0.18 ms | 2.8 ms |
+| goodness of fit, 1000 toys (generate + fit) (part 2) | 2.12 s | 0.26 s | **51 ms** | 81 ms | 3.4 ms |
+
+¹ RooFit `fitTo`; † not of closure quality; ‡ wrong; – not measured
+
+## Backup: every task, parts 3–4 {.smaller}
+
+| task | native Combine / RooFit ¹ | CPU, float64 | GPU, float64 | CPU, float32 † | GPU, float32 † |
+|----------------------------|--------|--------|--------|--------|--------|
+| fits of the 5 signal-shape variations (part 3) ¹ | 165 ms | 21 ms | **8.1 ms** | 11 ms | – |
+| best fit, 14 nuisances (part 3) | 0.47 s | **4.6 ms** | 7.3 ms | 2.0 ms | 6.6 ms |
+| 20-point scan (part 3) | 1.09 s | 60 ms | **46 ms** | 29 ms | 6.1 ms |
+| 20-point scan, theory frozen (part 3) | 0.79 s | 50 ms | **45 ms** | 28 ms | – |
+| 20-point scan, stat-only (part 3) | 0.48 s | 27 ms | **14 ms** | 14 ms | 3.6 ms |
+| impacts of 16 parameters (part 3) | 25.1 s | 0.55 s | **0.24 s** | 167 ms ‡ | 21 ms ‡ |
+| sideband fits of the 3 functions (part 4) ¹ | 14 ms | **2.5 ms** | 15 ms | 1.4 ms | – |
+| fit to the data: exponential (part 4) | 0.48 s | **0.49 ms** | 6.9 ms | 0.26 ms | – |
+| fit to the data: polynomial (part 4) | 0.46 s | **0.62 ms** | 12 ms | 0.32 ms | – |
+| fit to the data: power law (part 4) | 0.46 s | **0.72 ms** | 37 ms | 0.47 ms | – |
+| generate 1000 toys (part 4) | 0.89 s | 47 ms | **1.1 ms** | 45 ms | 0.78 ms |
+| fit 1000 toys + 68% interval (part 4) | 10.6 s | 3.40 s | **0.63 s** | 3.77 s | 161 ms |
+
+¹ RooFit `fitTo`; † not of closure quality; ‡ wrong; – not measured
+
+## Backup: every task, parts 5–6 {.smaller}
+
+| task | native Combine / RooFit ¹ | CPU, float64 | GPU, float64 | CPU, float32 † | GPU, float32 † |
+|----------------------------|--------|--------|--------|--------|--------|
+| discrete-profiled best fit* (part 5) | 0.44 s | **4.4 ms** | 53 ms | 2.1 ms | 40 ms |
+| discrete-profiled 20-point scan (part 5) | 0.57 s | 103 ms | **102 ms** | 46 ms | 40 ms |
+| 20-point scans, each function fixed (3) (part 5) | 1.38 s | **86 ms** | 90 ms | 41 ms | – |
+| 1000 toys, discrete profiling (part 5) | 8.91 s | 3.07 s | **0.42 s** | 0.79 s | 59 ms |
+| fits of 20 signal samples (4 × 5 variations) (part 6) ¹ | 0.66 s | 99 ms | **22 ms** | 34 ms | – |
+| signal-shape fits (4) (part 6) ¹ | 135 ms | 23 ms | **8.4 ms** | 7.7 ms | – |
+| sideband fits (2 categories × 3 functions) (part 6) ¹ | 20 ms | **3.4 ms** | 30 ms | 2.1 ms | – |
+| best fit, 2 categories × 3 functions (part 6) | 0.48 s | **45 ms** | 0.31 s | 19 ms | 113 ms |
+| 1D scan r_ggH (part 6) | 1.09 s | 0.54 s | **0.33 s** | 0.25 s | 131 ms |
+| 1D scan r_VBF (part 6) | 1.34 s | 0.55 s | **0.33 s** | 0.24 s | 131 ms |
+| 2D scan, 29 × 29 points (part 6) | 23.4 s | 20.1 s | **4.20 s** | 5.65 s | 1.04 s |
+| covariance (`--robustHesse` / AD Hessian) (part 6) | 0.59 s | **0.28 ms** | 1.0 ms | 0.24 ms | 0.65 ms |
+| impacts of 21 parameters on 2 POIs (part 6) | 89.1 s | 4.47 s | **1.77 s** | 2.32 s ‡ | 0.66 s ‡ |
+
+¹ RooFit `fitTo`; † not of closure quality; ‡ wrong; – not measured

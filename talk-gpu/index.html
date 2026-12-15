@@ -1193,8 +1193,8 @@ Iason Krommydas
 <li><strong>CPU</strong>, re-measured for this talk on the machine of the GPU (AMD Ryzen 7 7800X3D, float64), against native Combine on the same CPU:
 <ul>
 <li>single fits take milliseconds, as in Combine</li>
-<li>batched work faster: impacts 25.1 s → 0.56 s (45×), goodness-of-fit toys 2.1 s → 0.26 s (8×), but 1000 toys only 10.6 s → 7.5 s (1.4×)</li>
-<li>weak spot: the 2D scan, 20.3 s vs Combine’s 23.4 s. A batch waits for its slowest fit, and on this CPU the batch is even slower than the same fits one by one (15.6 s)</li>
+<li>batched work faster: impacts 25.1 s → 0.55 s (46×), goodness-of-fit toys 2.1 s → 0.26 s (8×), but 1000 toys only 10.6 s → 3.4 s (3×)</li>
+<li>weak spot: the 2D scan, 20.1 s vs Combine’s 23.4 s. A batch waits for its slowest fit, and on this CPU the batch is even slower than the same fits one by one (15.0 s)</li>
 </ul></li>
 <li>The open question: <strong>a GPU should change this.</strong> Today: the first measurements</li>
 </ul>
@@ -1212,7 +1212,7 @@ Iason Krommydas
 <li>GPU: NVIDIA GeForce RTX 4080 SUPER, 16 GB (a consumer card: float64 runs at 1/64 of its float32 speed)</li>
 <li>CPU: AMD Ryzen 7 7800X3D, 8 cores</li>
 </ul></li>
-<li>Native Combine 11.1 runs on the same CPU</li>
+<li>Native Combine 11.1 and RooFit (the tutorial’s model-building fits) run on the same CPU</li>
 <li>The same code runs on CPU and GPU; in float64 the results are identical</li>
 </ul>
 </section>
@@ -1220,141 +1220,218 @@ Iason Krommydas
 <h2>Batched work: the GPU wins</h2>
 <table class="caption-top">
 <colgroup>
-<col style="width: 40%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
-<col style="width: 12%">
+<col style="width: 36%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
 </colgroup>
 <thead>
 <tr class="header">
 <th>task</th>
-<th>native Combine</th>
+<th>native Combine / RooFit ¹</th>
 <th>CPU, float64</th>
 <th>GPU, float64</th>
+<th>CPU, float32 †</th>
 <th>GPU, float32 †</th>
-<th>GPU vs CPU (float64)</th>
+<th>GPU vs CPU</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>goodness of fit, 1000 toys (part 2)</td>
-<td>2.1 s</td>
+<td>goodness of fit, 1000 toys (generate + fit) (part 2)</td>
+<td>2.12 s</td>
 <td>0.26 s</td>
-<td><strong>50 ms</strong></td>
+<td><strong>51 ms</strong></td>
+<td>81 ms</td>
 <td>3.4 ms</td>
-<td>5.2×</td>
+<td>5.1×</td>
+</tr>
+<tr class="even">
+<td>expected (Asimov) 20-point scan (part 2)</td>
+<td>0.41 s</td>
+<td>11 ms</td>
+<td><strong>3.4 ms</strong></td>
+<td>4.5 ms</td>
+<td>–</td>
+<td>3.1×</td>
+</tr>
+<tr class="odd">
+<td>20-point scan, theory frozen (part 3)</td>
+<td>0.79 s</td>
+<td>50 ms</td>
+<td><strong>45 ms</strong></td>
+<td>28 ms</td>
+<td>–</td>
+<td>1.1×</td>
 </tr>
 <tr class="even">
 <td>impacts of 16 parameters (part 3)</td>
 <td>25.1 s</td>
-<td>0.56 s</td>
+<td>0.55 s</td>
 <td><strong>0.24 s</strong></td>
+<td>167 ms ‡</td>
 <td>21 ms ‡</td>
-<td>2.4×</td>
+<td>2.3×</td>
 </tr>
 <tr class="odd">
-<td>1000 toys: fit + 68% interval (part 4)</td>
+<td>fit 1000 toys + 68% interval (part 4)</td>
 <td>10.6 s</td>
-<td>7.5 s</td>
+<td>3.40 s</td>
 <td><strong>0.63 s</strong></td>
+<td>3.77 s</td>
 <td>161 ms</td>
-<td>11.8×</td>
+<td>5.4×</td>
 </tr>
 <tr class="even">
-<td>1000 toys with discrete profiling (part 5)</td>
-<td>8.9 s</td>
-<td>3.8 s</td>
+<td>1000 toys, discrete profiling (part 5)</td>
+<td>8.91 s</td>
+<td>3.07 s</td>
 <td><strong>0.42 s</strong></td>
+<td>0.79 s</td>
 <td>59 ms</td>
-<td>9.1×</td>
+<td>7.3×</td>
 </tr>
 <tr class="odd">
-<td>1D scans r_ggH / r_VBF (part 6)</td>
-<td>1.1 s / 1.3 s</td>
-<td>0.54 s / 1.1 s</td>
-<td><strong>0.33 s / 0.33 s</strong></td>
-<td>131 ms / 131 ms</td>
-<td>1.7× / 3.4×</td>
+<td>20-point scans, each function fixed (3) (part 5)</td>
+<td>1.38 s</td>
+<td><strong>86 ms</strong></td>
+<td>90 ms</td>
+<td>41 ms</td>
+<td>–</td>
+<td>1.0×</td>
 </tr>
 <tr class="even">
+<td>fits of 20 signal samples (4 × 5 variations) (part 6) ¹</td>
+<td>0.66 s</td>
+<td>99 ms</td>
+<td><strong>22 ms</strong></td>
+<td>34 ms</td>
+<td>–</td>
+<td>4.5×</td>
+</tr>
+<tr class="odd">
+<td>1D scan r_ggH (part 6)</td>
+<td>1.09 s</td>
+<td>0.54 s</td>
+<td><strong>0.33 s</strong></td>
+<td>0.25 s</td>
+<td>131 ms</td>
+<td>1.7×</td>
+</tr>
+<tr class="even">
+<td>1D scan r_VBF (part 6)</td>
+<td>1.34 s</td>
+<td>0.55 s</td>
+<td><strong>0.33 s</strong></td>
+<td>0.24 s</td>
+<td>131 ms</td>
+<td>1.7×</td>
+</tr>
+<tr class="odd">
 <td>2D scan, 29 × 29 points (part 6)</td>
 <td>23.4 s</td>
-<td>20.3 s</td>
-<td><strong>4.2 s</strong></td>
-<td>1.0 s</td>
-<td>4.9×</td>
+<td>20.1 s</td>
+<td><strong>4.20 s</strong></td>
+<td>5.65 s</td>
+<td>1.04 s</td>
+<td>4.8×</td>
 </tr>
-<tr class="odd">
-<td>impacts of 21 parameters on 2 signal strengths (part 6)</td>
+<tr class="even">
+<td>impacts of 21 parameters on 2 POIs (part 6)</td>
 <td>89.1 s</td>
-<td>7.6 s</td>
-<td><strong>1.8 s</strong></td>
+<td>4.47 s</td>
+<td><strong>1.77 s</strong></td>
+<td>2.32 s ‡</td>
 <td>0.66 s ‡</td>
-<td>4.3×</td>
+<td>2.5×</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>float64 on a consumer GPU: 1.7–12× faster than the same machine’s CPU, 3–100× faster than native Combine</li>
+<li>float64 on a consumer GPU: 1–7× faster than the same machine’s CPU, 3–120× faster than native Combine</li>
 <li>2D scan as one batch instead of chunks of 128: 2.7 s in float64, 0.29 s in float32 (Combine: 23.4 s)</li>
 </ul>
-<p>† not of closure quality, ‡ wrong: see the float32 slide</p>
+<p>¹ RooFit <code>fitTo</code> (the tutorial’s model building); † not of closure quality, ‡ wrong: see the float32 slide; – not measured</p>
 </section>
 <section class="slide level2 smaller">
 <h2>Single fits: the CPU wins</h2>
-<table class="caption-top" style="width:100%;">
+<table class="caption-top">
 <colgroup>
-<col style="width: 45%">
-<col style="width: 13%">
-<col style="width: 13%">
-<col style="width: 13%">
-<col style="width: 13%">
+<col style="width: 41%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
 </colgroup>
 <thead>
 <tr class="header">
 <th>task</th>
-<th>native Combine</th>
+<th>native Combine / RooFit ¹</th>
 <th>CPU, float64</th>
 <th>GPU, float64</th>
-<th>GPU, float32</th>
+<th>CPU, float32 †</th>
+<th>GPU, float32 †</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>best fit, simple model (part 2)</td>
+<td>signal fit to simulation, SumW2 errors (part 1) ¹</td>
+<td>36 ms</td>
+<td>3.6 ms</td>
+<td><strong>1.9 ms</strong></td>
+<td>3.1 ms</td>
+<td>–</td>
+</tr>
+<tr class="even">
+<td>best fit, unbinned 10k events (part 2)</td>
 <td>0.43 s</td>
-<td><strong>2.3 ms</strong></td>
-<td>2.4 ms</td>
+<td>2.7 ms</td>
+<td><strong>2.4 ms</strong></td>
+<td>0.81 ms</td>
 <td>2.3 ms</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>best fit, 320 bins (part 2)</td>
 <td>0.41 s</td>
-<td><strong>0.16 ms</strong></td>
-<td>2.1 ms</td>
+<td><strong>0.15 ms</strong></td>
+<td>1.9 ms</td>
+<td>0.14 ms</td>
 <td>2.4 ms</td>
 </tr>
-<tr class="odd">
-<td>best fit with systematic uncertainties (part 3)</td>
+<tr class="even">
+<td>best fit, 14 nuisances (part 3)</td>
 <td>0.47 s</td>
-<td><strong>4.9 ms</strong></td>
+<td><strong>4.6 ms</strong></td>
 <td>7.3 ms</td>
+<td>2.0 ms</td>
 <td>6.6 ms</td>
 </tr>
+<tr class="odd">
+<td>fit to the data: exponential (part 4)</td>
+<td>0.48 s</td>
+<td><strong>0.49 ms</strong></td>
+<td>6.9 ms</td>
+<td>0.26 ms</td>
+<td>–</td>
+</tr>
 <tr class="even">
-<td>best fit with discrete profiling (part 5)</td>
+<td>discrete-profiled best fit* (part 5)</td>
 <td>0.44 s</td>
-<td><strong>6.2 ms</strong></td>
-<td>56 ms</td>
+<td><strong>4.4 ms</strong></td>
+<td>53 ms</td>
+<td>2.1 ms</td>
 <td>40 ms</td>
 </tr>
 <tr class="odd">
-<td>best fit, 2 categories (part 6)</td>
+<td>best fit, 2 categories × 3 functions (part 6)</td>
 <td>0.48 s</td>
 <td><strong>45 ms</strong></td>
-<td>0.28 s</td>
+<td>0.31 s</td>
+<td>19 ms</td>
 <td>113 ms</td>
 </tr>
 </tbody>
@@ -1478,7 +1555,7 @@ Iason Krommydas
 </ul>
 </section>
 <section class="slide level2 smaller">
-<h2>This PoC vs pyhs3 on the same machine: CPU and GPU</h2>
+<h2>This PoC vs pyhs3 on the same machine: parts 1–2</h2>
 <table class="caption-top" style="width:100%;">
 <colgroup>
 <col style="width: 33%">
@@ -1511,107 +1588,201 @@ Iason Krommydas
 <td>–</td>
 </tr>
 <tr class="even">
-<td>best fit, simple model (part 2)</td>
-<td>13 ms</td>
-<td>11 ms</td>
-<td><strong>2.3 ms</strong></td>
-<td>8.1 ms</td>
-<td>2.4 ms</td>
-<td>2.4 ms</td>
+<td>signal fit to simulation (part 1)</td>
+<td>14 ms</td>
+<td>9.1 ms</td>
+<td>3.6 ms</td>
+<td>7.3 ms</td>
+<td><strong>1.6 ms</strong></td>
+<td>1.9 ms</td>
 </tr>
 <tr class="odd">
-<td>20-point scan (part 2)</td>
-<td>111 ms</td>
-<td>46 ms</td>
-<td>20 ms</td>
-<td>72 ms</td>
-<td><strong>7.1 ms</strong></td>
-<td>8.2 ms</td>
+<td>best fit, unbinned (part 2)</td>
+<td>13 ms</td>
+<td>11 ms</td>
+<td>2.7 ms</td>
+<td>9.1 ms</td>
+<td><strong>2.4 ms</strong></td>
+<td>2.4 ms</td>
 </tr>
 <tr class="even">
+<td>20-point scan (part 2)</td>
+<td>111 ms</td>
+<td>48 ms</td>
+<td>20 ms</td>
+<td>77 ms</td>
+<td><strong>7.1 ms</strong></td>
+<td>7.8 ms</td>
+</tr>
+<tr class="odd">
 <td>68% interval (part 2)</td>
 <td>17 ms</td>
 <td>–</td>
-<td>19 ms</td>
+<td>18 ms</td>
 <td>11 ms</td>
 <td>–</td>
 <td><strong>11 ms</strong></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>best fit, 320 bins (part 2)</td>
-<td>1.6 ms</td>
+<td>1.4 ms</td>
 <td><strong>0.14 ms</strong></td>
-<td>0.16 ms</td>
-<td>9.5 ms</td>
-<td>4.8 ms</td>
-<td>2.1 ms</td>
+<td>0.15 ms</td>
+<td>9.7 ms</td>
+<td>2.7 ms</td>
+<td>1.9 ms</td>
+</tr>
+<tr class="odd">
+<td>expected (Asimov) scan (part 2)</td>
+<td>46 ms</td>
+<td>50 ms</td>
+<td>11 ms</td>
+<td>75 ms</td>
+<td>3.8 ms</td>
+<td><strong>3.4 ms</strong></td>
 </tr>
 <tr class="even">
 <td>goodness of fit, data (part 2)</td>
-<td>1.6 ms</td>
-<td><strong>0.19 ms</strong></td>
-<td>0.19 ms</td>
-<td>9.5 ms</td>
-<td>4.9 ms</td>
-<td>2.8 ms</td>
-</tr>
-<tr class="odd">
-<td>best fit, 14 nuisances (part 3)</td>
-<td>120 ms</td>
-<td>25 ms</td>
-<td><strong>4.9 ms</strong></td>
-<td>77 ms</td>
-<td>10 ms</td>
-<td>7.3 ms</td>
-</tr>
-<tr class="even">
-<td>20-point scan, 14 nuisances (part 3)</td>
-<td>3.3 s</td>
-<td>166 ms</td>
-<td>59 ms</td>
-<td>1.8 s</td>
-<td><strong>40 ms</strong></td>
-<td>46 ms</td>
-</tr>
-<tr class="odd">
-<td>stat-only scan (part 3)</td>
-<td>143 ms</td>
-<td>79 ms</td>
-<td>27 ms</td>
-<td>96 ms</td>
-<td><strong>12 ms</strong></td>
-<td>21 ms</td>
-</tr>
-<tr class="even">
-<td>impacts, 16 parameters (part 3)</td>
-<td>8.5 s</td>
-<td>–</td>
-<td>558 ms</td>
-<td>17.7 s</td>
-<td>–</td>
-<td><strong>236 ms</strong></td>
-</tr>
-<tr class="odd">
-<td>compile, part-2 / part-3 model (best fit)</td>
-<td>0.28 / 0.49 s</td>
-<td>0.24 / 2.3 s</td>
-<td>0.26 / 0.56 s</td>
-<td>0.42 / 0.71 s</td>
-<td>0.37 / 2.6 s</td>
-<td>0.32 / 0.68 s</td>
+<td>1.5 ms</td>
+<td>0.20 ms</td>
+<td><strong>0.17 ms</strong></td>
+<td>9.9 ms</td>
+<td>2.9 ms</td>
+<td>4.8 ms</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>pyhs3 has no minimiser: its JAX backend runs under iminuit (MIGRAD, default strategy 1; MINOS), one NLL call at a time; jaxify runs the whole fit on the device (optimistix BFGS, scans as one <code>vmap</code>)</li>
-<li>Inputs: Combine’s workspaces exported to HS3, same results as Combine. Not in pyhs3: toys, part 4’s polynomial, parts 5–6</li>
+<li>pyhs3 has no minimiser: its JAX backend runs under iminuit (MIGRAD, default strategy 1; MINOS), one NLL call at a time; jaxify runs the whole fit on the device (optimistix BFGS, many fits as one <code>vmap</code>)</li>
+<li>Inputs: Combine’s workspaces exported to HS3; the simulation fits as HS3 files written from the notebook’s events. Not possible in pyhs3: toys, sideband fits (no sub-range normalisation), part 4’s polynomial, discrete profiling</li>
+</ul>
+</section>
+<section class="slide level2 smaller">
+<h2>This PoC vs pyhs3 on the same machine: parts 3–6</h2>
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>task</th>
+<th>pyhs3 + iminuit, CPU</th>
+<th>pyhs3 jaxify + <code>vmap</code>, CPU</th>
+<th>this PoC, CPU</th>
+<th>pyhs3 + iminuit, GPU</th>
+<th>pyhs3 jaxify + <code>vmap</code>, GPU</th>
+<th>this PoC, GPU</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>fits of 5 signal variations (part 3)</td>
+<td>59 ms</td>
+<td>55 ms</td>
+<td>21 ms</td>
+<td>29 ms</td>
+<td>9.5 ms</td>
+<td><strong>8.1 ms</strong></td>
+</tr>
+<tr class="even">
+<td>best fit, 14 nuisances (part 3)</td>
+<td>123 ms</td>
+<td>24 ms</td>
+<td><strong>4.6 ms</strong></td>
+<td>79 ms</td>
+<td>7.1 ms</td>
+<td>7.3 ms</td>
+</tr>
+<tr class="odd">
+<td>20-point scan (part 3)</td>
+<td>3.16 s</td>
+<td>178 ms</td>
+<td>60 ms</td>
+<td>1.82 s</td>
+<td><strong>37 ms</strong></td>
+<td>46 ms</td>
+</tr>
+<tr class="even">
+<td>scan, theory frozen (part 3)</td>
+<td>1.51 s</td>
+<td>208 ms</td>
+<td>50 ms</td>
+<td>1.08 s</td>
+<td><strong>36 ms</strong></td>
+<td>45 ms</td>
+</tr>
+<tr class="odd">
+<td>scan, stat-only (part 3)</td>
+<td>136 ms</td>
+<td>85 ms</td>
+<td>27 ms</td>
+<td>98 ms</td>
+<td>19 ms</td>
+<td><strong>14 ms</strong></td>
+</tr>
+<tr class="even">
+<td>impacts, 16 parameters (part 3)</td>
+<td>9.04 s</td>
+<td>–</td>
+<td>549 ms</td>
+<td>19.6 s</td>
+<td>–</td>
+<td><strong>240 ms</strong></td>
+</tr>
+<tr class="odd">
+<td>fit to the data, exponential (part 4)</td>
+<td>12 ms</td>
+<td><strong>0.36 ms</strong></td>
+<td>0.49 ms</td>
+<td>64 ms</td>
+<td>5.0 ms</td>
+<td>6.9 ms</td>
+</tr>
+<tr class="even">
+<td>fit to the data, power law (part 4)</td>
+<td>17 ms</td>
+<td>0.76 ms</td>
+<td><strong>0.72 ms</strong></td>
+<td>74 ms</td>
+<td>6.6 ms</td>
+<td>37 ms</td>
+</tr>
+<tr class="odd">
+<td>fits of 20 signal samples (part 6)</td>
+<td>296 ms</td>
+<td>225 ms</td>
+<td>99 ms</td>
+<td>129 ms</td>
+<td>38 ms</td>
+<td><strong>22 ms</strong></td>
+</tr>
+<tr class="even">
+<td>signal-shape fits, 4 (part 6)</td>
+<td>47 ms</td>
+<td>50 ms</td>
+<td>23 ms</td>
+<td>23 ms</td>
+<td>8.9 ms</td>
+<td><strong>8.4 ms</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>pyhs3 has no minimiser: its JAX backend runs under iminuit (MIGRAD, default strategy 1; MINOS), one NLL call at a time; jaxify runs the whole fit on the device (optimistix BFGS, many fits as one <code>vmap</code>)</li>
+<li>Inputs: Combine’s workspaces exported to HS3; the simulation fits as HS3 files written from the notebook’s events. Not possible in pyhs3: toys, sideband fits (no sub-range normalisation), part 4’s polynomial, discrete profiling</li>
 </ul>
 </section>
 <section class="slide level2">
 <h2>Takeaways</h2>
 <ul>
 <li>In float64 the code runs on a GPU with no change (only the CUDA environment) and gives the same results</li>
-<li>On a consumer GPU in float64, batched work runs 1.7–12× faster than on the same machine’s CPU and 3–100× faster than native Combine</li>
+<li>On a consumer GPU in float64, batched work runs 1–7× faster than on the same machine’s CPU and 3–120× faster than native Combine</li>
 <li>float32 is another 2.5–15× faster, but needs a numerically careful NLL first</li>
 <li>Single fits belong on the CPU; batches belong on the GPU, unsplit</li>
 </ul>
@@ -1627,85 +1798,354 @@ Iason Krommydas
 </ol>
 </section>
 <section class="slide level2 smaller">
-<h2>Backup: every task, CPU vs GPU</h2>
+<h2>Backup: every task, parts 1–2</h2>
 <table class="caption-top">
 <colgroup>
-<col style="width: 34%">
-<col style="width: 21%">
-<col style="width: 21%">
-<col style="width: 21%">
+<col style="width: 41%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
 </colgroup>
 <thead>
 <tr class="header">
 <th>task</th>
+<th>native Combine / RooFit ¹</th>
 <th>CPU, float64</th>
 <th>GPU, float64</th>
+<th>CPU, float32 †</th>
 <th>GPU, float32 †</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>best fit, simple model / 320 bins (part 2)</td>
-<td><strong>2.3 ms</strong> / <strong>0.16 ms</strong></td>
-<td>2.4 ms / 2.1 ms</td>
-<td>2.3 ms / 2.4 ms</td>
+<td>signal fit to simulation, SumW2 errors (part 1) ¹</td>
+<td>36 ms</td>
+<td>3.6 ms</td>
+<td><strong>1.9 ms</strong></td>
+<td>3.1 ms</td>
+<td>–</td>
 </tr>
 <tr class="even">
-<td>68% interval / 20-point scan (part 2)</td>
-<td>19 ms / 20 ms</td>
-<td><strong>11 ms</strong> / <strong>8.2 ms</strong></td>
-<td>8.3 ms / 1.9 ms</td>
+<td>background fit to the sidebands (part 1) ¹</td>
+<td>1.7 ms</td>
+<td><strong>0.41 ms</strong></td>
+<td>1.3 ms</td>
+<td>0.26 ms</td>
+<td>–</td>
 </tr>
 <tr class="odd">
-<td>goodness of fit: data / 1000 toys (part 2)</td>
-<td><strong>0.19 ms</strong> / 0.26 s</td>
-<td>2.8 ms / <strong>50 ms</strong></td>
-<td>2.8 ms / 3.4 ms</td>
+<td>best fit, unbinned 10k events (part 2)</td>
+<td>0.43 s</td>
+<td>2.7 ms</td>
+<td><strong>2.4 ms</strong></td>
+<td>0.81 ms</td>
+<td>2.3 ms</td>
 </tr>
 <tr class="even">
-<td>best fit / 20-point scan / stat-only scan (part 3)</td>
-<td><strong>4.9 ms</strong> / 59 ms / 27 ms</td>
-<td>7.3 ms / <strong>46 ms</strong> / <strong>21 ms</strong></td>
-<td>6.6 ms / 6.1 ms / 3.6 ms</td>
+<td>best fit, 320 bins (part 2)</td>
+<td>0.41 s</td>
+<td><strong>0.15 ms</strong></td>
+<td>1.9 ms</td>
+<td>0.14 ms</td>
+<td>2.4 ms</td>
 </tr>
 <tr class="odd">
-<td>impacts, 16 parameters (part 3)</td>
-<td>0.56 s</td>
+<td>68% interval (part 2)</td>
+<td>0.50 s</td>
+<td>18 ms</td>
+<td><strong>11 ms</strong></td>
+<td>11 ms</td>
+<td>8.3 ms</td>
+</tr>
+<tr class="even">
+<td>20-point scan (part 2)</td>
+<td>0.47 s</td>
+<td>20 ms</td>
+<td><strong>7.8 ms</strong></td>
+<td>13 ms</td>
+<td>1.9 ms</td>
+</tr>
+<tr class="odd">
+<td>expected (Asimov) 20-point scan (part 2)</td>
+<td>0.41 s</td>
+<td>11 ms</td>
+<td><strong>3.4 ms</strong></td>
+<td>4.5 ms</td>
+<td>–</td>
+</tr>
+<tr class="even">
+<td>goodness of fit, data (part 2)</td>
+<td>0.41 s</td>
+<td><strong>0.17 ms</strong></td>
+<td>4.8 ms</td>
+<td>0.18 ms</td>
+<td>2.8 ms</td>
+</tr>
+<tr class="odd">
+<td>goodness of fit, 1000 toys (generate + fit) (part 2)</td>
+<td>2.12 s</td>
+<td>0.26 s</td>
+<td><strong>51 ms</strong></td>
+<td>81 ms</td>
+<td>3.4 ms</td>
+</tr>
+</tbody>
+</table>
+<p>¹ RooFit <code>fitTo</code>; † not of closure quality; ‡ wrong; – not measured</p>
+</section>
+<section class="slide level2 smaller">
+<h2>Backup: every task, parts 3–4</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 41%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>task</th>
+<th>native Combine / RooFit ¹</th>
+<th>CPU, float64</th>
+<th>GPU, float64</th>
+<th>CPU, float32 †</th>
+<th>GPU, float32 †</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>fits of the 5 signal-shape variations (part 3) ¹</td>
+<td>165 ms</td>
+<td>21 ms</td>
+<td><strong>8.1 ms</strong></td>
+<td>11 ms</td>
+<td>–</td>
+</tr>
+<tr class="even">
+<td>best fit, 14 nuisances (part 3)</td>
+<td>0.47 s</td>
+<td><strong>4.6 ms</strong></td>
+<td>7.3 ms</td>
+<td>2.0 ms</td>
+<td>6.6 ms</td>
+</tr>
+<tr class="odd">
+<td>20-point scan (part 3)</td>
+<td>1.09 s</td>
+<td>60 ms</td>
+<td><strong>46 ms</strong></td>
+<td>29 ms</td>
+<td>6.1 ms</td>
+</tr>
+<tr class="even">
+<td>20-point scan, theory frozen (part 3)</td>
+<td>0.79 s</td>
+<td>50 ms</td>
+<td><strong>45 ms</strong></td>
+<td>28 ms</td>
+<td>–</td>
+</tr>
+<tr class="odd">
+<td>20-point scan, stat-only (part 3)</td>
+<td>0.48 s</td>
+<td>27 ms</td>
+<td><strong>14 ms</strong></td>
+<td>14 ms</td>
+<td>3.6 ms</td>
+</tr>
+<tr class="even">
+<td>impacts of 16 parameters (part 3)</td>
+<td>25.1 s</td>
+<td>0.55 s</td>
 <td><strong>0.24 s</strong></td>
+<td>167 ms ‡</td>
 <td>21 ms ‡</td>
 </tr>
+<tr class="odd">
+<td>sideband fits of the 3 functions (part 4) ¹</td>
+<td>14 ms</td>
+<td><strong>2.5 ms</strong></td>
+<td>15 ms</td>
+<td>1.4 ms</td>
+<td>–</td>
+</tr>
 <tr class="even">
-<td>generate / fit 1000 toys (part 4)</td>
-<td>80 ms / 7.5 s</td>
-<td><strong>1.1 ms</strong> / <strong>0.63 s</strong></td>
-<td>0.78 ms / 161 ms</td>
+<td>fit to the data: exponential (part 4)</td>
+<td>0.48 s</td>
+<td><strong>0.49 ms</strong></td>
+<td>6.9 ms</td>
+<td>0.26 ms</td>
+<td>–</td>
 </tr>
 <tr class="odd">
-<td>discrete profiling: best fit / scan / 1000 toys (part 5)</td>
-<td><strong>6.2 ms</strong> / 138 ms / 3.8 s</td>
-<td>56 ms / <strong>103 ms</strong> / <strong>0.42 s</strong></td>
-<td>40 ms / 40 ms / 59 ms</td>
+<td>fit to the data: polynomial (part 4)</td>
+<td>0.46 s</td>
+<td><strong>0.62 ms</strong></td>
+<td>12 ms</td>
+<td>0.32 ms</td>
+<td>–</td>
 </tr>
 <tr class="even">
-<td>best fit / covariance (part 6)</td>
-<td><strong>45 ms</strong> / 2.0 ms</td>
-<td>0.28 s / <strong>1.0 ms</strong></td>
-<td>113 ms / 0.65 ms</td>
+<td>fit to the data: power law (part 4)</td>
+<td>0.46 s</td>
+<td><strong>0.72 ms</strong></td>
+<td>37 ms</td>
+<td>0.47 ms</td>
+<td>–</td>
 </tr>
 <tr class="odd">
-<td>1D scans r_ggH / r_VBF / 2D scan (part 6)</td>
-<td>0.54 s / 1.1 s / 20.3 s</td>
-<td><strong>0.33 s</strong> / <strong>0.33 s</strong> / <strong>4.2 s</strong></td>
-<td>131 ms / 131 ms / 1.0 s</td>
+<td>generate 1000 toys (part 4)</td>
+<td>0.89 s</td>
+<td>47 ms</td>
+<td><strong>1.1 ms</strong></td>
+<td>45 ms</td>
+<td>0.78 ms</td>
 </tr>
 <tr class="even">
-<td>impacts, 21 parameters on 2 signal strengths (part 6)</td>
-<td>7.6 s</td>
-<td><strong>1.8 s</strong></td>
+<td>fit 1000 toys + 68% interval (part 4)</td>
+<td>10.6 s</td>
+<td>3.40 s</td>
+<td><strong>0.63 s</strong></td>
+<td>3.77 s</td>
+<td>161 ms</td>
+</tr>
+</tbody>
+</table>
+<p>¹ RooFit <code>fitTo</code>; † not of closure quality; ‡ wrong; – not measured</p>
+</section>
+<section class="slide level2 smaller">
+<h2>Backup: every task, parts 5–6</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 41%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>task</th>
+<th>native Combine / RooFit ¹</th>
+<th>CPU, float64</th>
+<th>GPU, float64</th>
+<th>CPU, float32 †</th>
+<th>GPU, float32 †</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>discrete-profiled best fit* (part 5)</td>
+<td>0.44 s</td>
+<td><strong>4.4 ms</strong></td>
+<td>53 ms</td>
+<td>2.1 ms</td>
+<td>40 ms</td>
+</tr>
+<tr class="even">
+<td>discrete-profiled 20-point scan (part 5)</td>
+<td>0.57 s</td>
+<td>103 ms</td>
+<td><strong>102 ms</strong></td>
+<td>46 ms</td>
+<td>40 ms</td>
+</tr>
+<tr class="odd">
+<td>20-point scans, each function fixed (3) (part 5)</td>
+<td>1.38 s</td>
+<td><strong>86 ms</strong></td>
+<td>90 ms</td>
+<td>41 ms</td>
+<td>–</td>
+</tr>
+<tr class="even">
+<td>1000 toys, discrete profiling (part 5)</td>
+<td>8.91 s</td>
+<td>3.07 s</td>
+<td><strong>0.42 s</strong></td>
+<td>0.79 s</td>
+<td>59 ms</td>
+</tr>
+<tr class="odd">
+<td>fits of 20 signal samples (4 × 5 variations) (part 6) ¹</td>
+<td>0.66 s</td>
+<td>99 ms</td>
+<td><strong>22 ms</strong></td>
+<td>34 ms</td>
+<td>–</td>
+</tr>
+<tr class="even">
+<td>signal-shape fits (4) (part 6) ¹</td>
+<td>135 ms</td>
+<td>23 ms</td>
+<td><strong>8.4 ms</strong></td>
+<td>7.7 ms</td>
+<td>–</td>
+</tr>
+<tr class="odd">
+<td>sideband fits (2 categories × 3 functions) (part 6) ¹</td>
+<td>20 ms</td>
+<td><strong>3.4 ms</strong></td>
+<td>30 ms</td>
+<td>2.1 ms</td>
+<td>–</td>
+</tr>
+<tr class="even">
+<td>best fit, 2 categories × 3 functions (part 6)</td>
+<td>0.48 s</td>
+<td><strong>45 ms</strong></td>
+<td>0.31 s</td>
+<td>19 ms</td>
+<td>113 ms</td>
+</tr>
+<tr class="odd">
+<td>1D scan r_ggH (part 6)</td>
+<td>1.09 s</td>
+<td>0.54 s</td>
+<td><strong>0.33 s</strong></td>
+<td>0.25 s</td>
+<td>131 ms</td>
+</tr>
+<tr class="even">
+<td>1D scan r_VBF (part 6)</td>
+<td>1.34 s</td>
+<td>0.55 s</td>
+<td><strong>0.33 s</strong></td>
+<td>0.24 s</td>
+<td>131 ms</td>
+</tr>
+<tr class="odd">
+<td>2D scan, 29 × 29 points (part 6)</td>
+<td>23.4 s</td>
+<td>20.1 s</td>
+<td><strong>4.20 s</strong></td>
+<td>5.65 s</td>
+<td>1.04 s</td>
+</tr>
+<tr class="even">
+<td>covariance (<code>--robustHesse</code> / AD Hessian) (part 6)</td>
+<td>0.59 s</td>
+<td><strong>0.28 ms</strong></td>
+<td>1.0 ms</td>
+<td>0.24 ms</td>
+<td>0.65 ms</td>
+</tr>
+<tr class="odd">
+<td>impacts of 21 parameters on 2 POIs (part 6)</td>
+<td>89.1 s</td>
+<td>4.47 s</td>
+<td><strong>1.77 s</strong></td>
+<td>2.32 s ‡</td>
 <td>0.66 s ‡</td>
 </tr>
 </tbody>
 </table>
+<p>¹ RooFit <code>fitTo</code>; † not of closure quality; ‡ wrong; – not measured</p>
 
 </section></section>
     </div>

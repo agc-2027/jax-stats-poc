@@ -94,6 +94,11 @@ def steps(ntoys: int) -> dict[str, list[tuple[str, str]]]:
         ],
         "part4": [
             *[(f"t2w_part4_{f}", f"text2workspace.py datacard_part4_{f}.txt -m 125") for f in ("exp", "poly", "pow")],
+            # the fit of each background function to the data
+            *[
+                (f"bestfit_part4_{f}", f"combine -M MultiDimFit datacard_part4_{f}.root {MH} -n .bestfit.part4_{f}")
+                for f in ("exp", "poly", "pow")
+            ],
             (
                 "generate_exp",
                 f"combine -M GenerateOnly datacard_part4_exp.root {MH} -t {ntoys} -n .generate_exp --expectSignal 1 --saveToys",

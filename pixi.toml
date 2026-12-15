@@ -106,3 +106,4 @@ combine = { features = ["combine"], no-default-feature = false, solve-group = "c
 cuda = { features = ["cuda"], solve-group = "cuda" }
 hs3 = { features = ["hs3"], solve-group = "hs3" }
 hs3-cuda = { features = ["hs3", "cuda"], solve-group = "hs3-cuda" }  # pyhs3 on an NVIDIA GPU (linux-64)
+combine-cuda = { features = ["combine", "cuda"], solve-group = "combine-cuda" }  # combine-jax on an NVIDIA GPU (linux-64)

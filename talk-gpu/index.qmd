@@ -124,6 +124,26 @@ Batch split into k chunks run one after the other; seconds, float64 / float32:
 - The notebook's chunks of 128 scan points were a CPU choice; on the GPU they cost 1.5×
 - Sharding over several GPUs needs a multi-GPU node; the code is ready and tested on CPU devices
 
+## pyhs3 on the same machine: CPU and GPU {.smaller}
+
+| task | pyhs3 JAX + iminuit, CPU | jaxify + optimistix + `vmap`, CPU | pyhs3 JAX + iminuit, GPU | jaxify + optimistix + `vmap`, GPU |
+|----------------------------|-------------|-------------|-------------|-------------|
+| NLL + gradient, one call (part 2) | 0.26 ms | – | **0.16 ms** | – |
+| best fit, simple model (part 2) | 5.0 ms | 11 ms | 3.3 ms | **2.4 ms** |
+| 20-point scan (part 2) | 37 ms | 46 ms | 23 ms | **7.2 ms** |
+| 68% interval (part 2) | 11 ms | – | **6.9 ms** | – |
+| best fit, 320 bins (part 2) | 0.71 ms | **0.15 ms** | 3.5 ms | 2.7 ms |
+| goodness of fit, data (part 2) | 0.72 ms | **0.20 ms** | 3.5 ms | 2.9 ms |
+| best fit, 14 nuisances (part 3) | 25 ms | 25 ms | 17 ms | **7.2 ms** |
+| 20-point scan, 14 nuisances (part 3) | 848 ms | 167 ms | 595 ms | **36 ms** |
+| stat-only scan (part 3) | 47 ms | 79 ms | 33 ms | **19 ms** |
+| impacts, 16 parameters (part 3) | 2.8 s | – | **1.8 s** | – |
+| compile, part-2 / part-3 model | 0.40 / 0.52 s | 0.29 / 2.2 s | 0.53 / 0.72 s | 0.37 / 2.5 s |
+
+- pyhs3 has no minimiser: its JAX backend runs under iminuit (MIGRAD, strategy 0; MINOS), one NLL call at a time;
+  jaxify runs the whole fit on the device (optimistix BFGS, scans as one `vmap`)
+- Inputs: Combine's workspaces exported to HS3, same results as Combine. Not in pyhs3: toys, part 4's polynomial, parts 5–6
+
 ## Takeaways
 
 - In float64 the code runs on a GPU with no change (only the CUDA environment) and gives the same results

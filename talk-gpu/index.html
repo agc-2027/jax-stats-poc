@@ -1474,6 +1474,110 @@ Iason Krommydas
 <li>Sharding over several GPUs needs a multi-GPU node; the code is ready and tested on CPU devices</li>
 </ul>
 </section>
+<section class="slide level2 smaller">
+<h2>pyhs3 on the same machine: CPU and GPU</h2>
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 35%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>task</th>
+<th>pyhs3 JAX + iminuit, CPU</th>
+<th>jaxify + optimistix + <code>vmap</code>, CPU</th>
+<th>pyhs3 JAX + iminuit, GPU</th>
+<th>jaxify + optimistix + <code>vmap</code>, GPU</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NLL + gradient, one call (part 2)</td>
+<td>0.26 ms</td>
+<td>–</td>
+<td><strong>0.16 ms</strong></td>
+<td>–</td>
+</tr>
+<tr class="even">
+<td>best fit, simple model (part 2)</td>
+<td>5.0 ms</td>
+<td>11 ms</td>
+<td>3.3 ms</td>
+<td><strong>2.4 ms</strong></td>
+</tr>
+<tr class="odd">
+<td>20-point scan (part 2)</td>
+<td>37 ms</td>
+<td>46 ms</td>
+<td>23 ms</td>
+<td><strong>7.2 ms</strong></td>
+</tr>
+<tr class="even">
+<td>68% interval (part 2)</td>
+<td>11 ms</td>
+<td>–</td>
+<td><strong>6.9 ms</strong></td>
+<td>–</td>
+</tr>
+<tr class="odd">
+<td>best fit, 320 bins (part 2)</td>
+<td>0.71 ms</td>
+<td><strong>0.15 ms</strong></td>
+<td>3.5 ms</td>
+<td>2.7 ms</td>
+</tr>
+<tr class="even">
+<td>goodness of fit, data (part 2)</td>
+<td>0.72 ms</td>
+<td><strong>0.20 ms</strong></td>
+<td>3.5 ms</td>
+<td>2.9 ms</td>
+</tr>
+<tr class="odd">
+<td>best fit, 14 nuisances (part 3)</td>
+<td>25 ms</td>
+<td>25 ms</td>
+<td>17 ms</td>
+<td><strong>7.2 ms</strong></td>
+</tr>
+<tr class="even">
+<td>20-point scan, 14 nuisances (part 3)</td>
+<td>848 ms</td>
+<td>167 ms</td>
+<td>595 ms</td>
+<td><strong>36 ms</strong></td>
+</tr>
+<tr class="odd">
+<td>stat-only scan (part 3)</td>
+<td>47 ms</td>
+<td>79 ms</td>
+<td>33 ms</td>
+<td><strong>19 ms</strong></td>
+</tr>
+<tr class="even">
+<td>impacts, 16 parameters (part 3)</td>
+<td>2.8 s</td>
+<td>–</td>
+<td><strong>1.8 s</strong></td>
+<td>–</td>
+</tr>
+<tr class="odd">
+<td>compile, part-2 / part-3 model</td>
+<td>0.40 / 0.52 s</td>
+<td>0.29 / 2.2 s</td>
+<td>0.53 / 0.72 s</td>
+<td>0.37 / 2.5 s</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>pyhs3 has no minimiser: its JAX backend runs under iminuit (MIGRAD, strategy 0; MINOS), one NLL call at a time; jaxify runs the whole fit on the device (optimistix BFGS, scans as one <code>vmap</code>)</li>
+<li>Inputs: Combine’s workspaces exported to HS3, same results as Combine. Not in pyhs3: toys, part 4’s polynomial, parts 5–6</li>
+</ul>
+</section>
 <section class="slide level2">
 <h2>Takeaways</h2>
 <ul>

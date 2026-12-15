@@ -1392,13 +1392,13 @@ Iason Krommydas
 <td>scan of r (part 3): max difference from Combine in −2ΔlnL</td>
 <td>0.001</td>
 <td>0.05</td>
-<td>–</td>
+<td>0 (reference)</td>
 </tr>
 <tr class="odd">
 <td>stat-only scan (part 3): same</td>
 <td>0.031</td>
 <td>0.19</td>
-<td>–</td>
+<td>0 (reference)</td>
 </tr>
 <tr class="even">
 <td>impact of the jet energy scale on r (part 3)</td>
@@ -1603,7 +1603,8 @@ Iason Krommydas
 </tbody>
 </table>
 <ul>
-<li>pyhs3 has no minimiser: its JAX backend runs under iminuit (MIGRAD, default strategy 1; MINOS), one NLL call at a time; jaxify runs the whole fit on the device (optimistix BFGS, scans as one <code>vmap</code>)</li>
+<li>pyhs3 has no minimiser: its JAX backend runs under iminuit (MIGRAD, strategy 1; MINOS), one NLL call at a time; jaxify runs the whole fit on the device (BFGS, <code>vmap</code>)</li>
+<li>– not measured: single NLL calls matter only under iminuit; no interval or impact code for jaxify (pyhs3 has none)</li>
 <li>Inputs: Combine’s workspaces exported to HS3, same results as Combine. Not in pyhs3: toys, part 4’s polynomial, parts 5–6</li>
 </ul>
 </section>

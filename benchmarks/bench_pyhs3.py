@@ -14,14 +14,20 @@ with jaxify + optimistix + vmap. Not possible in pyhs3: toys of these models (py
 only for HistFactory channels; the weights of the binned data are baked in), part 4's polynomial (no Chebychev) and
 parts 5-6 (no RooMultiPdf, and Combine's RooMultiPdf has no HS3 export).
 
+iminuit runs with strategy 0, as pyhs3's documentation recommends with an analytic gradient (strategy 1 adds
+numerical second derivatives, i.e. many extra NLL evaluations).
+
     pixi run -e hs3 python benchmarks/bench_pyhs3.py          # everything
     pixi run -e hs3 python benchmarks/bench_pyhs3.py parts    # only Combine's workspaces (merged into the json)
+    PYHS3_BACKENDS=jax MACHINE=ryzen pixi run -e hs3 bench-pyhs3       # JAX routes only, CPU (-> pyhs3_timings_cpu_ryzen.json)
+    PYHS3_BACKENDS=jax MACHINE=ryzen pixi run -e hs3-cuda bench-pyhs3  # the same on the GPU (-> pyhs3_timings_gpu_ryzen.json)
 """
 
 from __future__ import annotations
 
 import json
 import math
+import os
 import statistics
 import sys
 import time
@@ -40,6 +46,8 @@ BACKENDS = {
     "numba": {"backend": "c", "mode": "NUMBA"},
     "jax": {"backend": "jax"},
 }
+if os.environ.get("PYHS3_BACKENDS"):  # e.g. "jax": only those compiled backends (jaxify + optimistix always runs)
+    BACKENDS = {k: v for k, v in BACKENDS.items() if k in os.environ["PYHS3_BACKENDS"].split(",")}
 
 
 def timeit(fn, repeat=20):
@@ -56,6 +64,7 @@ def migrad(nll, x0, fixed=None):
 
     m = Minuit(nll.value, x0, grad=nll.grad, name=nll.parameter_names)
     m.errordef = Minuit.LIKELIHOOD
+    m.strategy = 0  # pyhs3's recommendation with an analytic gradient
     for name, (lo, hi) in zip(nll.parameter_names, nll.bounds, strict=True):
         m.limits[name] = (lo, hi)
     for name, value in (fixed or {}).items():
@@ -341,9 +350,12 @@ def bench_parts():
 
 
 def main() -> None:
+    import jax
     import pyhs3
 
-    path = HERE / "results" / "pyhs3_timings.json"
+    machine = os.environ.get("MACHINE")
+    name = f"pyhs3_timings_{jax.default_backend()}_{machine}.json" if machine else "pyhs3_timings.json"
+    path = HERE / "results" / name
     if sys.argv[1:] == ["parts"]:  # only Combine's workspaces; keep the part-2 results
         out = json.loads(path.read_text())
         out["combine_exports"] = bench_parts()
@@ -356,13 +368,8 @@ def main() -> None:
         if f["type"] == "generic":
             f["type"] = "generic_function"
     ws = pyhs3.Workspace(**spec)
-    out = {"pyhs3": pyhs3.__version__}
-    for label, options in {
-        "c (CVM)": {"backend": "c"},
-        "c (fused)": {"backend": "c", "fuse": True},
-        "numba": {"backend": "c", "mode": "NUMBA"},
-        "jax": {"backend": "jax"},
-    }.items():
+    out = {"pyhs3": pyhs3.__version__, "_devices": [str(d) for d in jax.devices()], "iminuit_strategy": 0}
+    for label, options in BACKENDS.items():
         try:
             out[label] = bench_backend(ws, label, **options)
         except Exception as e:

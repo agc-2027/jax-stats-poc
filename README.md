@@ -49,6 +49,7 @@ pixi run execute                                   # applies the patches, fetche
 | `combine` | conda-forge `cms-combine` 11.1 (ROOT 6.40) + combine-jax (editable, `external/`) | references and timings |
 | `hs3` | default + pyhs3 (editable, `external/`, with numba / JAX backends) | pyhs3 comparison |
 | `cuda` | default with `jax[cuda13]` (linux-64, CUDA-13 driver) | GPU runs (measured on an RTX 4080 SUPER) |
+| `hs3-cuda` | `hs3` with `jax[cuda13]` (linux-64) | pyhs3's JAX routes on the GPU |
 
 ```bash
 pixi run lab             # open parametric_exercise.ipynb
@@ -72,6 +73,8 @@ CHUNKS=1,2,4,8,16 pixi run -e cuda bench-sharding           # one GPU, batches s
 MACHINE=ryzen pixi run bench-jax         # tag the results with the machine (-> *_ryzen.json; also for bench-combine)
 pixi run -e combine export-hs3 && pixi run -e hs3 bench-pyhs3   # pyhs3, every backend
 pixi run -e hs3 bench-pyhs3 parts        # only the tasks on Combine's own workspaces (results/hs3/, ≈ 3.5 min), merged in
+PYHS3_BACKENDS=jax MACHINE=ryzen pixi run -e hs3 bench-pyhs3        # pyhs3's JAX routes only, CPU (-> pyhs3_timings_cpu_ryzen.json)
+PYHS3_BACKENDS=jax MACHINE=ryzen pixi run -e hs3-cuda bench-pyhs3   # the same on the GPU (-> pyhs3_timings_gpu_ryzen.json)
 pixi run bench-sharding 8                # occasional: multi-device (8 forced host devices, ≈ 3 min per count)
 ```
 

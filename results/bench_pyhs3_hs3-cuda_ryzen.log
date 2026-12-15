@@ -1,0 +1,12 @@
+✨ Pixi task (patch in hs3-cuda): python scripts/apply_patches.py
+already applied: everwillow/0001-fit-flat-parameter-vector.patch
+
+✨ Pixi task (bench-pyhs3 in hs3-cuda): python benchmarks/bench_pyhs3.py
+jax            compile    0.53 s  value+grad    162.1 µs  migrad      3.3 ms  scan20     23.4 ms  r = 1.5472
+jaxify+optx    compile    0.37 s  fit      2.4 ms  vmapped scan20      7.2 ms
+/home/iason/repos/jax-stats-poc/external/pyhs3/src/pyhs3/model.py:975: UserWarning: 'data_obs_Tag0' has per-event weights; weights are baked as pt.constant and cannot be changed without rebuilding the model.
+  return self._build_log_prob()
+jax        compile 0.3 / 0.3 / 0.7 s | singles 6.9 ms | binned fit 3.5 ms | gof 3.5 ms (q = 285.175) | p3 fit 16.5 ms (r = 1.5604) | scans 595 / 33 ms | impacts 1.82 s
+/home/iason/repos/jax-stats-poc/external/pyhs3/src/pyhs3/model.py:975: UserWarning: 'data_obs_Tag0' has per-event weights; weights are baked as pt.constant and cannot be changed without rebuilding the model.
+  return self._build_log_prob()
+jaxify+optx compile 0.3 / 2.5 s | binned fit 2.7 ms | gof 2.9 ms (q = 285.175) | p3 fit 7.2 ms (r = 1.5604) | vmapped scans 36 / 19 ms

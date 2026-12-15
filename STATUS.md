@@ -186,30 +186,30 @@ seconds, float64 / float32:
 | 8 | 1.67 / 0.50 | 0.93 / 0.36 | 4.59 / 1.14 |
 | 16 | 2.90 / 0.88 | 1.66 / 0.74 | 6.43 / 2.16 |
 
-**pyhs3, every backend** (`benchmarks/bench_pyhs3.py`, 2026-12-15). pyhs3 compiles the NLL and its gradient with one
-backend per column (PyTensor C (CVM), C (fused), numba, JAX) and has no minimiser: in those columns iminuit minimises
-it with strategy 0, pyhs3's documented recommendation (MIGRAD, one fit per scan point; MINOS for the interval and the
-impacts' crossings, then a fit at each crossing). In the jaxify column pyhs3's likelihood is converted to a JAX
-function and minimised this notebook's way (jit, optimistix BFGS, `vmap`; no crossing search in pyhs3: "–"). Part-2
-unbinned rows: the part-2 likelihood rebuilt from standard RooFit classes (`export_hs3.py`); the others: Combine's own
-workspaces exported with PR #1297 (`export_hs3_combine.py`; that build only exports, all native-Combine numbers are
-the release). Every backend reproduces Combine: r = 1.5472 / 1.5482 (binned), interval [1.3373, 1.7610], q = 285.175;
-part 3: r = 1.5604, impacts as this notebook, scans within 0.005 of Combine's.
+**pyhs3, every backend** (`benchmarks/bench_pyhs3.py`, 2026-12-08 for the rows on Combine's workspaces). pyhs3
+compiles the NLL and its gradient with one backend per column (PyTensor C (CVM), C (fused), numba, JAX) and has no
+minimiser: in those columns iminuit minimises it with its default strategy 1 (MIGRAD, one fit per scan point; MINOS
+for the interval and the impacts' crossings, then a fit at each crossing). In the jaxify column pyhs3's likelihood is
+converted to a JAX function and minimised this notebook's way (jit, optimistix BFGS, `vmap`; no crossing search in
+pyhs3: "–"). Part-2 unbinned rows: the part-2 likelihood rebuilt from standard RooFit classes (`export_hs3.py`); the
+others: Combine's own workspaces exported with PR #1297 (`export_hs3_combine.py`; that build only exports, all
+native-Combine numbers are the release). Every backend reproduces Combine: r = 1.5472 / 1.5482 (binned), interval
+[1.3373, 1.7610], q = 285.175; part 3: r = 1.5604, impacts as this notebook, scans within 0.005 of Combine's.
 
 | task | PyTensor C (CVM) | PyTensor C (fused) | numba | JAX | jaxify + optimistix + vmap | this notebook |
 |---|---|---|---|---|---|---|
-| NLL + gradient, one call (2) | 0.26 ms | 0.27 ms | 0.12 ms | 0.16 ms | – | – |
-| best fit, unbinned (2) | 4.9 ms | 5.0 ms | 2.4 ms | 3.2 ms | 5.9 ms | **2.1 ms** |
-| 20-point scan (2) | 34 ms | 35 ms | **18 ms** | 23 ms | 29 ms | 23 ms |
-| 68% interval, MINOS / singles (2) | 29 ms | 28 ms | 10 ms | **6.5 ms** | – | 22 ms |
-| best fit, 320 bins (2) | 0.90 ms | 0.65 ms | 0.25 ms | 0.64 ms | 0.18 ms | **0.15 ms** |
-| goodness of fit, data (2) | 0.95 ms | 0.66 ms | 0.27 ms | 0.64 ms | 0.22 ms | **0.17 ms** |
-| best fit, 17 parameters (3) | 33 ms | 29 ms | 11 ms | 14 ms | 16 ms | **6.3 ms** |
-| 20-point scan (3) | 1.3 s | 1.1 s | 435 ms | 502 ms | 103 ms | **50 ms** |
-| stat-only scan (3) | 61 ms | 53 ms | 25 ms | 28 ms | 59 ms | **19 ms** |
-| impacts, 16 parameters (3) | 4.4 s | 3.8 s | 2.0 s | 1.8 s | – | **596 ms** |
-| compile, part 2 (this run) | 26 s | 5.9 s | 5.4 s | 0.39 s | 0.21 s | 0.16 s |
-| compile, part 3 (this run) | 15 s | 4.7 s | 2.2 s | 0.41 s | 1.8 s | 0.4–1.3 s |
+| NLL + gradient, one call (2) | 264 µs | 272 µs | 143 µs | 168 µs | – | – |
+| best fit, unbinned (2) | 12.9 ms | 13.0 ms | 6.6 ms | 8.2 ms | 6.0 ms | **2.1 ms** |
+| 20-point scan (2) | 111 ms | 112 ms | 57 ms | 71 ms | 28 ms | **23 ms** |
+| 68% interval, MINOS / singles (2) | 20 ms | 22 ms | **8.5 ms** | 10 ms | – | 22 ms |
+| best fit, 320 bins (2) | 2.5 ms | 1.8 ms | 0.50 ms | 1.5 ms | 0.17 ms | **0.15 ms** |
+| goodness of fit, data (2) | 2.6 ms | 1.7 ms | 0.50 ms | 1.6 ms | 0.19 ms | **0.17 ms** |
+| best fit, 17 parameters (3) | 155 ms | 140 ms | 54 ms | 73 ms | 15 ms | **6.3 ms** |
+| 20-point scan (3) | 4.4 s | 4.0 s | 1.5 s | 1.9 s | 100 ms | **50 ms** |
+| stat-only scan (3) | 186 ms | 169 ms | 69 ms | 87 ms | 57 ms | **19 ms** |
+| impacts, 16 parameters (3) | 33.7 s | 29.1 s | 4.8 s | 4.5 s | – | **0.60 s** |
+| compile, part 2 (cold / warm cache) | 26 s / 1.0 s | 6.0 s / 0.1 s | 5.7 s / 0.9 s | 0.5 s / 0.4 s | 0.2 s | 0.16 s |
+| compile, part 3 (warm cache) | 0.7 s | 4.9 s | 2.2 s | 0.5 s | 1.7 s | 0.4–1.3 s |
 
 Not possible in pyhs3: toys of these models (goodness-of-fit toys, part 4: pyhs3 generates toys and swaps data only
 for HistFactory channels and bakes the weights of binned data in), part 4's polynomial (no Chebychev), parts 5-6 (no

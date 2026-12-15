@@ -3,11 +3,11 @@ already applied: everwillow/0001-fit-flat-parameter-vector.patch
 
 ✨ Pixi task (bench-pyhs3 in hs3): python benchmarks/bench_pyhs3.py
 An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
-jax            compile    0.40 s  value+grad    258.0 µs  migrad      5.0 ms  scan20     37.0 ms  r = 1.5472
-jaxify+optx    compile    0.29 s  fit     10.5 ms  vmapped scan20     45.6 ms
+jax            compile    0.28 s  value+grad    272.2 µs  migrad     12.9 ms  scan20    110.5 ms  r = 1.5472
+jaxify+optx    compile    0.24 s  fit     10.6 ms  vmapped scan20     45.9 ms
 /home/iason/repos/jax-stats-poc/external/pyhs3/src/pyhs3/model.py:975: UserWarning: 'data_obs_Tag0' has per-event weights; weights are baked as pt.constant and cannot be changed without rebuilding the model.
   return self._build_log_prob()
-jax        compile 0.3 / 0.2 / 0.5 s | singles 11.3 ms | binned fit 0.7 ms | gof 0.7 ms (q = 285.175) | p3 fit 25.4 ms (r = 1.5604) | scans 848 / 47 ms | impacts 2.79 s
+jax        compile 0.2 / 0.2 / 0.5 s | singles 17.4 ms | binned fit 1.6 ms | gof 1.6 ms (q = 285.175) | p3 fit 120.1 ms (r = 1.5604) | scans 3252 / 143 ms | impacts 8.52 s
 /home/iason/repos/jax-stats-poc/external/pyhs3/src/pyhs3/model.py:975: UserWarning: 'data_obs_Tag0' has per-event weights; weights are baked as pt.constant and cannot be changed without rebuilding the model.
   return self._build_log_prob()
-jaxify+optx compile 0.3 / 2.2 s | binned fit 0.2 ms | gof 0.2 ms (q = 285.175) | p3 fit 24.8 ms (r = 1.5604) | vmapped scans 167 / 79 ms
+jaxify+optx compile 0.3 / 2.3 s | binned fit 0.1 ms | gof 0.2 ms (q = 285.175) | p3 fit 24.6 ms (r = 1.5604) | vmapped scans 166 / 79 ms

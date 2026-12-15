@@ -14,8 +14,8 @@ with jaxify + optimistix + vmap. Not possible in pyhs3: toys of these models (py
 only for HistFactory channels; the weights of the binned data are baked in), part 4's polynomial (no Chebychev) and
 parts 5-6 (no RooMultiPdf, and Combine's RooMultiPdf has no HS3 export).
 
-iminuit runs with strategy 0, as pyhs3's documentation recommends with an analytic gradient (strategy 1 adds
-numerical second derivatives, i.e. many extra NLL evaluations).
+iminuit runs with its default strategy 1 (pyhs3's documentation suggests 0, which skips MIGRAD's numerical
+second-derivative checks and is less robust).
 
     pixi run -e hs3 python benchmarks/bench_pyhs3.py          # everything
     pixi run -e hs3 python benchmarks/bench_pyhs3.py parts    # only Combine's workspaces (merged into the json)
@@ -64,7 +64,7 @@ def migrad(nll, x0, fixed=None):
 
     m = Minuit(nll.value, x0, grad=nll.grad, name=nll.parameter_names)
     m.errordef = Minuit.LIKELIHOOD
-    m.strategy = 0  # pyhs3's recommendation with an analytic gradient
+    m.strategy = 1  # iminuit's default
     for name, (lo, hi) in zip(nll.parameter_names, nll.bounds, strict=True):
         m.limits[name] = (lo, hi)
     for name, value in (fixed or {}).items():
@@ -368,7 +368,7 @@ def main() -> None:
         if f["type"] == "generic":
             f["type"] = "generic_function"
     ws = pyhs3.Workspace(**spec)
-    out = {"pyhs3": pyhs3.__version__, "_devices": [str(d) for d in jax.devices()], "iminuit_strategy": 0}
+    out = {"pyhs3": pyhs3.__version__, "_devices": [str(d) for d in jax.devices()], "iminuit_strategy": 1}
     for label, options in BACKENDS.items():
         try:
             out[label] = bench_backend(ws, label, **options)

@@ -1502,15 +1502,6 @@ Iason Krommydas
 </thead>
 <tbody>
 <tr class="odd">
-<td>NLL + gradient, one call (part 2)</td>
-<td>0.27 ms</td>
-<td>–</td>
-<td>–</td>
-<td><strong>0.17 ms</strong></td>
-<td>–</td>
-<td>–</td>
-</tr>
-<tr class="even">
 <td>best fit, simple model (part 2)</td>
 <td>13 ms</td>
 <td>11 ms</td>
@@ -1519,7 +1510,7 @@ Iason Krommydas
 <td>2.4 ms</td>
 <td>2.4 ms</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>20-point scan (part 2)</td>
 <td>111 ms</td>
 <td>46 ms</td>
@@ -1528,7 +1519,7 @@ Iason Krommydas
 <td><strong>7.1 ms</strong></td>
 <td>8.2 ms</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>68% interval (part 2)</td>
 <td>17 ms</td>
 <td>–</td>
@@ -1537,7 +1528,7 @@ Iason Krommydas
 <td>–</td>
 <td><strong>11 ms</strong></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>best fit, 320 bins (part 2)</td>
 <td>1.6 ms</td>
 <td><strong>0.14 ms</strong></td>
@@ -1546,7 +1537,7 @@ Iason Krommydas
 <td>4.8 ms</td>
 <td>2.1 ms</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>goodness of fit, data (part 2)</td>
 <td>1.6 ms</td>
 <td><strong>0.19 ms</strong></td>
@@ -1555,7 +1546,7 @@ Iason Krommydas
 <td>4.9 ms</td>
 <td>2.8 ms</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>best fit, 14 nuisances (part 3)</td>
 <td>120 ms</td>
 <td>25 ms</td>
@@ -1564,7 +1555,7 @@ Iason Krommydas
 <td>10 ms</td>
 <td>7.3 ms</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>20-point scan, 14 nuisances (part 3)</td>
 <td>3.3 s</td>
 <td>166 ms</td>
@@ -1573,7 +1564,7 @@ Iason Krommydas
 <td><strong>40 ms</strong></td>
 <td>46 ms</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>stat-only scan (part 3)</td>
 <td>143 ms</td>
 <td>79 ms</td>
@@ -1582,7 +1573,7 @@ Iason Krommydas
 <td><strong>12 ms</strong></td>
 <td>21 ms</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>impacts, 16 parameters (part 3)</td>
 <td>8.5 s</td>
 <td>–</td>
@@ -1591,7 +1582,7 @@ Iason Krommydas
 <td>–</td>
 <td><strong>236 ms</strong></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>compile, part-2 / part-3 model (best fit)</td>
 <td>0.28 / 0.49 s</td>
 <td>0.24 / 2.3 s</td>
@@ -1604,7 +1595,7 @@ Iason Krommydas
 </table>
 <ul>
 <li>pyhs3 has no minimiser: its JAX backend runs under iminuit (MIGRAD, strategy 1; MINOS), one NLL call at a time; jaxify runs the whole fit on the device (BFGS, <code>vmap</code>)</li>
-<li>– not measured: single NLL calls matter only under iminuit; no interval or impact code for jaxify (pyhs3 has none)</li>
+<li>– not implemented in this benchmark yet: the 68% interval and impacts on the jaxify route</li>
 <li>Inputs: Combine’s workspaces exported to HS3, same results as Combine. Not in pyhs3: toys, part 4’s polynomial, parts 5–6</li>
 </ul>
 </section>

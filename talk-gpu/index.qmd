@@ -125,7 +125,6 @@ Batch split into k chunks run one after the other; seconds, float64 / float32:
 
 | task | pyhs3 + iminuit, CPU | pyhs3 jaxify + `vmap`, CPU | this PoC, CPU | pyhs3 + iminuit, GPU | pyhs3 jaxify + `vmap`, GPU | this PoC, GPU |
 |------------------------|--------|--------|--------|--------|--------|--------|
-| NLL + gradient, one call (part 2) | 0.27 ms | – | – | **0.17 ms** | – | – |
 | best fit, simple model (part 2) | 13 ms | 11 ms | **2.3 ms** | 8.1 ms | 2.4 ms | 2.4 ms |
 | 20-point scan (part 2) | 111 ms | 46 ms | 20 ms | 72 ms | **7.1 ms** | 8.2 ms |
 | 68% interval (part 2) | 17 ms | – | 19 ms | 11 ms | – | **11 ms** |
@@ -138,7 +137,7 @@ Batch split into k chunks run one after the other; seconds, float64 / float32:
 | compile, part-2 / part-3 model (best fit) | 0.28 / 0.49 s | 0.24 / 2.3 s | 0.26 / 0.56 s | 0.42 / 0.71 s | 0.37 / 2.6 s | 0.32 / 0.68 s |
 
 - pyhs3 has no minimiser: its JAX backend runs under iminuit (MIGRAD, strategy 1; MINOS), one NLL call at a time; jaxify runs the whole fit on the device (BFGS, `vmap`)
-- – not measured: single NLL calls matter only under iminuit; no interval or impact code for jaxify (pyhs3 has none)
+- – not implemented in this benchmark yet: the 68% interval and impacts on the jaxify route
 - Inputs: Combine's workspaces exported to HS3, same results as Combine. Not in pyhs3: toys, part 4's polynomial, parts 5–6
 
 ## Takeaways

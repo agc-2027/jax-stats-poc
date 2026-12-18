@@ -18,3 +18,11 @@
 	path = external/combine-jax
 	url = https://github.com/DickyChant/combine-jax.git
 	ignore = dirty
+[submodule "external/hep-combine"]
+	path = external/hep-combine
+	url = https://github.com/derekgrove/hep-combine.git
+	ignore = dirty
+[submodule "external/rabbit"]
+	path = external/rabbit
+	url = https://github.com/WMass/rabbit.git
+	ignore = dirty

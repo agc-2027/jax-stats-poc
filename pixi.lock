@@ -19045,10 +19045,16 @@ packages:
 - pypi: ./external/combine-jax
   name: combine-jax
   requires_dist:
-  - jax>=0.4.30
   - numpy
   - scipy
   - iminuit
+  - uproot>=5,<6
+  - pandas
+  - jax==0.12.0 ; extra == 'jax'
+  - jax[cuda12]==0.12.0 ; extra == 'cuda'
+  - jax==0.12.0 ; extra == 'standalone'
+  - root==0.1a12 ; extra == 'standalone'
+  - higgs-combine-tool @ https://github.com/DickyChant/combine_pypi/releases/download/v11.1.0.post1/higgs_combine_tool-11.1.0.post1-py3-none-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl ; extra == 'standalone'
   - pytest ; extra == 'test'
   - uproot>=5,<6 ; extra == 'output'
   requires_python: '>=3.11'

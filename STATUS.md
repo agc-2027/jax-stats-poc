@@ -18,7 +18,8 @@ Apple M4 Max, CPU only, float64.*
 | `external/`, `patches/` | dependencies as pinned submodules; our changes to them as patches |
 
 The repository is self-contained: evermore, paramore, everwillow, pyhs3 and combine-jax are git submodules in
-`external/` at pinned commits, our only change to them (everwillow) is `patches/everwillow/*.patch`, applied by
+`external/` at pinned commits (hep-combine and rabbit are there too, not used yet: a Rust Combine and the W-mass
+template-fit tool, for later comparisons), our only change to them (everwillow) is `patches/everwillow/*.patch`, applied by
 `pixi run patch` (every task runs it first), and the exercise inputs come from Combine's `v11.1.0` tag. Setup:
 `git clone --recurse-submodules …` then `pixi run execute` (see README).
 

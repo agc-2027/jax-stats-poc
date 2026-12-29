@@ -30,7 +30,9 @@ pytest = "*"
 ruff = ">=0.17.6,<0.18"
 
 [pypi-dependencies]
-jax = ">=0.10.2"
+# flax 0.12.12 (latest release) imports jax._src.tree_util._registry, removed in jax 0.12.2, but declares jax>=0.11.1:
+# keep jax below 0.12.2 until a flax release supports it
+jax = ">=0.10.2,<0.12.2"
 flax = ">=0.12.10"
 equinox = "*"
 optimistix = "*"
@@ -98,7 +100,7 @@ bench-pyhs3 = { cmd = "python benchmarks/bench_pyhs3.py", depends-on = ["patch"]
 platforms = ["linux-64"]
 
 [feature.cuda.pypi-dependencies]
-jax = { version = ">=0.10.2", extras = ["cuda13"] }  # needs a CUDA-13-capable NVIDIA driver
+jax = { version = ">=0.10.2,<0.12.2", extras = ["cuda13"] }  # same flax limit  # needs a CUDA-13-capable NVIDIA driver
 
 [environments]
 default = { solve-group = "default" }

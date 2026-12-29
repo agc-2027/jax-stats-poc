@@ -35,12 +35,12 @@ pixi run execute                                   # applies the patches, fetche
 
 | submodule | upstream | pinned | patches |
 |---|---|---|---|
-| `external/evermore` | pfackeldey/evermore | `4a3955d` (`main`) | – |
+| `external/evermore` | pfackeldey/evermore | `2bae283` (`main`) | – |
 | `external/paramore` | maxgalli/paramore | `5aea803` (`master`) | – |
 | `external/everwillow` | MoAly98/everwillow | `ae7ceb8` (`main`) | `0001-fit-flat-parameter-vector.patch`: without it compilation is quadratic in the number of parameters and the larger fits do not compile in reasonable time |
-| `external/pyhs3` | scipp-atlas/pyhs3 | `e1c3504` (`main`, after 0.5.0) | – |
-| `external/combine-jax` | DickyChant/combine-jax | `0069be6` (`main`) | – |
-| `external/hep-combine` | derekgrove/hep-combine | `10b986f` (`main`, 2.0.1) | – (not used yet: Rust Combine, candidate backend for the exercise) |
+| `external/pyhs3` | scipp-atlas/pyhs3 | `d0ca03e` (`main`, 0.6.1) | – |
+| `external/combine-jax` | DickyChant/combine-jax | `7f7da9b` (`main`) | – |
+| `external/hep-combine` | derekgrove/hep-combine | `f661f6e` (`main`, 2.3.1) | – (not used yet: Rust Combine, candidate backend for the exercise) |
 | `external/rabbit` | WMass/rabbit | `cc42af6` (`main`) | – (not used yet: reference for trust-region fits with exact Hessian-vector products; template fits only) |
 
 ## Environments (pixi)

@@ -52,6 +52,7 @@ pixi run execute                                   # applies the patches, fetche
 | `hs3` | default + pyhs3 (editable, `external/`, with numba / JAX backends) | pyhs3 comparison |
 | `cuda` | default with `jax[cuda13]` (linux-64, CUDA-13 driver) | GPU runs (measured on an RTX 4080 SUPER) |
 | `hs3-cuda` | `hs3` with `jax[cuda13]` (linux-64) | pyhs3's JAX routes on the GPU |
+| `root` | default + ROOT 6.42 | the part-2 HS3 export (ROOT 6.42 writes HS3 v0.3, which pyhs3 >= 0.6 requires) |
 
 ```bash
 pixi run lab             # open parametric_exercise.ipynb
@@ -73,7 +74,7 @@ pixi run -e cuda bench-jax               # GPU, float64 (-> results/jax_timings_
 JAX_ENABLE_X64=0 pixi run -e cuda bench-jax                 # GPU, float32 (-> *_fp32.json; not closure-quality)
 CHUNKS=1,2,4,8,16 pixi run -e cuda bench-sharding           # one GPU, batches split into chunks (-> splitting_gpu*.json)
 MACHINE=ryzen pixi run bench-jax         # tag the results with the machine (-> *_ryzen.json; also for bench-combine)
-pixi run -e combine export-hs3 && pixi run -e hs3 bench-pyhs3   # pyhs3, every backend
+pixi run -e root export-hs3 && pixi run -e hs3 bench-pyhs3   # pyhs3, every backend
 pixi run -e hs3 bench-pyhs3 parts        # only the tasks on Combine's own workspaces (results/hs3/, ≈ 3.5 min), merged in
 PYHS3_BACKENDS=jax MACHINE=ryzen pixi run -e hs3 bench-pyhs3        # pyhs3's JAX routes only, CPU (-> pyhs3_timings_cpu_ryzen.json)
 PYHS3_BACKENDS=jax MACHINE=ryzen pixi run -e hs3-cuda bench-pyhs3   # the same on the GPU (-> pyhs3_timings_gpu_ryzen.json)
@@ -83,7 +84,8 @@ pixi run bench-sharding 8                # occasional: multi-device (8 forced ho
 `export-hs3` rebuilds the part-2 likelihood from standard RooFit classes, since released Combine cannot export its
 workspaces to HS3. `results/hs3/` holds Combine's own workspaces of parts 2-4 in HS3, exported with a build of Combine
 [PR #1297](https://github.com/cms-analysis/HiggsAnalysis-CombinedLimit/pull/1297) (it needs ROOT 6.40; build notes in
-`benchmarks/export_hs3_combine.py`), used only for this export:
+`benchmarks/export_hs3_combine.py`), used only for this export. ROOT 6.40 writes HS3 v0.2 and pyhs3 >= 0.6 reads only
+v0.3, so the script upgrades its output (`benchmarks/hs3_v03.py`, also runnable on existing files):
 
 ```bash
 pixi run --manifest-path <PR-1297 clone>/pixi.toml python benchmarks/export_hs3_combine.py

@@ -76,9 +76,17 @@ combine-jax = { path = "external/combine-jax", editable = true }
 build-workspaces = { cmd = "python benchmarks/build_workspaces.py", depends-on = ["fetch-data"] }
 bench-combine = { cmd = "python benchmarks/bench_combine.py", depends-on = ["build-workspaces"] }
 bench-combine-jax = { cmd = "python benchmarks/bench_combine_jax.py", env = { PYTHONPATH = "benchmarks/cjax_shim" }, depends-on = ["patch", "build-workspaces"] }
-export-hs3 = { cmd = "python benchmarks/export_hs3.py", depends-on = ["fetch-data"] }
 # RooFit's numerical integrals of the power law (reference for the notebook's `romberg`)
 roofit-integrals = "python benchmarks/roofit_integrals.py"
+
+# ---------------------------------------------------------------------------
+# `root` environment: plain ROOT 6.42, which writes HS3 v0.3 (cms-combine 11.1 is built against ROOT 6.40)
+# ---------------------------------------------------------------------------
+[feature.root.dependencies]
+root = "6.42.*"
+
+[feature.root.tasks]
+export-hs3 = { cmd = "python benchmarks/export_hs3.py", depends-on = ["fetch-data"] }
 
 # ---------------------------------------------------------------------------
 # `hs3` environment: pyhs3 (HS3 JSON -> PyTensor -> C / numba / JAX) for comparisons
@@ -107,5 +115,6 @@ default = { solve-group = "default" }
 combine = { features = ["combine"], no-default-feature = false, solve-group = "combine" }
 cuda = { features = ["cuda"], solve-group = "cuda" }
 hs3 = { features = ["hs3"], solve-group = "hs3" }
+root = { features = ["root"], solve-group = "root" }  # HS3 v0.3 export of the part-2 model
 hs3-cuda = { features = ["hs3", "cuda"], solve-group = "hs3-cuda" }  # pyhs3 on an NVIDIA GPU (linux-64)
 combine-cuda = { features = ["combine", "cuda"], solve-group = "combine-cuda" }  # combine-jax on an NVIDIA GPU (linux-64)

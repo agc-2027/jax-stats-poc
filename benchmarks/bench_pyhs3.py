@@ -84,11 +84,17 @@ def migrad(nll, x0, fixed=None):
     return m
 
 
+def part2_model(ws):
+    """The part-2 model: the document's one analysis (ROOT 6.42 names it ModelConfig_data_obs, 6.40 model_data_obs)."""
+    (analysis,) = [a.name for a in ws.analyses]
+    return ws.model(analysis=analysis, parameter_set="default_values", progress=False)
+
+
 def bench_backend(ws, label, **options):
     import pyhs3
 
     t0 = time.perf_counter()
-    model = ws.model(ws.analyses["model_data_obs"], parameter_set="default_values", progress=False)
+    model = part2_model(ws)
     nll = model.compile_nll(**options)
     x0 = np.asarray(nll.initial, dtype=float)
     nll.value_and_grad(x0)
@@ -128,7 +134,7 @@ def bench_jaxify(ws):
 
     jax.config.update("jax_enable_x64", True)
     t0 = time.perf_counter()
-    model = ws.model(ws.analyses["model_data_obs"], parameter_set="default_values", progress=False)
+    model = part2_model(ws)
     graph = pyhs3.jaxify(-model.log_prob)
     data = {k: jnp.asarray(v) for k, v in model.data.items()}
     names = list(model.free_params)
@@ -189,7 +195,7 @@ def load(part):
 
     spec = json.loads((EXPORTS / f"{part}.json").read_text())
     ws = pyhs3.Workspace(**spec)
-    return spec, ws.model(ws.analyses["model_s_data_obs"], parameter_set="default_values", progress=False)
+    return spec, ws.model(analysis="model_s_data_obs", parameter_set="default_values", progress=False)
 
 
 def constraints(spec):
@@ -440,10 +446,6 @@ def main() -> None:
         return
 
     spec = json.loads(SPEC.read_text())
-    # ROOT 6.40 writes generic functions as type "generic"; pyhs3 only accepts "generic_function"
-    for f in spec.get("functions", []):
-        if f["type"] == "generic":
-            f["type"] = "generic_function"
     ws = pyhs3.Workspace(**spec)
     out = {"pyhs3": pyhs3.__version__, "_devices": [str(d) for d in jax.devices()], "iminuit_strategy": 1}
     for label, options in BACKENDS.items():

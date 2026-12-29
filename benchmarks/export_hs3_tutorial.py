@@ -39,7 +39,7 @@ def load(fname, tree):
 def gaussian_spec(x, w, mean_range, sigma_range):
     """A non-extended Gaussian fit of weighted events over 100-180 GeV."""
     return {
-        "metadata": {"hs3_version": "0.2"},
+        "metadata": {"hs3_version": "0.3"},
         "distributions": [
             {"name": "signal", "type": "gaussian_dist", "x": "CMS_hgg_mass", "mean": "mean", "sigma": "sigma"}
         ],

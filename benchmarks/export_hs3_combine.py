@@ -5,14 +5,14 @@ Combine's classes, among them ProcessNormalization. This script runs text2worksp
 exercise's datacards (in combine/, from build_workspaces.py), exports every workspace with RooJSONFactoryWSTool and
 patches what pyhs3 needs:
 
-* type names: CMS::ProcessNormalization -> CMS::process_normalization (pyhs3's key), generic -> generic_function
-  (ROOT 6.40 writes "generic");
+* type names: CMS::ProcessNormalization -> CMS::process_normalization (pyhs3's key);
 * the asymmetric lnN kappas: the PR's exporter writes the names ["first", "second", ...] (RooAbsCollection::add
   flattens the pairs), so the values are read from the workspace object;
 * free parameters: Combine's ModelConfig lists only constrained nuisances and finds the free ones (background shape
   and yield) at run time; HS3 requires every floating parameter in an analysis domain, so they are added;
 * binned data: HS3 does not define a continuous pdf on binned data (bin centres or bin integrals?), so pyhs3 refuses
-  it; Combine evaluates the pdf at the bin centres, so binned data are written as weighted entries there.
+  it; Combine evaluates the pdf at the bin centres, so binned data are written as weighted entries there;
+* HS3 v0.3: ROOT 6.40 writes v0.2 and pyhs3 >= 0.6 reads only v0.3, so the result is upgraded (`hs3_v03.py`).
 
 Parts 5 and 6 cannot be exported: Combine's RooMultiPdf has no serialiser ("no export keys available").
 
@@ -35,6 +35,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import hs3_v03
 import ROOT
 
 ROOT.gROOT.SetBatch(True)
@@ -62,8 +63,6 @@ def patch(spec, w):
             f["type"] = "CMS::process_normalization"
             f["logAsymmKappa"] = [[p.first, p.second] for p in w.function(f["name"]).logAsymmKappa()]
             f.pop("expression", None)
-        elif f["type"] == "generic":
-            f["type"] = "generic_function"
     mc = w.obj("ModelConfig")
     skip = {v.GetName() for s in (mc.GetObservables(), mc.GetGlobalObservables()) if s for v in s}
     domains = {d["name"]: d for d in spec["domains"]}
@@ -83,6 +82,7 @@ def patch(spec, w):
             d["type"] = "unbinned"
             d["entries"] = [[ax["min"] + (i + 0.5) * width] for i in range(ax["nbins"])]
             d["weights"] = [float(c) for c in d.pop("contents")]
+    hs3_v03.upgrade(spec)
 
 
 def main() -> None:

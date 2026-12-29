@@ -3,9 +3,10 @@
 Combine's compiled workspaces cannot be exported completely: ROOT has no HS3 serialisation
 for Combine classes such as ProcessNormalization ("no export keys available"). The part-2
 model needs none of them, so it is rebuilt here from standard RooFit classes (same pdfs, yields,
-parameter ranges and data) and exported. Run in the `combine` environment:
+parameter ranges and data) and exported, in HS3 v0.3 (ROOT 6.42; pyhs3 >= 0.6 reads only v0.3). Run in the
+`root` environment:
 
-    pixi run -e combine python benchmarks/export_hs3.py
+    pixi run -e root export-hs3
 """
 
 from __future__ import annotations

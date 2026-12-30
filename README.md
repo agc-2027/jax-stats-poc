@@ -39,8 +39,8 @@ pixi run execute                                   # applies the patches, fetche
 | `external/paramore` | maxgalli/paramore | `5aea803` (`master`) | – |
 | `external/everwillow` | MoAly98/everwillow | `ae7ceb8` (`main`) | `0001-fit-flat-parameter-vector.patch`: without it compilation is quadratic in the number of parameters and the larger fits do not compile in reasonable time |
 | `external/pyhs3` | scipp-atlas/pyhs3 | `d0ca03e` (`main`, 0.6.1) | – |
-| `external/combine-jax` | DickyChant/combine-jax | `7f7da9b` (`main`) | – |
-| `external/hep-combine` | derekgrove/hep-combine | `f661f6e` (`main`, 2.3.1) | – (not used yet: Rust Combine, candidate backend for the exercise) |
+| `external/combine-jax` | DickyChant/combine-jax | `2a7d791` (`main`) | – |
+| `external/hep-combine` | derekgrove/hep-combine | `403f7d8` (`main`, 2.3.1) | – (not used yet: Rust Combine, candidate backend for the exercise) |
 | `external/rabbit` | WMass/rabbit | `cc42af6` (`main`) | – (not used yet: reference for trust-region fits with exact Hessian-vector products; template fits only) |
 
 ## Environments (pixi)

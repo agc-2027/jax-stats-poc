@@ -1,11 +1,13 @@
-"""Time combine-jax on the exercise's Combine workspaces (parts 2, 3 and 5).
+"""Time combine-jax's compiled fits on the exercise's Combine workspaces (parts 2 to 5: best fits and scans).
 
 combine-jax imports a compiled Combine workspace (ROOT, via its CLI) into a neutral
-JSON/NPZ model and fits it ROOT-free. Its CLI assumes Linux (CPU-affinity and /proc
-memory guards), so fits are driven here through its Python API with exactly the
-options of `combine_jax.tensor.workflow.run_model` (the `combine-jax fit/scan`
-code path): one jitted fit function, one call per scan point, conditional points
-warm-started from the global fit.
+JSON/NPZ model and fits it ROOT-free. The fits are driven here through its Python API
+with exactly the options of `combine_jax.tensor.workflow.run_model` (the `combine-jax
+fit/scan` code path): one jitted fit function, one call per scan point, conditional
+points warm-started from the global fit. `bench_combine_jax_cli.py` times the whole
+command line, on every step it supports.
+
+Imports are kept in combine/cjax/<combine-jax commit>/, so a new version imports again.
 
     pixi run -e combine bench-combine-jax
 """
@@ -38,18 +40,22 @@ MODELS = {
 
 def import_model(name: str) -> tuple[Path, float]:
     ws, extra, _ = MODELS[name]
-    out = WORK / "cjax" / name
+    commit = subprocess.run(
+        ["git", "-C", str(HERE / "external" / "combine-jax"), "rev-parse", "--short", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    out = WORK / "cjax" / commit / name
     if out.exists():
         return out, float("nan")
-    out.parent.mkdir(exist_ok=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
         "combine-jax",
         "import",
         ws,
         "--data",
         "data_obs",
-        "--analysis",
-        "synthetic",
         "--dataset-kind",
         "observed",
         "--poi",

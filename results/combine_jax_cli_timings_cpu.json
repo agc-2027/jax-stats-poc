@@ -1,0 +1,1767 @@
+{
+  "_machine": {
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "processor": "arm",
+    "combine_jax": "2a7d791"
+  },
+  "bestfit_part1_binned": {
+    "command": [
+      "-M MultiDimFit ../datacard_part1_binned.root -m 125 --freezeParameters MH -n .bestfit.binned --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 8.163174665998667,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5108424159989227,
+        "native_dataset": 1.5371009170194156,
+        "import": 2.042720083001768,
+        "fit": 3.5679389169963542
+      },
+      "compile_seconds": 2.2892874569806736,
+      "execution_seconds": 0.00320904198451899,
+      "method_seconds": 0.09833108400925994,
+      "fits": 1
+    },
+    "warm": {
+      "seconds": 6.055546583986143,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5088416670041624,
+        "native_dataset": 1.5242567079840228,
+        "import": 2.0379602079920005,
+        "fit": 1.519881374988472
+      },
+      "compile_seconds": 0.7587375419971067,
+      "execution_seconds": 0.0031285830191336572,
+      "method_seconds": 0.025672040996141732,
+      "fits": 1
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 1,
+        "combine": 1
+      },
+      "r": {
+        "combine_jax": 1.547775387763977,
+        "combine": 1.5482027530670166
+      }
+    }
+  },
+  "gof_part2_data": {
+    "command": [
+      "-M GoodnessOfFit ../datacard_part1_binned.root --algo saturated -m 125 --freezeParameters MH -n .goodnessOfFit_data"
+    ],
+    "adapted": [],
+    "toys": null,
+    "cold": {
+      "seconds": 8.135657167003956,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5043153330043424,
+        "native_dataset": 1.5366375419835094,
+        "import": 2.03484220901737,
+        "fit": 3.5655445829906967
+      },
+      "compile_seconds": 2.3299997910216916,
+      "execution_seconds": 0.002193541993619874,
+      "method_seconds": 0.10979237500578165,
+      "fits": 1
+    },
+    "warm": {
+      "seconds": 6.589775708009256,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5133608750184067,
+        "native_dataset": 1.5244868750160094,
+        "import": 2.0436169169843197,
+        "fit": 2.042376375000458
+      },
+      "compile_seconds": 0.8165502090123482,
+      "execution_seconds": 0.0029953330231364816,
+      "method_seconds": 0.024830083013512194,
+      "fits": 1
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 1,
+        "combine": 1
+      },
+      "limit": {
+        "combine_jax": 285.1752642998472,
+        "combine": 285.1752553682891
+      }
+    }
+  },
+  "gof_part2_toys": {
+    "command": [
+      "-M GoodnessOfFit ../datacard_part1_binned.root --algo saturated -m 125 --freezeParameters MH -n .goodnessOfFit_toys -t 1000"
+    ],
+    "adapted": [],
+    "toys": 1000,
+    "cold": {
+      "seconds": 32.54320720801479,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5077431669924408,
+        "native_toys": 1.0206085419922601,
+        "native_dataset": 1.5369395420129877,
+        "import": 7.119286667002598,
+        "fit": 21.8756414160016
+      },
+      "compile_seconds": 2.298614124971209,
+      "execution_seconds": 0.36630177110782824,
+      "method_seconds": 18.34783079198678,
+      "fits": 1000
+    },
+    "warm": {
+      "seconds": 30.05815158400219,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5167664169857744,
+        "native_toys": 1.0212194170162547,
+        "native_dataset": 1.5285175839962903,
+        "import": 6.620780917000957,
+        "fit": 19.841146083024796
+      },
+      "compile_seconds": 0.7559775839326903,
+      "execution_seconds": 0.33164291820139624,
+      "method_seconds": 18.216034582990687,
+      "fits": 1000
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 1000,
+        "combine": 1000
+      },
+      "limit": {
+        "toys": 1000,
+        "median_abs_diff": 1.2920274457428604e-05,
+        "max_abs_diff": 0.00019899605831597
+      }
+    }
+  },
+  "bestfit_part1": {
+    "command": [
+      "-M MultiDimFit ../datacard_part1_with_norm.root -m 125 --freezeParameters MH --saveWorkspace -n .bestfit --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 8.692113416997017,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5135495410067961,
+        "native_dataset": 1.533228499989491,
+        "import": 2.0451930000272114,
+        "fit": 3.0573536250158213,
+        "save_workspace": 1.024765208014287
+      },
+      "compile_seconds": 1.7259505440015346,
+      "execution_seconds": 0.007904208992840722,
+      "method_seconds": 0.10391308399266563,
+      "fits": 1
+    },
+    "warm": {
+      "seconds": 7.151727457996458,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5130599170224741,
+        "native_dataset": 1.5373924580053426,
+        "import": 2.035957916988991,
+        "fit": 1.5384348329971544,
+        "save_workspace": 1.021666875021765
+      },
+      "compile_seconds": 0.6602226680261083,
+      "execution_seconds": 0.007506416004616767,
+      "method_seconds": 0.031405166984768584,
+      "fits": 1
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 1,
+        "combine": 1
+      },
+      "r": {
+        "combine_jax": 1.5469416379928589,
+        "combine": 1.547194242477417
+      }
+    }
+  },
+  "singles_part1": {
+    "command": [
+      "-M MultiDimFit ../datacard_part1_with_norm.root -m 125 --freezeParameters MH -n .singles --algo singles --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 9.097955999983242,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5046278329973575,
+        "native_dataset": 1.5346278749930207,
+        "import": 2.0303826669987757,
+        "fit": 4.5854424169810954
+      },
+      "compile_seconds": 3.191589833033504,
+      "execution_seconds": 0.046082665998255834,
+      "method_seconds": 0.27516754099633545,
+      "fits": 23,
+      "impact_method": "profile"
+    },
+    "warm": {
+      "seconds": 7.1064821670006495,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5133381670166273,
+        "native_dataset": 1.5321740419894923,
+        "import": 2.038249082979746,
+        "fit": 2.549008750007488
+      },
+      "compile_seconds": 1.2531650429591537,
+      "execution_seconds": 0.04420716900494881,
+      "method_seconds": 0.1247622090158984,
+      "fits": 23,
+      "impact_method": "profile"
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 3,
+        "combine": 3
+      },
+      "r": {
+        "combine_jax": 1.5469416379928589,
+        "combine": 1.547194242477417
+      },
+      "interval": {
+        "combine_jax": [
+          1.3373152017593384,
+          1.760952115058899
+        ],
+        "combine": [
+          1.33731210231781,
+          1.7609522342681885
+        ]
+      }
+    }
+  },
+  "scan_part1": {
+    "command": [
+      "-M MultiDimFit ../datacard_part1_with_norm.root -m 125 --freezeParameters MH -n .scan --algo grid --points 20 --setParameterRanges r=1,2 --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 9.144891416013706,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5082560409791768,
+        "native_dataset": 1.5279135829769075,
+        "import": 2.0428407920117024,
+        "fit": 4.584452542010695
+      },
+      "compile_seconds": 3.2193753760657273,
+      "execution_seconds": 0.04304008392500691,
+      "method_seconds": 0.2792142920079641,
+      "fits": 21
+    },
+    "warm": {
+      "seconds": 7.109968333010329,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.512111291027395,
+        "native_dataset": 1.5316644169797655,
+        "import": 2.049192791018868,
+        "fit": 2.5411360420112032
+      },
+      "compile_seconds": 1.2361774170421995,
+      "execution_seconds": 0.04155679096584208,
+      "method_seconds": 0.1179738329956308,
+      "fits": 21
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 21,
+        "combine": 21
+      },
+      "r": {
+        "combine_jax": 1.5464011430740356,
+        "combine": 1.54728102684021
+      },
+      "points_compared": 20,
+      "max_abs_diff_2dnll": 9.632110595703125e-05
+    }
+  },
+  "scan_part1_asimov": {
+    "command": [
+      "-M MultiDimFit ../datacard_part1_with_norm.root -m 125 --freezeParameters MH -n .scan.asimov --algo grid --points 20 --setParameterRanges r=0.5,1.5 -t -1 --expectSignal 1 --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 9.124950415978674,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5094506250170525,
+        "native_asimov": 1.537799667014042,
+        "import": 2.0421289170044474,
+        "fit": 4.570945792016573
+      },
+      "compile_seconds": 3.54154775099596,
+      "execution_seconds": 0.00975237411330454,
+      "method_seconds": 0.21478020900394768,
+      "fits": 21
+    },
+    "warm": {
+      "seconds": 6.588165332999779,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5127404580125585,
+        "native_asimov": 1.528552125004353,
+        "import": 2.0439275829994585,
+        "fit": 2.0307173330220394
+      },
+      "compile_seconds": 1.1776423329429235,
+      "execution_seconds": 0.008876750041963533,
+      "method_seconds": 0.07998154198867269,
+      "fits": 21
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 21,
+        "combine": 21
+      },
+      "r": {
+        "combine_jax": 1.0004569292068481,
+        "combine": 1.0004568099975586
+      },
+      "points_compared": 20,
+      "max_abs_diff_2dnll": 4.76837158203125e-05
+    }
+  },
+  "bestfit_part3": {
+    "command": [
+      "-M MultiDimFit ../datacard_part3.root -m 125 --freezeParameters MH -n .bestfit.with_syst --setParameterRanges r=0.5,2.5 --saveWorkspace --saveSpecifiedNuis CMS_scale_j,CMS_hgg_phoIdMva,nuisance_scale,nuisance_smear --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 9.670353124995017,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5131703749939334,
+        "native_dataset": 1.5272361249953974,
+        "import": 2.0428417499933857,
+        "fit": 4.070417834009277,
+        "save_workspace": 1.0245678340143058
+      },
+      "compile_seconds": 2.7734595000219997,
+      "execution_seconds": 0.016867917001945898,
+      "method_seconds": 0.1306201669794973,
+      "fits": 1
+    },
+    "warm": {
+      "seconds": 7.609495375014376,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5105621660186443,
+        "native_dataset": 1.5386684580007568,
+        "import": 2.042236541979946,
+        "fit": 2.0416486659960356,
+        "save_workspace": 1.0178020829916932
+      },
+      "compile_seconds": 1.0069310829567257,
+      "execution_seconds": 0.017759500013198704,
+      "method_seconds": 0.046461916994303465,
+      "fits": 1
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 1,
+        "combine": 1
+      },
+      "r": {
+        "combine_jax": 1.560213327407837,
+        "combine": 1.5584683418273926
+      }
+    }
+  },
+  "scan_part3": {
+    "command": [
+      "-M MultiDimFit ../datacard_part3.root -m 125 --freezeParameters MH -n .scan.with_syst --algo grid --points 20 --setParameterRanges r=0.5,2.5 --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 11.667957665980794,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.512946250004461,
+        "native_dataset": 1.5308340830088127,
+        "import": 2.04685737498221,
+        "fit": 7.0967490000184625
+      },
+      "compile_seconds": 5.509807625989197,
+      "execution_seconds": 0.17770158100756817,
+      "method_seconds": 0.4414194999844767,
+      "fits": 21
+    },
+    "warm": {
+      "seconds": 7.608270917000482,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5105887500103563,
+        "native_dataset": 1.5304002920165658,
+        "import": 2.0433715419785585,
+        "fit": 3.0660912089806516
+      },
+      "compile_seconds": 1.863852084003156,
+      "execution_seconds": 0.18288687599124387,
+      "method_seconds": 0.28077741598826833,
+      "fits": 21
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 21,
+        "combine": 21
+      },
+      "r": {
+        "combine_jax": 1.560213327407837,
+        "combine": 1.5584683418273926
+      },
+      "points_compared": 20,
+      "max_abs_diff_2dnll": 0.0002574920654296875
+    }
+  },
+  "scan_part3_statonly": {
+    "command": [
+      "-M MultiDimFit ../higgsCombine.bestfit.with_syst.MultiDimFit.mH125.root -m 125 --freezeParameters MH,allConstrainedNuisances -n .scan.with_syst.statonly_correct --algo grid --points 20 --setParameterRanges r=0.5,2.5 --snapshotName MultiDimFit --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 9.188422334002098,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5130297910072841,
+        "native_dataset": 1.5387487080006395,
+        "import": 2.048204708000412,
+        "fit": 4.581970708997687
+      },
+      "compile_seconds": 3.251102166977944,
+      "execution_seconds": 0.04432445700513199,
+      "method_seconds": 0.2663896250014659,
+      "fits": 21
+    },
+    "warm": {
+      "seconds": 7.069588084006682,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5143649590027053,
+        "native_dataset": 1.5257218329934403,
+        "import": 2.03860208299011,
+        "fit": 2.5463972089928575
+      },
+      "compile_seconds": 1.2652986240573227,
+      "execution_seconds": 0.04320937203010544,
+      "method_seconds": 0.12424524998641573,
+      "fits": 21
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 21,
+        "combine": 21
+      },
+      "r": {
+        "combine_jax": 1.5597240924835205,
+        "combine": 1.5597240924835205
+      },
+      "points_compared": 20,
+      "max_abs_diff_2dnll": 6.29425048828125e-05
+    }
+  },
+  "scan_part3_freezetheory": {
+    "command": [
+      "-M MultiDimFit ../higgsCombine.bestfit.with_syst.MultiDimFit.mH125.root -m 125 --freezeParameters MH --freezeNuisanceGroups theory -n .scan.with_syst.freezeTheory --algo grid --points 20 --setParameterRanges r=0.5,2.5 --snapshotName MultiDimFit --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 11.631305832997896,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5126706250011921,
+        "native_dataset": 1.5263208330143243,
+        "import": 2.039041083015036,
+        "fit": 7.120302666007774
+      },
+      "compile_seconds": 5.323389208002482,
+      "execution_seconds": 0.13558645895682275,
+      "method_seconds": 0.39321775001008064,
+      "fits": 21
+    },
+    "warm": {
+      "seconds": 7.63902854200569,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5114655829966068,
+        "native_dataset": 1.533805459010182,
+        "import": 2.046765000006417,
+        "fit": 3.0631977090088185
+      },
+      "compile_seconds": 1.8807621649466455,
+      "execution_seconds": 0.13286920802784152,
+      "method_seconds": 0.21894066699314862,
+      "fits": 21
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 21,
+        "combine": 21
+      },
+      "r": {
+        "combine_jax": 1.5596270561218262,
+        "combine": 1.5596269369125366
+      },
+      "points_compared": 20,
+      "max_abs_diff_2dnll": 8.392333984375e-05
+    }
+  },
+  "impacts_part3": {
+    "command": [
+      "-M MultiDimFit ../datacard_part3.root -m 125 --freezeParameters MH --redefineSignalPOIs r --setParameterRanges r=0.5,2.5 --algo batch-impacts --robustFit 1"
+    ],
+    "adapted": [
+      "--algo batch-impacts, one command per POI"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 14.814168957993388,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5125383330159821,
+        "native_dataset": 1.5359679170069285,
+        "import": 2.0421227919869125,
+        "fit": 10.19629208301194
+      },
+      "compile_seconds": 8.507112083985703,
+      "execution_seconds": 0.40611529198940843,
+      "method_seconds": 6.367034082999453,
+      "fits": 35,
+      "impact_method": "batched"
+    },
+    "warm": {
+      "seconds": 9.68158625002252,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5136752079997677,
+        "native_dataset": 1.5240369999955874,
+        "import": 2.542741625016788,
+        "fit": 4.583470291021513
+      },
+      "compile_seconds": 3.168088417034596,
+      "execution_seconds": 0.41243358299834654,
+      "method_seconds": 2.735685417021159,
+      "fits": 35,
+      "impact_method": "batched"
+    },
+    "status": "ok",
+    "compare": {
+      "r": {
+        "max_abs_diff_impact": 0.0286407470703125,
+        "parameter": "alpha",
+        "compared": 16,
+        "missing": []
+      }
+    }
+  },
+  "bestfit_part4_exp": {
+    "command": [
+      "-M MultiDimFit ../datacard_part4_exp.root -m 125 --freezeParameters MH -n .bestfit.part4_exp --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 8.591317332990002,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5108963329985272,
+        "native_dataset": 1.5251783750136383,
+        "import": 2.044454165996285,
+        "fit": 4.078268542012665
+      },
+      "compile_seconds": 3.132313166948734,
+      "execution_seconds": 0.0040159169875551015,
+      "method_seconds": 0.10485487498226576,
+      "fits": 1
+    },
+    "warm": {
+      "seconds": 6.633335874998011,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5132590829744004,
+        "native_dataset": 1.5232804999977816,
+        "import": 2.0478511250112206,
+        "fit": 2.0452664580079727
+      },
+      "compile_seconds": 1.002874085039366,
+      "execution_seconds": 0.003940833994420245,
+      "method_seconds": 0.028028500004438683,
+      "fits": 1
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 1,
+        "combine": 1
+      },
+      "r": {
+        "combine_jax": 1.561740517616272,
+        "combine": 1.5619672536849976
+      }
+    }
+  },
+  "bestfit_part4_poly": {
+    "command": [
+      "-M MultiDimFit ../datacard_part4_poly.root -m 125 --freezeParameters MH -n .bestfit.part4_poly --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 8.674750332982512,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.513480374997016,
+        "native_dataset": 1.5329444159870036,
+        "import": 2.0442553329921793,
+        "fit": 4.083300750004128
+      },
+      "compile_seconds": 2.8861634159693494,
+      "execution_seconds": 0.003171916992869228,
+      "method_seconds": 0.10325541699421592,
+      "fits": 1
+    },
+    "warm": {
+      "seconds": 6.636227500013774,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.503714416990988,
+        "native_dataset": 1.5242735000210814,
+        "import": 2.0453436660172883,
+        "fit": 2.0399225409782957
+      },
+      "compile_seconds": 0.9364659179700539,
+      "execution_seconds": 0.003152959019644186,
+      "method_seconds": 0.02651199998217635,
+      "fits": 1
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 1,
+        "combine": 1
+      },
+      "r": {
+        "combine_jax": 1.54380202293396,
+        "combine": 1.5416520833969116
+      }
+    }
+  },
+  "bestfit_part4_pow": {
+    "command": [
+      "-M MultiDimFit ../datacard_part4_pow.root -m 125 --freezeParameters MH -n .bestfit.part4_pow --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 10.179767374997027,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5130984999996144,
+        "native_dataset": 1.532701582997106,
+        "import": 2.047911750007188,
+        "fit": 5.608645458996762
+      },
+      "compile_seconds": 4.2973809159884695,
+      "execution_seconds": 0.003246833977755159,
+      "method_seconds": 0.107272124994779,
+      "fits": 1
+    },
+    "warm": {
+      "seconds": 7.094186833011918,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5130041670054197,
+        "native_dataset": 1.5310653750202619,
+        "import": 2.0474941249995027,
+        "fit": 2.5410715420148335
+      },
+      "compile_seconds": 1.3955314170161728,
+      "execution_seconds": 0.0033961669832933694,
+      "method_seconds": 0.027777999988757074,
+      "fits": 1
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 1,
+        "combine": 1
+      },
+      "r": {
+        "combine_jax": 2.055453062057495,
+        "combine": 2.056523323059082
+      }
+    }
+  },
+  "bias_truth_exp_fit_poly": {
+    "command": [
+      "-M MultiDimFit ../datacard_part4_poly.root -m 125 --freezeParameters MH -t 1000 -n .bias_truth_exp_fit_poly --expectSignal 1 --toysFile ../higgsCombine.generate_exp.GenerateOnly.mH125.123456.root --algo singles --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": 1000,
+    "cold": {
+      "seconds": 1969.2308310420194,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5134530409995932,
+        "native_dataset": 3.0504550830228254,
+        "import": 7.107297790993471,
+        "fit": 1957.754653416021
+      },
+      "compile_seconds": 4.795287002023542,
+      "execution_seconds": 25.042087708512554,
+      "method_seconds": 1951.8465433329984,
+      "fits": 25051,
+      "impact_method": "profile"
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 3000,
+        "combine": 2991
+      },
+      "r": {
+        "toys": 997,
+        "median_abs_diff": 0.00032007694244384766,
+        "max_abs_diff": 0.005349636077880859
+      }
+    }
+  },
+  "bestfit_part5_envelope": {
+    "command": [
+      "-M MultiDimFit ../datacard_part5.root -m 125 --freezeParameters MH -n .bestfit.part5 --cminDefaultMinimizerStrategy 0 --saveSpecifiedIndex pdfindex_Tag0 --setParameterRanges r=0.5,2.5 --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 12.799146166013088,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5136602080019657,
+        "native_dataset": 1.5253345840028487,
+        "import": 2.0479735840053763,
+        "fit": 8.14947229201789
+      },
+      "compile_seconds": 7.0859903750242665,
+      "execution_seconds": 0.0038084159896243364,
+      "method_seconds": 0.8192128340015188,
+      "fits": 1
+    },
+    "warm": {
+      "seconds": 6.6050076659885235,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5129933339776471,
+        "native_dataset": 1.5280140000104439,
+        "import": 2.0448222089908086,
+        "fit": 2.029280250018928
+      },
+      "compile_seconds": 1.080566624936182,
+      "execution_seconds": 0.0037027079961262643,
+      "method_seconds": 0.18919554201420397,
+      "fits": 1
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 1,
+        "combine": 1
+      },
+      "r": {
+        "combine_jax": 1.5609804391860962,
+        "combine": 1.5617926120758057
+      }
+    }
+  },
+  "scan_part5_envelope": {
+    "command": [
+      "-M MultiDimFit ../datacard_part5.root -m 125 --freezeParameters MH -n .scan.multidimfit --algo grid --points 20 --cminDefaultMinimizerStrategy 0 --saveSpecifiedIndex pdfindex_Tag0 --setParameterRanges r=0.5,2.5 --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 18.767099041986512,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5122912499937229,
+        "native_dataset": 1.5308826660038903,
+        "import": 2.032857459009392,
+        "fit": 14.231706291990122
+      },
+      "compile_seconds": 12.868914833001327,
+      "execution_seconds": 0.04227170493686572,
+      "method_seconds": 0.892159958020784,
+      "fits": 21
+    },
+    "warm": {
+      "seconds": 8.128069957980188,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5135256249923259,
+        "native_dataset": 1.5367800829990301,
+        "import": 2.0343308329756837,
+        "fit": 3.549714333988959
+      },
+      "compile_seconds": 2.007162875990616,
+      "execution_seconds": 0.04194766591535881,
+      "method_seconds": 0.2838600839895662,
+      "fits": 21
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 21,
+        "combine": 21
+      },
+      "r": {
+        "combine_jax": 1.5609804391860962,
+        "combine": 1.5617926120758057
+      },
+      "points_compared": 20,
+      "max_abs_diff_2dnll": 1.8822917938232422
+    }
+  },
+  "scan_part5_fix_exp": {
+    "command": [
+      "-M MultiDimFit ../datacard_part5.root -m 125 --freezeParameters MH,pdfindex_Tag0 --setParameters pdfindex_Tag0=0 -n .scan.multidimfit.fix_exp --algo grid --points 20 --cminDefaultMinimizerStrategy 0 --saveSpecifiedIndex pdfindex_Tag0 --setParameterRanges r=0.5,2.5 --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 8.142498208006145,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5088742499938235,
+        "native_dataset": 1.5270785419852473,
+        "import": 2.0421618330001365,
+        "fit": 3.564640749973478
+      },
+      "compile_seconds": 2.2677543310273904,
+      "execution_seconds": 0.009819206985412166,
+      "method_seconds": 0.2692972499935422,
+      "fits": 21
+    },
+    "warm": {
+      "seconds": 6.582805042009568,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.513365791994147,
+        "native_dataset": 1.5357020420196932,
+        "import": 2.035127832990838,
+        "fit": 2.0359209580055904
+      },
+      "compile_seconds": 0.8090142090804875,
+      "execution_seconds": 0.009945751022314653,
+      "method_seconds": 0.08419720799429342,
+      "fits": 21
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 21,
+        "combine": 21
+      },
+      "r": {
+        "combine_jax": 1.5615962743759155,
+        "combine": 1.5598394870758057
+      },
+      "points_compared": 20,
+      "max_abs_diff_2dnll": 0.000263214111328125
+    }
+  },
+  "scan_part5_idx0_nll": {
+    "command": [
+      "-M MultiDimFit ../datacard_part5.root -m 125 --freezeParameters MH,pdfindex_Tag0 --setParameters pdfindex_Tag0=0 -n .scan.part5.idx0 --algo grid --points 20 --cminDefaultMinimizerStrategy 0 --saveNLL --setParameterRanges r=0.5,2.5 --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 8.141314167005476,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5121281659812666,
+        "native_dataset": 1.529971417010529,
+        "import": 2.0400846250122413,
+        "fit": 3.568740999995498
+      },
+      "compile_seconds": 2.3206750430108514,
+      "execution_seconds": 0.010521458927541971,
+      "method_seconds": 0.2465531670022756,
+      "fits": 21
+    },
+    "warm": {
+      "seconds": 6.606872959004249,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5138052919937763,
+        "native_dataset": 1.5266067089978606,
+        "import": 2.0338632090133615,
+        "fit": 2.041400334011996
+      },
+      "compile_seconds": 0.9649295830749907,
+      "execution_seconds": 0.008110332913929597,
+      "method_seconds": 0.09407916700001806,
+      "fits": 21
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 21,
+        "combine": 21
+      },
+      "r": {
+        "combine_jax": 1.5615962743759155,
+        "combine": 1.5598394870758057
+      },
+      "points_compared": 20,
+      "max_abs_diff_2dnll": 0.000263214111328125
+    }
+  },
+  "scan_part5_idx1_nll": {
+    "command": [
+      "-M MultiDimFit ../datacard_part5.root -m 125 --freezeParameters MH,pdfindex_Tag0 --setParameters pdfindex_Tag0=1 -n .scan.part5.idx1 --algo grid --points 20 --cminDefaultMinimizerStrategy 0 --saveNLL --setParameterRanges r=0.5,2.5 --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 8.144232041988289,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5133259999856818,
+        "native_dataset": 1.5252728750056121,
+        "import": 2.044496291986434,
+        "fit": 3.5726065000053495
+      },
+      "compile_seconds": 2.191256375022931,
+      "execution_seconds": 0.013195583946071565,
+      "method_seconds": 0.2612481249962002,
+      "fits": 21
+    },
+    "warm": {
+      "seconds": 6.592614124994725,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5129611660086084,
+        "native_dataset": 1.537349207996158,
+        "import": 2.0343514580163173,
+        "fit": 2.0342486249865033
+      },
+      "compile_seconds": 0.7888335420866497,
+      "execution_seconds": 0.010254335997160524,
+      "method_seconds": 0.08403220801847056,
+      "fits": 21
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 21,
+        "combine": 21
+      },
+      "r": {
+        "combine_jax": 1.543529748916626,
+        "combine": 1.543196439743042
+      },
+      "points_compared": 20,
+      "max_abs_diff_2dnll": 0.0001366138458251953
+    }
+  },
+  "scan_part5_idx2_nll": {
+    "command": [
+      "-M MultiDimFit ../datacard_part5.root -m 125 --freezeParameters MH,pdfindex_Tag0 --setParameters pdfindex_Tag0=2 -n .scan.part5.idx2 --algo grid --points 20 --cminDefaultMinimizerStrategy 0 --saveNLL --setParameterRanges r=0.5,2.5 --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 9.13314345802064,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5133101250103209,
+        "native_dataset": 1.5358857919927686,
+        "import": 2.0481766249868087,
+        "fit": 4.5608192090003286
+      },
+      "compile_seconds": 3.0225984579883516,
+      "execution_seconds": 0.01294000301277265,
+      "method_seconds": 0.26308087501092814,
+      "fits": 21
+    },
+    "warm": {
+      "seconds": 6.629229417012539,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5134847500012256,
+        "native_dataset": 1.538145958998939,
+        "import": 2.0326238330162596,
+        "fit": 2.0438445420004427
+      },
+      "compile_seconds": 1.1351390009804163,
+      "execution_seconds": 0.01031070898170583,
+      "method_seconds": 0.09383420797530562,
+      "fits": 21
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 21,
+        "combine": 21
+      },
+      "r": {
+        "combine_jax": 2.0557010173797607,
+        "combine": 2.0556654930114746
+      },
+      "points_compared": 20,
+      "max_abs_diff_2dnll": 3.814697265625e-05
+    }
+  },
+  "scan_part5_envelope_nll": {
+    "command": [
+      "-M MultiDimFit ../datacard_part5.root -m 125 --freezeParameters MH -n .scan.part5.envelope_nll --algo grid --points 20 --cminDefaultMinimizerStrategy 0 --saveSpecifiedIndex pdfindex_Tag0 --saveNLL --setParameterRanges r=0.5,2.5 --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 18.89884904201608,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5136812499840744,
+        "native_dataset": 1.533980625012191,
+        "import": 2.0425191670074128,
+        "fit": 14.243844542012084
+      },
+      "compile_seconds": 12.87365387394675,
+      "execution_seconds": 0.043710791040211916,
+      "method_seconds": 0.8782284999906551,
+      "fits": 21
+    },
+    "warm": {
+      "seconds": 7.610221458016895,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5040430829976685,
+        "native_dataset": 1.5327186659851577,
+        "import": 2.036628625006415,
+        "fit": 3.0473934169858694
+      },
+      "compile_seconds": 1.915358249010751,
+      "execution_seconds": 0.042466581013286486,
+      "method_seconds": 0.28547904099104926,
+      "fits": 21
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 21,
+        "combine": 21
+      },
+      "r": {
+        "combine_jax": 1.5609804391860962,
+        "combine": 1.5617926120758057
+      },
+      "points_compared": 20,
+      "max_abs_diff_2dnll": 1.8822917938232422
+    }
+  },
+  "bias_part5_envelope": {
+    "command": [
+      "-M MultiDimFit ../datacard_part5.root -m 125 --freezeParameters MH --setParameters pdfindex_Tag0=0 -t 1000 -n .bias_part5_envelope --expectSignal 1 --cminDefaultMinimizerStrategy 0 --saveSpecifiedIndex pdfindex_Tag0 --redefineSignalPOIs r"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r"
+    ],
+    "toys": 1000,
+    "cold": {
+      "seconds": 40.17392387500149,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.513166166987503,
+        "native_toys": 1.0230849159997888,
+        "native_dataset": 1.537900625000475,
+        "import": 11.6956465409894,
+        "fit": 24.914431917015463
+      },
+      "compile_seconds": 6.7741114989621565,
+      "execution_seconds": 2.4244826278300025,
+      "method_seconds": 17.8628312079818,
+      "fits": 1000
+    },
+    "warm": {
+      "seconds": 34.03908162500011,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5113575830182526,
+        "native_toys": 1.0280419159971643,
+        "native_dataset": 1.5363193749799393,
+        "import": 11.198065707983915,
+        "fit": 19.281483416008996
+      },
+      "compile_seconds": 1.0659040839818772,
+      "execution_seconds": 2.3928637043572962,
+      "method_seconds": 17.357260208023945,
+      "fits": 1000
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 1000,
+        "combine": 1000
+      },
+      "r": {
+        "toys": 1000,
+        "median_abs_diff": 0.0007827281951904297,
+        "max_abs_diff": 0.29024839401245117
+      }
+    }
+  },
+  "bestfit_part6": {
+    "command": [
+      "-M MultiDimFit ../datacard_part6_combined_multiSignalModel.root -m 125 --freezeParameters MH -n .bestfit.part6 --cminDefaultMinimizerStrategy 0 -P r_ggH -P r_VBF --saveSpecifiedIndex pdfindex_Tag0,pdfindex_Tag1 --redefineSignalPOIs r_ggH,r_VBF"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r_ggH,r_VBF"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 10.68408416697639,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5129119159828406,
+        "native_dataset": 1.5180367499997374,
+        "import": 2.0433092919993214,
+        "fit": 6.106781874987064
+      },
+      "compile_seconds": 4.984329167986289,
+      "execution_seconds": 0.010033083002781495,
+      "method_seconds": 0.8210423749987967,
+      "fits": 1
+    },
+    "warm": {
+      "seconds": 7.637010749982437,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5133733339898754,
+        "native_dataset": 1.5242558750032913,
+        "import": 2.048984124994604,
+        "fit": 3.050552707980387
+      },
+      "compile_seconds": 2.081377333001001,
+      "execution_seconds": 0.010115625016624108,
+      "method_seconds": 0.20498149999184534,
+      "fits": 1
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 1,
+        "combine": 1
+      },
+      "r_ggH": {
+        "combine_jax": 1.4830056428909302,
+        "combine": 1.4821633100509644
+      },
+      "r_VBF": {
+        "combine_jax": 0.5471261143684387,
+        "combine": 0.5476943254470825
+      }
+    }
+  },
+  "scan_part6_r_ggH": {
+    "command": [
+      "-M MultiDimFit ../datacard_part6_combined_multiSignalModel.root -m 125 --freezeParameters MH -n .scan.part6_multiSignalModel_ggH --algo grid --points 20 --cminDefaultMinimizerStrategy 0 --saveInactivePOI 1 -P r_ggH --floatOtherPOIs 1 --saveSpecifiedIndex pdfindex_Tag0,pdfindex_Tag1 --redefineSignalPOIs r_ggH,r_VBF --setParameterRanges r_ggH=0,2"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r_ggH,r_VBF",
+      "--setParameterRanges r_ggH=0,2"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 15.731486790988129,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5129856250132434,
+        "native_dataset": 1.5341927089903038,
+        "import": 2.0364724170067348,
+        "fit": 11.189807749993633
+      },
+      "compile_seconds": 9.674039957026253,
+      "execution_seconds": 0.14477875200100243,
+      "method_seconds": 1.095448582986137,
+      "fits": 21
+    },
+    "warm": {
+      "seconds": 9.626861750002718,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5130862919904757,
+        "native_dataset": 1.5326027919945773,
+        "import": 2.0437479589891154,
+        "fit": 5.082469750021119
+      },
+      "compile_seconds": 3.955127792985877,
+      "execution_seconds": 0.14039853899157606,
+      "method_seconds": 0.39198333301465027,
+      "fits": 21
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 21,
+        "combine": 21
+      },
+      "r_ggH": {
+        "combine_jax": 1.4830056428909302,
+        "combine": 1.4821633100509644
+      },
+      "r_VBF": {
+        "combine_jax": 0.5471261143684387,
+        "combine": 0.5476943254470825
+      },
+      "points_compared": 20,
+      "max_abs_diff_2dnll": 6.357700347900391
+    }
+  },
+  "scan_part6_r_VBF": {
+    "command": [
+      "-M MultiDimFit ../datacard_part6_combined_multiSignalModel.root -m 125 --freezeParameters MH -n .scan.part6_multiSignalModel_VBF --algo grid --points 20 --cminDefaultMinimizerStrategy 0 --saveInactivePOI 1 -P r_VBF --floatOtherPOIs 1 --saveSpecifiedIndex pdfindex_Tag0,pdfindex_Tag1 --redefineSignalPOIs r_ggH,r_VBF --setParameterRanges r_VBF=0,3"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r_ggH,r_VBF",
+      "--setParameterRanges r_VBF=0,3"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 15.74993175000418,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5129982910002582,
+        "native_dataset": 1.5265766250086017,
+        "import": 2.047239666018868,
+        "fit": 11.189258208993124
+      },
+      "compile_seconds": 9.58192645793315,
+      "execution_seconds": 0.1113287519547157,
+      "method_seconds": 1.1498376250092406,
+      "fits": 21
+    },
+    "warm": {
+      "seconds": 9.631507249985589,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5097138750134036,
+        "native_dataset": 1.5303829999757,
+        "import": 2.0416469580086414,
+        "fit": 5.073944958014181
+      },
+      "compile_seconds": 3.9170528760005254,
+      "execution_seconds": 0.10961762195802294,
+      "method_seconds": 0.36167016701074317,
+      "fits": 21
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 21,
+        "combine": 21
+      },
+      "r_ggH": {
+        "combine_jax": 1.4830056428909302,
+        "combine": 1.4821633100509644
+      },
+      "r_VBF": {
+        "combine_jax": 0.5471261143684387,
+        "combine": 0.5476943254470825
+      },
+      "points_compared": 20,
+      "max_abs_diff_2dnll": 0.00012493133544921875
+    }
+  },
+  "scan2d_part6": {
+    "command": [
+      "-M MultiDimFit ../datacard_part6_combined_multiSignalModel.root -m 125 --freezeParameters MH -n .scan2D.part6_multiSignalModel --algo grid --points 800 --cminDefaultMinimizerStrategy 0 -P r_ggH -P r_VBF --setParameterRanges r_ggH=0.5,2.5:r_VBF=-1,2 --redefineSignalPOIs r_ggH,r_VBF"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r_ggH,r_VBF"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 25.9133190420107,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5137652079865802,
+        "native_dataset": 1.526431833015522,
+        "import": 2.046072750003077,
+        "fit": 21.369562416977715
+      },
+      "compile_seconds": 9.338103124988265,
+      "execution_seconds": 4.920184150600107,
+      "method_seconds": 11.329792584001552,
+      "fits": 842
+    },
+    "warm": {
+      "seconds": 19.866188916988904,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5115459999942686,
+        "native_dataset": 1.536330375005491,
+        "import": 2.037827374995686,
+        "fit": 15.279128875001334
+      },
+      "compile_seconds": 3.9326103319763206,
+      "execution_seconds": 4.808741108281538,
+      "method_seconds": 10.444989750016248,
+      "fits": 842
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 842,
+        "combine": 842
+      },
+      "r_ggH": {
+        "combine_jax": 1.4830056428909302,
+        "combine": 1.4832769632339478
+      },
+      "r_VBF": {
+        "combine_jax": 0.5471261143684387,
+        "combine": 0.5452988147735596
+      },
+      "points_compared": 841,
+      "max_abs_diff_2dnll": 6.6933441162109375
+    }
+  },
+  "robusthesse_part6": {
+    "command": [
+      "-M MultiDimFit ../datacard_part6_combined_multiSignalModel.root -m 125 --freezeParameters MH -n .robustHesse.part6_multiSignalModel --cminDefaultMinimizerStrategy 0 -P r_ggH -P r_VBF --setParameterRanges r_ggH=0.5,2.5:r_VBF=-1,2 --saveFitResult --redefineSignalPOIs r_ggH,r_VBF"
+    ],
+    "adapted": [
+      "--redefineSignalPOIs r_ggH,r_VBF",
+      "without --robustHesse (covariance from --saveFitResult)"
+    ],
+    "toys": null,
+    "cold": {
+      "seconds": 21.362111750000622,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5132626249978784,
+        "native_dataset": 1.526337749994127,
+        "import": 2.044767583021894,
+        "fit": 15.268459375016391,
+        "save_fit_result": 1.5348328750114888
+      },
+      "compile_seconds": 12.998313667980256,
+      "execution_seconds": 0.07351375100552104,
+      "method_seconds": 5.222045542002888,
+      "fits": 43
+    },
+    "warm": {
+      "seconds": 13.22922649999964,
+      "status": "ok",
+      "stages": {
+        "device_check": 0.5143822079990059,
+        "native_dataset": 1.533331749989884,
+        "import": 2.0452117919921875,
+        "fit": 7.122754958982114,
+        "save_fit_result": 1.5285674999759067
+      },
+      "compile_seconds": 5.403443997056456,
+      "execution_seconds": 0.07081679091788828,
+      "method_seconds": 2.0871723750024103,
+      "fits": 43
+    },
+    "status": "ok",
+    "compare": {
+      "entries": {
+        "combine_jax": 1,
+        "combine": 1
+      },
+      "r_ggH": {
+        "combine_jax": 1.4830056428909302,
+        "combine": 1.4832769632339478
+      },
+      "r_VBF": {
+        "combine_jax": 0.5471261143684387,
+        "combine": 0.5452988147735596
+      }
+    }
+  },
+  "impacts_part6": {
+    "command": [
+      "-M MultiDimFit ../datacard_part6_combined_multiSignalModel.root -m 125 --freezeParameters MH --redefineSignalPOIs r_ggH --algo batch-impacts --robustFit 1 --cminDefaultMinimizerStrategy 0",
+      "-M MultiDimFit ../datacard_part6_combined_multiSignalModel.root -m 125 --freezeParameters MH --redefineSignalPOIs r_VBF --algo batch-impacts --robustFit 1 --cminDefaultMinimizerStrategy 0"
+    ],
+    "adapted": [
+      "--algo batch-impacts, one command per POI"
+    ],
+    "toys": null,
+    "cold": {
+      "runs": [
+        {
+          "seconds": 22.89469154199469,
+          "status": "ok",
+          "stages": {
+            "device_check": 0.5094972090155352,
+            "native_dataset": 1.526985667005647,
+            "import": 2.5455400409991853,
+            "fit": 17.795176584011642
+          },
+          "compile_seconds": 16.14541945804376,
+          "execution_seconds": 0.2407518340041861,
+          "method_seconds": 12.624703874986153,
+          "fits": 43,
+          "impact_parameters_skipped": [
+            {
+              "parameter": "alpha_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "alpha_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_1_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_1_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_2_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_2_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_3_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_3_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_4_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_4_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "pow_1_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "pow_1_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            }
+          ],
+          "impact_method": "batched"
+        },
+        {
+          "seconds": 13.292410249996465,
+          "status": "ok",
+          "stages": {
+            "device_check": 0.5082905839954037,
+            "native_dataset": 1.5381674999953248,
+            "import": 2.0418134999927133,
+            "fit": 8.654832166997949
+          },
+          "compile_seconds": 7.009020540979691,
+          "execution_seconds": 0.24934029200812802,
+          "method_seconds": 5.648426250001648,
+          "fits": 43,
+          "impact_parameters_skipped": [
+            {
+              "parameter": "alpha_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "alpha_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_1_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_1_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_2_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_2_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_3_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_3_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_4_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_4_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "pow_1_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "pow_1_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            }
+          ],
+          "impact_method": "batched"
+        }
+      ],
+      "seconds": 36.187101791991154,
+      "status": "ok",
+      "compile_seconds": 23.154439999023452,
+      "execution_seconds": 0.4900921260123141,
+      "method_seconds": 18.2731301249878
+    },
+    "warm": {
+      "runs": [
+        {
+          "seconds": 12.770072915998753,
+          "status": "ok",
+          "stages": {
+            "device_check": 0.5129607080016285,
+            "native_dataset": 1.523963499988895,
+            "import": 2.048038666980574,
+            "fit": 8.158377499989001
+          },
+          "compile_seconds": 6.78062237604172,
+          "execution_seconds": 0.23956670696497895,
+          "method_seconds": 5.342628999991575,
+          "fits": 43,
+          "impact_parameters_skipped": [
+            {
+              "parameter": "alpha_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "alpha_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_1_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_1_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_2_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_2_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_3_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_3_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_4_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_4_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "pow_1_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "pow_1_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            }
+          ],
+          "impact_method": "batched"
+        },
+        {
+          "seconds": 12.670424500014633,
+          "status": "ok",
+          "stages": {
+            "device_check": 0.5128766249981709,
+            "native_dataset": 1.5138897089927923,
+            "import": 2.0387231250060722,
+            "fit": 8.134866875014268
+          },
+          "compile_seconds": 6.769733416032977,
+          "execution_seconds": 0.24226400002953596,
+          "method_seconds": 5.361973416991532,
+          "fits": 43,
+          "impact_parameters_skipped": [
+            {
+              "parameter": "alpha_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "alpha_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_1_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_1_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_2_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_2_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_3_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_3_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_4_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "poly_4_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "pow_1_Tag0",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            },
+            {
+              "parameter": "pow_1_Tag1",
+              "reason": "shape parameter of RooMultiPdf alternatives: a conditional fit cannot fix it while the indices are profiled"
+            }
+          ],
+          "impact_method": "batched"
+        }
+      ],
+      "seconds": 25.440497416013386,
+      "status": "ok",
+      "compile_seconds": 13.550355792074697,
+      "execution_seconds": 0.4818307069945149,
+      "method_seconds": 10.704602416983107
+    },
+    "status": "ok",
+    "compare": {
+      "r_ggH": {
+        "max_abs_diff_impact": 0.002151012420654297,
+        "parameter": "alphaS_ggH",
+        "compared": 19,
+        "missing": [
+          "alpha_Tag0",
+          "alpha_Tag1"
+        ]
+      },
+      "r_VBF": {
+        "max_abs_diff_impact": 0.0024926066398620605,
+        "parameter": "pdf_Higgs_qqH",
+        "compared": 19,
+        "missing": [
+          "alpha_Tag0",
+          "alpha_Tag1"
+        ]
+      }
+    }
+  }
+}

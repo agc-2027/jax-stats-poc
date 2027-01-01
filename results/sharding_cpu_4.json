@@ -1,0 +1,21 @@
+{
+  "devices": [
+    "cpu:0",
+    "cpu:1",
+    "cpu:2",
+    "cpu:3"
+  ],
+  "n_devices": 4,
+  "bias_fit_poly_1000_singles/spmd": {
+    "first_call": 3.366480541997589,
+    "steady": 1.5522390420082957
+  },
+  "bias_part5_envelope_1000/spmd": {
+    "first_call": 1.7241553330095485,
+    "steady": 1.050670500000706
+  },
+  "scan2d_part6/per_device": {
+    "first_call": 21.09365450000041,
+    "steady": 11.539108833007049
+  }
+}

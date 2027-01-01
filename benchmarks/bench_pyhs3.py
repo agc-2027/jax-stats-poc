@@ -10,9 +10,11 @@ Combine's own workspaces (`bench_parts`): exported with Combine PR #1297 (export
 tasks of bench_jax.py that pyhs3 can run, with every backend: the 68% interval of r (MINOS), the binned best fit,
 goodness of fit on the data, and in part 3 the best fit, the 20-point scans (all nuisances floating, and frozen at
 the best fit) and the impacts of the 16 other parameters (MINOS crossings + a fit at each); the fits and scans also
-with jaxify + optimistix + vmap. Not possible in pyhs3: toys of these models (pyhs3 generates toys and swaps data
-only for HistFactory channels; the weights of the binned data are baked in), part 4's polynomial (no Chebychev) and
-parts 5-6 (no RooMultiPdf, and Combine's RooMultiPdf has no HS3 export).
+with jaxify + optimistix + vmap. Toys (1000 for the goodness of fit and for part 4's bias study) need the data as an
+input of the compiled NLL, which pyhs3 has only for binned channels: `binned_model` rewrites those exports with HS3
+v0.3's `bincounts_extended_dist`. Its bins hold the integral of the model, where Combine takes the density at the bin
+centre. Only for the compiled backends: jaxify bakes the data in. Not possible in pyhs3: parts 5-6 (no RooMultiPdf, and
+Combine's RooMultiPdf has no HS3 export).
 
 iminuit runs with its default strategy 1 (pyhs3's documentation suggests 0, which skips MIGRAD's numerical
 second-derivative checks and is less robust).
@@ -32,6 +34,7 @@ import statistics
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -58,6 +61,9 @@ BACKENDS = {
 }
 if os.environ.get("PYHS3_BACKENDS"):  # e.g. "jax": only those compiled backends (jaxify + optimistix always runs)
     BACKENDS = {k: v for k, v in BACKENDS.items() if k in os.environ["PYHS3_BACKENDS"].split(",")}
+
+
+N_TOYS = 1000
 
 
 def timeit(fn, repeat=20):
@@ -214,6 +220,116 @@ def saturated(spec, nll_value):
     return 2.0 * (nll_value - 0.5 * math.log(2 * math.pi) * len(constraints(spec)) - sat)
 
 
+def binned_model(part):
+    """Combine's export `part` (320 bins, written as weighted bin centres) as a Poisson count per bin: the extended
+    mixture becomes the yield times its normalised density, integrated over each bin."""
+    import pyhs3
+
+    spec = json.loads((EXPORTS / f"{part}.json").read_text())
+    (mixture,) = [d for d in spec["distributions"] if d["name"] == "pdf_binTag0_nuis"]
+    (data,) = spec["data"]
+    (axis,) = data["axes"]
+    axis["nbins"] = len(data["weights"])
+    spec["data"] = [{"name": data["name"], "type": "binned", "axes": [axis], "contents": data["weights"]}]
+    spec["functions"].append({"name": "total_yield", "type": "sum", "summands": mixture["coefficients"]})
+    counts = {"name": "counts", "type": "bincounts_extended_dist", "rate": "total_yield", "dist": mixture["name"]}
+    spec["distributions"].append(counts | {"axes": [axis]})
+    (likelihood,) = [x for x in spec["likelihoods"] if x["name"] == "model_s_data_obs"]
+    likelihood["distributions"] = ["counts"]
+    spec["likelihoods"], spec["analyses"] = (
+        [x for x in spec[key] if x["name"] == "model_s_data_obs"] for key in ("likelihoods", "analyses")
+    )
+    ws = pyhs3.Workspace(**spec)
+    return spec, ws.model(analysis="model_s_data_obs", parameter_set="default_values", progress=False)
+
+
+def generate(spec, model, r, n_toys=N_TOYS):
+    """Combine's default toys (`-t N`): per toy every constrained nuisance is drawn from its constraint, then every bin
+    is Poisson-fluctuated around the expectation."""
+    rng = np.random.default_rng(123456)
+    names = constraints(spec)
+    toys = []
+    for theta in rng.standard_normal((n_toys, len(names))):
+        point = {**model.free_params, "r": r, **dict(zip(names, theta, strict=True))}
+        toys.append(rng.poisson(model.expected_data(**point)["counts"]).astype(float))
+    return toys
+
+
+def on_data(nll, counts):
+    """`nll` (compiled with data_inputs) on one toy, as `migrad` takes it."""
+    data = {"counts": counts}
+    return SimpleNamespace(
+        value=lambda x: nll.value(x, data=data),
+        grad=lambda x: nll.grad(x, data=data),
+        parameter_names=nll.parameter_names,
+        bounds=nll.bounds,
+    )
+
+
+def toys_backend(options):
+    """Goodness of fit with toys, toy generation and part 4's bias study, one toy after the other, timed once."""
+    from scipy.special import gammaln
+
+    out = {}
+
+    def compiled(part):
+        t0 = time.perf_counter()
+        spec, model = binned_model(part)
+        nll = model.compile_nll(data_inputs=True, **options)
+        x0 = np.asarray(nll.initial, dtype=float)
+        nll.value_and_grad(x0)
+        model.expected_data(**model.free_params)  # its first call compiles
+        out.setdefault("compile", {})[part] = time.perf_counter() - t0
+        return spec, model, nll, x0
+
+    # part 2: saturated goodness of fit, 1000 toys at Combine's default r = 0: generate + fit
+    spec, model, nll, x0 = compiled("part2_binned")
+    constant = 0.5 * math.log(2 * math.pi) * len(constraints(spec))  # as in `saturated`
+
+    def statistic(n):
+        sat = np.sum(n - np.where(n > 0, n * np.log(np.where(n > 0, n, 1.0)), 0.0) + gammaln(n + 1))
+        return 2.0 * (migrad(on_data(nll, n), x0).fval - constant - sat)
+
+    observed = statistic(np.asarray(model.observed_data["counts"]))
+    t0 = time.perf_counter()
+    q = np.array([statistic(n) for n in generate(spec, model, r=0.0)])
+    out["gof_part2_toys_1000"] = {
+        "steady": time.perf_counter() - t0,
+        "q_data": observed,
+        "q_mean": float(np.nanmean(q)),
+        "failed": int(np.sum(~np.isfinite(q))),
+        "p_value": float(np.mean(q >= observed)),
+    }
+
+    # part 4: 1000 toys of the exponential model at r = 1, fitted with the polynomial: best fit + MINOS interval of r
+    spec, model, _, _ = compiled("part4_exp")
+    t0 = time.perf_counter()
+    toys = generate(spec, model, r=1.0)
+    out["toys_generate_1000"] = {"steady": time.perf_counter() - t0}
+    _, _, nll, x0 = compiled("part4_poly")
+    pulls, failed = [], 0
+    t0 = time.perf_counter()
+    for n in toys:
+        m = migrad(on_data(nll, n), x0)
+        try:
+            m.minos("r")
+            valid = m.merrors["r"].is_valid
+        except RuntimeError:  # iminuit refuses MINOS when MIGRAD found no valid minimum
+            valid = False
+        if not valid:
+            failed += 1
+            continue
+        r, error = m.values["r"], m.merrors["r"]
+        pulls.append((1.0 - r) / (error.upper if r < 1.0 else -error.lower))
+    out["bias_fit_poly_1000_singles"] = {
+        "steady": time.perf_counter() - t0,
+        "pull_mean": float(np.mean(pulls)),
+        "pull_std": float(np.std(pulls)),
+        "failed": failed,
+    }
+    return out
+
+
 def parts_backend(label, options):
     """The tasks on Combine's exported workspaces with one compiled backend + iminuit."""
     out = {}
@@ -260,10 +376,15 @@ def parts_backend(label, options):
     names = [n for n in nll.parameter_names if n != "r"]
 
     def impacts():
+        # one fit from the start values, then MINOS on it: MIGRAD restarted at its own minimum stops at once with a
+        # meaningless covariance, from which MINOS fails
         result = {}
+        m = migrad(nll, x0)
+        m.minos(*names)
+        invalid = [n for n in names if not m.merrors[n].is_valid]
+        if invalid:
+            print(f"{label}: invalid MINOS intervals: {invalid}", flush=True)
         for n in names:
-            m = migrad(nll, best)
-            m.minos(n)
             lo, hi = m.values[n] + m.merrors[n].lower, m.values[n] + m.merrors[n].upper
             result[n] = [migrad(nll, best, {n: lo}).values["r"], migrad(nll, best, {n: hi}).values["r"]]
         return result
@@ -271,8 +392,8 @@ def parts_backend(label, options):
     t, r_at = measure(impacts)
     out["impacts_part3"] = {"steady": t, "parameters": len(names), "r_at_crossings": r_at}
 
-    # part 4: each background function fitted to the data (no Chebychev in pyhs3: exp and pow)
-    for fn in ("exp", "pow"):
+    # part 4: each background function fitted to the data
+    for fn in ("exp", "poly", "pow"):
         _, nll4, x4 = compiled(f"part4_{fn}")
         t, m4 = measure(lambda nll4=nll4, x4=x4: migrad(nll4, x4))
         out[f"bestfit_part4_{fn}"] = {"steady": t, "r": m4.values["r"]}
@@ -300,7 +421,9 @@ def parts_backend(label, options):
         f"{out['bestfit_part3']['steady'] * 1e3:.1f} ms (r = {values['r']:.4f}) | scans "
         f"{out['scan_part3']['steady'] * 1e3:.0f} / {out['scan_part3_statonly']['steady'] * 1e3:.0f} ms | impacts "
         f"{out['impacts_part3']['steady']:.2f} s | freeze-theory scan {out['scan_part3_freezetheory']['steady'] * 1e3:.0f} ms"
-        f" | part 4 exp / pow {out['bestfit_part4_exp']['steady'] * 1e3:.1f} / {out['bestfit_part4_pow']['steady'] * 1e3:.1f} ms"
+        f" | part 4 exp / poly / pow "
+        + " / ".join(f"{out[f'bestfit_part4_{fn}']['steady'] * 1e3:.1f}" for fn in ("exp", "poly", "pow"))
+        + " ms"
         f" | Asimov scan {out['scan_part1_asimov']['steady'] * 1e3:.0f} ms | fits to simulation "
         + " / ".join(f"{out[k]['steady'] * 1e3:.0f}" for k in SIM_FITS)
         + " ms",
@@ -388,7 +511,7 @@ def parts_jaxify():
         t_, _ = measure(lambda: jax.block_until_ready(bf()))
         return t_, res, names_, fit_
 
-    for fn in ("exp", "pow"):
+    for fn in ("exp", "poly", "pow"):
         t, (_, xb), n4, _ = fitted(f"part4_{fn}")
         out[f"bestfit_part4_{fn}"] = {"steady": t, "r": float(xb[n4.index("r")])}
     _, (nlla, xa), na, fita = fitted("tutorial/part2_asimov")
@@ -411,7 +534,9 @@ def parts_jaxify():
         f"(q = {out['gof_part2_data']['q']:.3f}) | p3 fit {out['bestfit_part3']['steady'] * 1e3:.1f} ms "
         f"(r = {out['bestfit_part3']['r']:.4f}) | vmapped scans {out['scan_part3']['steady'] * 1e3:.0f} / "
         f"{out['scan_part3_statonly']['steady'] * 1e3:.0f} / {out['scan_part3_freezetheory']['steady'] * 1e3:.0f} ms"
-        f" | part 4 exp / pow {out['bestfit_part4_exp']['steady'] * 1e3:.1f} / {out['bestfit_part4_pow']['steady'] * 1e3:.1f} ms"
+        f" | part 4 exp / poly / pow "
+        + " / ".join(f"{out[f'bestfit_part4_{fn}']['steady'] * 1e3:.1f}" for fn in ("exp", "poly", "pow"))
+        + " ms"
         f" | Asimov scan {out['scan_part1_asimov']['steady'] * 1e3:.0f} ms | fits to simulation "
         + " / ".join(f"{out[k]['steady'] * 1e3:.0f}" for k in SIM_FITS)
         + " ms",
@@ -428,6 +553,16 @@ def bench_parts():
         except Exception as e:
             print(f"{label}: failed: {type(e).__name__}: {e}"[:300], flush=True)
             out[label] = {"error": f"{type(e).__name__}: {e}"[:300]}
+            continue
+        try:
+            toys = toys_backend(options)
+        except Exception as e:  # keep the other tasks
+            print(f"{label}: toys failed: {type(e).__name__}: {e}"[:300], flush=True)
+            out[label]["toys_error"] = f"{type(e).__name__}: {e}"[:300]
+            continue
+        out[label]["compile"] |= {f"{k} (binned, data as input)": v for k, v in toys.pop("compile").items()}
+        out[label] |= toys
+        print(f"{label:10s} " + " | ".join(f"{k} {v['steady']:.3g} s" for k, v in toys.items()), flush=True)
     out["jaxify+optimistix"] = parts_jaxify()
     return out
 

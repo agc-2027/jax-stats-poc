@@ -1,0 +1,573 @@
+{
+  "_machine": {
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "processor": "arm",
+    "hep_combine": "hep-combine 2.4.0"
+  },
+  "bestfit_part1_binned": {
+    "seconds": 0.04963587500969879,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part1_binned.root -m 125 -n .bestfit.binned",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 1.5481621026992798,
+        "combine": 1.5482027530670166
+      },
+      "entries": {
+        "hep_combine": 1,
+        "combine": 1
+      }
+    }
+  },
+  "gof_part2_data": {
+    "seconds": 0.013062041020020843,
+    "status": "exit 1",
+    "command": "hep-combine gof datacard_part1_binned.txt --algo saturated --toys 0 --mass 125",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "error": ">>> Random number generator seed is 123456 | >>> Method used is GoodnessOfFit | combine: -M GoodnessOfFit on parametric/workspace inputs: supported methods are FitDiagnostics, MultiDimFit, Significance, AsymptoticLimits, GenerateOnly || native:   reading histograms from workspace_sig_with_norm.root | hep-combine: unsupported RooWorkspace shapes: workspace_sig:model_ggH_Tag0: shapes from a RooWorkspace are not supported yet",
+    "fallback": true
+  },
+  "gof_part2_toys": {
+    "seconds": 0.006902499997522682,
+    "status": "exit 1",
+    "command": "hep-combine gof datacard_part1_binned.txt --algo saturated --toys 1000 --mass 125",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "error": ">>> Random number generator seed is 123456 | >>> Method used is GoodnessOfFit | combine: -M GoodnessOfFit on parametric/workspace inputs: supported methods are FitDiagnostics, MultiDimFit, Significance, AsymptoticLimits, GenerateOnly || native:   reading histograms from workspace_sig_with_norm.root | hep-combine: unsupported RooWorkspace shapes: workspace_sig:model_ggH_Tag0: shapes from a RooWorkspace are not supported yet",
+    "fallback": true
+  },
+  "bestfit_part1": {
+    "seconds": 0.025068917020689696,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part1_with_norm.root -m 125 -n .bestfit",
+    "adapted": [
+      "--freezeParameters MH",
+      "--saveWorkspace"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 1.5471988916397095,
+        "combine": 1.547194242477417
+      },
+      "entries": {
+        "hep_combine": 1,
+        "combine": 1
+      }
+    }
+  },
+  "singles_part1": {
+    "seconds": 0.048959917010506615,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part1_with_norm.root -m 125 -n .singles --algo singles",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 1.5471988916397095,
+        "combine": 1.547194242477417
+      },
+      "entries": {
+        "hep_combine": 3,
+        "combine": 3
+      }
+    }
+  },
+  "scan_part1": {
+    "seconds": 0.049590625014388934,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part1_with_norm.root -m 125 -n .scan --algo grid --points 20 --setParameterRanges r=1,2",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 1.5471988916397095,
+        "combine": 1.54728102684021
+      },
+      "max_abs_diff_2dnll": 7.009506225585938e-05,
+      "entries": {
+        "hep_combine": 21,
+        "combine": 21
+      }
+    }
+  },
+  "scan_part1_asimov": {
+    "seconds": 0.02580408300855197,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part1_with_norm.root -m 125 -n .scan.asimov --algo grid --points 20 --setParameterRanges r=0.5,1.5 -t -1 --expectSignal 1",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 1.0,
+        "combine": 1.0004568099975586
+      },
+      "max_abs_diff_2dnll": 0.0021147727966308594,
+      "entries": {
+        "hep_combine": 21,
+        "combine": 21
+      }
+    }
+  },
+  "bestfit_part3": {
+    "seconds": 0.02523941601975821,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part3.root -m 125 -n .bestfit.with_syst --setParameterRanges r=0.5,2.5 --saveSpecifiedNuis CMS_scale_j,CMS_hgg_phoIdMva,nuisance_scale,nuisance_smear",
+    "adapted": [
+      "--freezeParameters MH",
+      "--saveWorkspace"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 1.5604020357131958,
+        "combine": 1.5584683418273926
+      },
+      "entries": {
+        "hep_combine": 1,
+        "combine": 1
+      }
+    }
+  },
+  "scan_part3": {
+    "seconds": 0.15378854199661873,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part3.root -m 125 -n .scan.with_syst --algo grid --points 20 --setParameterRanges r=0.5,2.5",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 1.5604020357131958,
+        "combine": 1.5584683418273926
+      },
+      "max_abs_diff_2dnll": 0.00015300512313842773,
+      "entries": {
+        "hep_combine": 21,
+        "combine": 21
+      }
+    }
+  },
+  "scan_part3_statonly": {
+    "seconds": 0.050201417005155236,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit higgsCombine.bestfit.with_syst.MultiDimFit.mH125.root -m 125 --freezeParameters allConstrainedNuisances -n .scan.with_syst.statonly_correct --algo grid --points 20 --setParameterRanges r=0.5,2.5 --snapshotName MultiDimFit",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 1.5598335266113281,
+        "combine": 1.5597240924835205
+      },
+      "max_abs_diff_2dnll": 6.771087646484375e-05,
+      "entries": {
+        "hep_combine": 21,
+        "combine": 21
+      }
+    }
+  },
+  "scan_part3_freezetheory": {
+    "seconds": 0.0870967909868341,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit higgsCombine.bestfit.with_syst.MultiDimFit.mH125.root -m 125 --freezeNuisanceGroups theory -n .scan.with_syst.freezeTheory --algo grid --points 20 --setParameterRanges r=0.5,2.5 --snapshotName MultiDimFit",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 1.5600225925445557,
+        "combine": 1.5596269369125366
+      },
+      "max_abs_diff_2dnll": 6.580352783203125e-05,
+      "entries": {
+        "hep_combine": 21,
+        "combine": 21
+      }
+    }
+  },
+  "impacts_part3": {
+    "seconds": 2.2919367480499204,
+    "status": "ok",
+    "command": "17 processes (initial fit + one per nuisance)",
+    "compare": {
+      "max_abs_diff_impact": 0.02898108959197998,
+      "parameters": 16
+    },
+    "adapted": [
+      "--robustFit 1"
+    ]
+  },
+  "bestfit_part4_exp": {
+    "seconds": 0.024030708009377122,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part4_exp.root -m 125 -n .bestfit.part4_exp",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 1.5617870092391968,
+        "combine": 1.5619672536849976
+      },
+      "entries": {
+        "hep_combine": 1,
+        "combine": 1
+      }
+    }
+  },
+  "bestfit_part4_poly": {
+    "seconds": 0.024217333004344255,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part4_poly.root -m 125 -n .bestfit.part4_poly",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 1.5434201955795288,
+        "combine": 1.5416520833969116
+      },
+      "entries": {
+        "hep_combine": 1,
+        "combine": 1
+      }
+    }
+  },
+  "bestfit_part4_pow": {
+    "seconds": 0.043806000001495704,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part4_pow.root -m 125 -n .bestfit.part4_pow",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 2.056053638458252,
+        "combine": 2.056523323059082
+      },
+      "entries": {
+        "hep_combine": 1,
+        "combine": 1
+      }
+    }
+  },
+  "generate_exp": {
+    "seconds": 0.007405000011203811,
+    "status": "exit 1",
+    "command": "hep-combine combine -M GenerateOnly datacard_part4_exp.root -m 125 -t 1000 -n .generate_exp --expectSignal 1 --saveToys",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "error": ">>> Random number generator seed is 123456 | >>> Method used is GenerateOnly | combine: GenerateOnly --saveToys is not supported on workspace or parametric datacard inputs (replayable event-level toys cannot be written to .toys.json yet); stopping rather than writing summary-only output"
+  },
+  "bias_truth_exp_fit_poly": {
+    "seconds": 0.007666499994229525,
+    "status": "exit 1",
+    "command": "hep-combine combine -M MultiDimFit datacard_part4_poly.root -m 125 -t 1000 -n .bias_truth_exp_fit_poly --expectSignal 1 --toysFile higgsCombine.generate_exp.GenerateOnly.mH125.123456.root --algo singles",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "error": ">>> Random number generator seed is 123456 | >>> Method used is MultiDimFit | combine: --toysFile is not supported on workspace or parametric datacard inputs; stopping rather than ignoring it"
+  },
+  "bias_study_part4": {
+    "seconds": 190.70520037499955,
+    "status": "ok",
+    "command": "hep-combine bias-study datacard_part5.root --poi r --mass 125 --inject 1 --truth 0 --seed 123456 --fit-fixed --json hep_bias_study_part4.json --toys 1000",
+    "adapted": [
+      "native command"
+    ],
+    "summary": [
+      "  bias-study truth=[model_exp_bkg_Tag0] mu=1.00 fit=[envelope]: med_pull=+2.0669+/-0.2679 width=6.759 cov68=9.0% (hesse_cov68=8.3%) (1000/1000) FAIL",
+      "",
+      "Truth              Fit                 mu_inj      Conv   MeanPull    MedPull +/- SE    Width  MeanBias   Cov68  Status",
+      "------------------------------------------------------------------------------------------------------------------------",
+      "model_exp_bkg_Tag0 envelope              1.00 1000/1000    -0.3741  +2.067 +/- 0.268    6.759   +0.2005    9.0%    FAIL",
+      "model_exp_bkg_Tag0 model_exp_bkg_Tag0    1.00 1000/1000    -0.5627  +1.911 +/- 0.260    6.561   +0.2191    8.9%    FAIL",
+      "model_exp_bkg_Tag0 model_poly_bkg_Ta\u2026    1.00 1000/1000    -0.4224  +1.952 +/- 0.256    6.457   +0.1973    8.4%    FAIL",
+      "model_exp_bkg_Tag0 model_pow_bkg_Tag0    1.00 1000/1000    +1.0467  +3.380 +/- 0.242    6.103   +0.8081    5.6%    FAIL",
+      "Overall envelope bias check (|median pull| < 0.14): FAIL",
+      "  warning: median-pull standard error (up to 0.2679) exceeds pull_threshold/3 (0.0467) at n_toys=1000; increase n_toys (e.g. >= 722) for a decisive bias verdict",
+      "wrote hep_bias_study_part4.json"
+    ]
+  },
+  "bestfit_part5_envelope": {
+    "seconds": 0.0485152090259362,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part5.root -m 125 -n .bestfit.part5 --cminDefaultMinimizerStrategy 0 --saveSpecifiedIndex pdfindex_Tag0 --setParameterRanges r=0.5,2.5",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 1.561790943145752,
+        "combine": 1.5617926120758057
+      },
+      "entries": {
+        "hep_combine": 1,
+        "combine": 1
+      }
+    }
+  },
+  "scan_part5_envelope": {
+    "seconds": 0.5010215420043096,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part5.root -m 125 -n .scan.multidimfit --algo grid --points 20 --cminDefaultMinimizerStrategy 0 --saveSpecifiedIndex pdfindex_Tag0 --setParameterRanges r=0.5,2.5",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 1.561790943145752,
+        "combine": 1.5617926120758057
+      },
+      "max_abs_diff_2dnll": 1.8822669982910156,
+      "entries": {
+        "hep_combine": 21,
+        "combine": 21
+      }
+    }
+  },
+  "scan_part5_fix_exp": {
+    "seconds": 0.02644745897850953,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part5.root -m 125 --freezeParameters pdfindex_Tag0 --setParameters pdfindex_Tag0=0 -n .scan.multidimfit.fix_exp --algo grid --points 20 --cminDefaultMinimizerStrategy 0 --saveSpecifiedIndex pdfindex_Tag0 --setParameterRanges r=0.5,2.5",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 1.561790943145752,
+        "combine": 1.5598394870758057
+      },
+      "max_abs_diff_2dnll": 0.00015544891357421875,
+      "entries": {
+        "hep_combine": 21,
+        "combine": 21
+      }
+    }
+  },
+  "scan_part5_idx0_nll": {
+    "seconds": 0.02603899998939596,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part5.root -m 125 --freezeParameters pdfindex_Tag0 --setParameters pdfindex_Tag0=0 -n .scan.part5.idx0 --algo grid --points 20 --cminDefaultMinimizerStrategy 0 --saveNLL --setParameterRanges r=0.5,2.5",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 1.561790943145752,
+        "combine": 1.5598394870758057
+      },
+      "max_abs_diff_2dnll": 0.00015544891357421875,
+      "entries": {
+        "hep_combine": 21,
+        "combine": 21
+      }
+    }
+  },
+  "scan_part5_idx1_nll": {
+    "seconds": 0.05195620798622258,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part5.root -m 125 --freezeParameters pdfindex_Tag0 --setParameters pdfindex_Tag0=1 -n .scan.part5.idx1 --algo grid --points 20 --cminDefaultMinimizerStrategy 0 --saveNLL --setParameterRanges r=0.5,2.5",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 1.5434203147888184,
+        "combine": 1.543196439743042
+      },
+      "max_abs_diff_2dnll": 0.00019973516464233398,
+      "entries": {
+        "hep_combine": 21,
+        "combine": 21
+      }
+    }
+  },
+  "scan_part5_idx2_nll": {
+    "seconds": 0.15424100001109764,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part5.root -m 125 --freezeParameters pdfindex_Tag0 --setParameters pdfindex_Tag0=2 -n .scan.part5.idx2 --algo grid --points 20 --cminDefaultMinimizerStrategy 0 --saveNLL --setParameterRanges r=0.5,2.5",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 2.0560555458068848,
+        "combine": 2.0556654930114746
+      },
+      "max_abs_diff_2dnll": 0.00127410888671875,
+      "entries": {
+        "hep_combine": 21,
+        "combine": 21
+      }
+    }
+  },
+  "scan_part5_envelope_nll": {
+    "seconds": 0.49395787497633137,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part5.root -m 125 -n .scan.part5.envelope_nll --algo grid --points 20 --cminDefaultMinimizerStrategy 0 --saveSpecifiedIndex pdfindex_Tag0 --saveNLL --setParameterRanges r=0.5,2.5",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r": {
+        "hep_combine": 1.561790943145752,
+        "combine": 1.5617926120758057
+      },
+      "max_abs_diff_2dnll": 1.8822669982910156,
+      "entries": {
+        "hep_combine": 21,
+        "combine": 21
+      }
+    }
+  },
+  "bias_part5_envelope": {
+    "seconds": 0.014277667010901496,
+    "status": "exit 1",
+    "command": "hep-combine combine -M MultiDimFit datacard_part5.root -m 125 --setParameters pdfindex_Tag0=0 -t 1000 -n .bias_part5_envelope --expectSignal 1 --cminDefaultMinimizerStrategy 0 --saveSpecifiedIndex pdfindex_Tag0",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "error": ">>> Method used is MultiDimFit | combine: note: ignored Combine tuning/minimizer option(s) with no effect in hep-combine (fits run to full precision): --cminDefaultMinimizerStrategy | combine: MultiDimFit with -t 1000: not supported yet"
+  },
+  "bias_study_part5": {
+    "seconds": 223.83710670899018,
+    "status": "ok",
+    "command": "hep-combine bias-study datacard_part5.root --poi r --mass 125 --inject 1 --truth 0 --seed 123456 --json hep_bias_study_part5.json --toys 1000",
+    "adapted": [
+      "native command"
+    ],
+    "summary": [
+      "  bias-study truth=[model_exp_bkg_Tag0] mu=1.00 fit=[envelope]: med_pull=+2.0669+/-0.2679 width=6.759 cov68=9.0% (hesse_cov68=8.3%) (1000/1000) FAIL",
+      "",
+      "Truth              Fit                 mu_inj      Conv   MeanPull    MedPull +/- SE    Width  MeanBias   Cov68  Status",
+      "------------------------------------------------------------------------------------------------------------------------",
+      "model_exp_bkg_Tag0 envelope              1.00 1000/1000    -0.3741  +2.067 +/- 0.268    6.759   +0.2005    9.0%    FAIL",
+      "Overall envelope bias check (|median pull| < 0.14): FAIL",
+      "  warning: median-pull standard error (up to 0.2679) exceeds pull_threshold/3 (0.0467) at n_toys=1000; increase n_toys (e.g. >= 722) for a decisive bias verdict",
+      "wrote hep_bias_study_part5.json"
+    ]
+  },
+  "bestfit_part6": {
+    "seconds": 0.15214495800319128,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part6_combined_multiSignalModel.root -m 125 -n .bestfit.part6 --cminDefaultMinimizerStrategy 0 -P r_ggH -P r_VBF --saveSpecifiedIndex pdfindex_Tag0,pdfindex_Tag1",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r_ggH": {
+        "hep_combine": 1.483047366142273,
+        "combine": 1.4821633100509644
+      },
+      "r_VBF": {
+        "hep_combine": 0.5473553538322449,
+        "combine": 0.5476943254470825
+      },
+      "entries": {
+        "hep_combine": 1,
+        "combine": 1
+      }
+    }
+  },
+  "scan_part6_r_ggH": {
+    "seconds": 2.2262337499996647,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part6_combined_multiSignalModel.root -m 125 -n .scan.part6_multiSignalModel_ggH --algo grid --points 20 --cminDefaultMinimizerStrategy 0 --saveInactivePOI 1 -P r_ggH --floatOtherPOIs 1 --saveSpecifiedIndex pdfindex_Tag0,pdfindex_Tag1",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r_ggH": {
+        "hep_combine": 1.483047366142273,
+        "combine": 1.4821633100509644
+      },
+      "r_VBF": {
+        "hep_combine": 0.5473553538322449,
+        "combine": 0.5476943254470825
+      },
+      "max_abs_diff_2dnll": 6.357730865478516,
+      "entries": {
+        "hep_combine": 21,
+        "combine": 21
+      }
+    }
+  },
+  "scan_part6_r_VBF": {
+    "seconds": 2.5585926249914337,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part6_combined_multiSignalModel.root -m 125 -n .scan.part6_multiSignalModel_VBF --algo grid --points 20 --cminDefaultMinimizerStrategy 0 --saveInactivePOI 1 -P r_VBF --floatOtherPOIs 1 --saveSpecifiedIndex pdfindex_Tag0,pdfindex_Tag1",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r_ggH": {
+        "hep_combine": 1.483047366142273,
+        "combine": 1.4821633100509644
+      },
+      "r_VBF": {
+        "hep_combine": 0.5473553538322449,
+        "combine": 0.5476943254470825
+      },
+      "max_abs_diff_2dnll": 7.295608520507812e-05,
+      "entries": {
+        "hep_combine": 21,
+        "combine": 21
+      }
+    }
+  },
+  "scan2d_part6": {
+    "seconds": 92.28617050001048,
+    "status": "ok",
+    "command": "hep-combine combine -M MultiDimFit datacard_part6_combined_multiSignalModel.root -m 125 -n .scan2D.part6_multiSignalModel --algo grid --points 800 --cminDefaultMinimizerStrategy 0 -P r_ggH -P r_VBF --setParameterRanges r_ggH=0.5,2.5:r_VBF=-1,2",
+    "adapted": [
+      "--freezeParameters MH"
+    ],
+    "compare": {
+      "r_ggH": {
+        "hep_combine": 1.483047366142273,
+        "combine": 1.4832769632339478
+      },
+      "r_VBF": {
+        "hep_combine": 0.5473553538322449,
+        "combine": 0.5452988147735596
+      },
+      "entries": {
+        "hep_combine": 785,
+        "combine": 842
+      }
+    }
+  },
+  "robusthesse_part6": {
+    "seconds": 0.014581583003746346,
+    "status": "exit 1",
+    "command": "hep-combine combine -M MultiDimFit datacard_part6_combined_multiSignalModel.root -m 125 -n .robustHesse.part6_multiSignalModel --cminDefaultMinimizerStrategy 0 -P r_ggH -P r_VBF --setParameterRanges r_ggH=0.5,2.5:r_VBF=-1,2 --robustHesse 1",
+    "adapted": [
+      "--freezeParameters MH",
+      "--saveFitResult",
+      "--robustHesseSave 1"
+    ],
+    "error": ">>> Method used is MultiDimFit | combine: note: ignored Combine tuning/minimizer option(s) with no effect in hep-combine (fits run to full precision): --cminDefaultMinimizerStrategy | combine: --robustHesse is not supported on workspace or parametric datacard inputs; stopping rather than ignoring it"
+  },
+  "impacts_part6": {
+    "seconds": 45.68958104203921,
+    "status": "ok",
+    "command": "22 processes (initial fit + one per nuisance)",
+    "compare": {
+      "max_abs_diff_impact": 0.0026481151580810547,
+      "parameters": 21
+    },
+    "adapted": [
+      "--robustFit 1"
+    ]
+  }
+}

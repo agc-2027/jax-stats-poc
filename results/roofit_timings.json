@@ -1,0 +1,34 @@
+{
+  "_machine": {
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "root": "6.40.04"
+  },
+  "signal_fit_part1": {
+    "steady": 0.017674875009106472,
+    "fits": 1
+  },
+  "sideband_fit_part1": {
+    "steady": 0.0009335000067949295,
+    "fits": 1
+  },
+  "signal_variations_part3": {
+    "steady": 0.07887162498082034,
+    "fits": 5
+  },
+  "sideband_fits_part4": {
+    "steady": 0.009207416995195672,
+    "fits": 3
+  },
+  "signal_variations_part6": {
+    "steady": 0.3232268749852665,
+    "fits": 20
+  },
+  "signal_shapes_part6": {
+    "steady": 0.06525658298050985,
+    "fits": 4
+  },
+  "sideband_fits_part6": {
+    "steady": 0.013415833993349224,
+    "fits": 6
+  }
+}

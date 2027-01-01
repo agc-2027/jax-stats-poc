@@ -40,7 +40,7 @@ pixi run execute                                   # applies the patches, fetche
 | `external/everwillow` | MoAly98/everwillow | `ae7ceb8` (`main`) | `0001-fit-flat-parameter-vector.patch`: without it compilation is quadratic in the number of parameters and the larger fits do not compile in reasonable time |
 | `external/pyhs3` | scipp-atlas/pyhs3 | `246b489` (`main`, after 0.6.1) | – |
 | `external/combine-jax` | DickyChant/combine-jax | `2a7d791` (`main`) | `0001-cuda13-plugin-version.patch`: its GPU report looks up the version of JAX's CUDA 12 plugin; we install CUDA 13 |
-| `external/hep-combine` | derekgrove/hep-combine | `0a2b5b6` (`main`, 2.4.0) | – (not used yet: Rust Combine, candidate backend for the exercise) |
+| `external/hep-combine` | derekgrove/hep-combine | `0a2b5b6` (`main`, 2.4.0) | – (Rust Combine, `bench-hep-combine`) |
 | `external/rabbit` | WMass/rabbit | `cc42af6` (`main`) | – (not used yet: reference for trust-region fits with exact Hessian-vector products; template fits only) |
 
 ## Environments (pixi)
@@ -52,6 +52,8 @@ pixi run execute                                   # applies the patches, fetche
 | `hs3` | default + pyhs3 (editable, `external/`, with numba / JAX backends) | pyhs3 comparison |
 | `cuda` | default with `jax[cuda13]` (linux-64, CUDA-13 driver) | GPU runs (measured on an RTX 4080 SUPER) |
 | `hs3-cuda` | `hs3` with `jax[cuda13]` (linux-64) | pyhs3's JAX routes on the GPU |
+| `combine-cuda` | `combine` with `jax[cuda13]` (linux-64) | combine-jax on the GPU |
+| `hep-combine` | default + Rust | hep-combine (built from `external/`) on Combine's workspaces |
 | `root` | default + ROOT 6.42 | the part-2 HS3 export (ROOT 6.42 writes HS3 v0.3, which pyhs3 >= 0.6 requires) |
 
 ```bash
@@ -67,7 +69,10 @@ DISCRETE_METHOD=combine pixi run execute   # parts 5-6 with Combine's discrete-p
 pixi run -e combine bench-combine        # builds the workspaces into combine/, runs native Combine (+ timings)
 pixi run extract-reference               # -> results/combine_reference.json (overlaid in the notebook)
 pixi run -e combine roofit-integrals     # -> results/roofit_integrals.json (numerical-integration reference)
-pixi run -e combine bench-combine-jax    # combine-jax on the same workspaces
+pixi run -e combine bench-combine-jax    # combine-jax on the same workspaces: the compiled fits alone (parts 2-5)
+pixi run -e combine bench-combine-jax-cli                     # its command line, every step it supports (parts 2-6)
+pixi run -e combine-cuda bench-combine-jax-cli --backend gpu  # the same on the GPU (`--list` prints the commands)
+pixi run -e hep-combine bench-hep-combine                     # hep-combine on the same workspaces (after bench-combine)
 pixi run bench-jax                       # this notebook, all tasks and the 3 discrete methods (≈ 6 min; `-e cuda` for GPU)
 NOTEBOOK=parametric_exercise_original pixi run bench-jax   # the pre-framework notebook (-> *_original.json, ≈ 4 min)
 pixi run -e cuda bench-jax               # GPU, float64 (-> results/jax_timings_gpu.json, ≈ 7 min)

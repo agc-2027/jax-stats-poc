@@ -76,6 +76,8 @@ combine-jax = { path = "external/combine-jax", editable = true }
 build-workspaces = { cmd = "python benchmarks/build_workspaces.py", depends-on = ["fetch-data"] }
 bench-combine = { cmd = "python benchmarks/bench_combine.py", depends-on = ["build-workspaces"] }
 bench-combine-jax = { cmd = "python benchmarks/bench_combine_jax.py", env = { PYTHONPATH = "benchmarks/cjax_shim" }, depends-on = ["patch", "build-workspaces"] }
+# its command line on every step it supports, on Combine's workspaces and outputs in combine/ (run bench-combine first)
+bench-combine-jax-cli = { cmd = "python benchmarks/bench_combine_jax_cli.py", depends-on = ["patch"] }
 # RooFit's numerical integrals of the power law (reference for the notebook's `romberg`)
 roofit-integrals = "python benchmarks/roofit_integrals.py"
 
@@ -102,6 +104,17 @@ pyhs3 = { path = "external/pyhs3", editable = true, extras = ["jax"] }
 bench-pyhs3 = { cmd = "python benchmarks/bench_pyhs3.py", depends-on = ["patch"] }
 
 # ---------------------------------------------------------------------------
+# `hep-combine` environment: the Rust rewrite of Combine (external/hep-combine), built from the submodule
+# ---------------------------------------------------------------------------
+[feature.hep-combine.dependencies]
+rust = ">=1.91"
+
+[feature.hep-combine.tasks]
+build-hep-combine = "cargo build --release --locked --manifest-path external/hep-combine/Cargo.toml"
+# Combine's steps on Combine's workspaces in combine/ (run bench-combine first)
+bench-hep-combine = { cmd = "python benchmarks/bench_hep_combine.py", depends-on = ["build-hep-combine"] }
+
+# ---------------------------------------------------------------------------
 # `cuda` feature: same JAX stack on NVIDIA GPUs (linux only)
 # ---------------------------------------------------------------------------
 [feature.cuda]
@@ -116,5 +129,6 @@ combine = { features = ["combine"], no-default-feature = false, solve-group = "c
 cuda = { features = ["cuda"], solve-group = "cuda" }
 hs3 = { features = ["hs3"], solve-group = "hs3" }
 root = { features = ["root"], solve-group = "root" }  # HS3 v0.3 export of the part-2 model
+hep-combine = { features = ["hep-combine"], solve-group = "hep-combine" }
 hs3-cuda = { features = ["hs3", "cuda"], solve-group = "hs3-cuda" }  # pyhs3 on an NVIDIA GPU (linux-64)
 combine-cuda = { features = ["combine", "cuda"], solve-group = "combine-cuda" }  # combine-jax on an NVIDIA GPU (linux-64)

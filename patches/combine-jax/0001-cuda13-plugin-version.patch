@@ -1,0 +1,26 @@
+diff --git a/src/combine_jax/runtime/fit.py b/src/combine_jax/runtime/fit.py
+index 4dd677f..3ff99b3 100644
+--- a/src/combine_jax/runtime/fit.py
++++ b/src/combine_jax/runtime/fit.py
+@@ -99,7 +99,7 @@ def main(request_path, preparation_path, output, data_preparation_path=None, *,
+         versions={name:version(name) for name in ('jax','jaxlib','numpy','scipy')},
+         profiles=[], jax_allocator_samples=[], float64=True, static_guard_gib=config['static_guard_gib'])
+     if config['backend'] == 'gpu':
+-        report['versions']['jax-cuda12-plugin'] = version('jax-cuda12-plugin')
++        report['versions']['jax-cuda13-plugin'] = version('jax-cuda13-plugin')
+     monitor = Resources(config['backend']=='gpu', output,
+         rss_limit_mib=config.get('host_memory_limit_gib',11.)*1024)
+     def save():
+diff --git a/src/combine_jax/runtime/multidim_fit.py b/src/combine_jax/runtime/multidim_fit.py
+index 05f792d..e241d83 100644
+--- a/src/combine_jax/runtime/multidim_fit.py
++++ b/src/combine_jax/runtime/multidim_fit.py
+@@ -194,7 +194,7 @@ def main(request_path, preparation_path, output):
+         gradient_policy='structural', curvature_linearization='reuse',
+         curvature_column_batch_size=config.get('hessian_batch', 1))
+     if config['backend'] == 'gpu':
+-        report['versions']['jax-cuda12-plugin'] = version('jax-cuda12-plugin')
++        report['versions']['jax-cuda13-plugin'] = version('jax-cuda13-plugin')
+     def save():
+         report['resources'] = monitor.snapshot()
+         save_json(output, report)

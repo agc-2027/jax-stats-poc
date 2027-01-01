@@ -38,9 +38,9 @@ pixi run execute                                   # applies the patches, fetche
 | `external/evermore` | pfackeldey/evermore | `2bae283` (`main`) | – |
 | `external/paramore` | maxgalli/paramore | `5aea803` (`master`) | – |
 | `external/everwillow` | MoAly98/everwillow | `ae7ceb8` (`main`) | `0001-fit-flat-parameter-vector.patch`: without it compilation is quadratic in the number of parameters and the larger fits do not compile in reasonable time |
-| `external/pyhs3` | scipp-atlas/pyhs3 | `d0ca03e` (`main`, 0.6.1) | – |
-| `external/combine-jax` | DickyChant/combine-jax | `2a7d791` (`main`) | – |
-| `external/hep-combine` | derekgrove/hep-combine | `403f7d8` (`main`, 2.3.1) | – (not used yet: Rust Combine, candidate backend for the exercise) |
+| `external/pyhs3` | scipp-atlas/pyhs3 | `246b489` (`main`, after 0.6.1) | – |
+| `external/combine-jax` | DickyChant/combine-jax | `2a7d791` (`main`) | `0001-cuda13-plugin-version.patch`: its GPU report looks up the version of JAX's CUDA 12 plugin; we install CUDA 13 |
+| `external/hep-combine` | derekgrove/hep-combine | `0a2b5b6` (`main`, 2.4.0) | – (not used yet: Rust Combine, candidate backend for the exercise) |
 | `external/rabbit` | WMass/rabbit | `cc42af6` (`main`) | – (not used yet: reference for trust-region fits with exact Hessian-vector products; template fits only) |
 
 ## Environments (pixi)
